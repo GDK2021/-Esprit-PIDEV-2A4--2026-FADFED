@@ -27,20 +27,26 @@
             <?php if ($authenticatedUser['role'] === 'admin'): ?>
             <a href="../BackOffice/liste.php">Administration</a>
             <?php endif; ?>
-            <a href="../../control/userControl.php?action=logout">Déconnexion</a>
             <?php endif; ?>
         </div>
         <?php if ($authenticatedUser !== null): ?>
-        <a class="profile-nav-link" href="../frontOffice/profile.php" aria-label="Profil de <?= htmlspecialchars($profilePseudo, ENT_QUOTES, 'UTF-8') ?>">
-            <?php if ($profilePhotoUrl !== null): ?>
-            <img class="profile-nav-image" src="<?= htmlspecialchars($profilePhotoUrl, ENT_QUOTES, 'UTF-8') ?>" alt="">
-            <?php else: ?>
-            <span class="profile-nav-avatar"><?= htmlspecialchars(strtoupper(substr($profilePseudo, 0, 1)), ENT_QUOTES, 'UTF-8') ?></span>
-            <?php endif; ?>
-            <span class="profile-nav-name"><?= htmlspecialchars($profilePseudo, ENT_QUOTES, 'UTF-8') ?></span>
-        </a>
+        <details class="profile-menu">
+            <summary class="profile-nav-link" aria-label="Ouvrir le menu de <?= htmlspecialchars($profilePseudo, ENT_QUOTES, 'UTF-8') ?>">
+                <?php if ($profilePhotoUrl !== null): ?>
+                <img class="profile-nav-image" src="<?= htmlspecialchars($profilePhotoUrl, ENT_QUOTES, 'UTF-8') ?>" alt="">
+                <?php else: ?>
+                <span class="profile-nav-avatar"><?= htmlspecialchars(strtoupper(substr($profilePseudo, 0, 1)), ENT_QUOTES, 'UTF-8') ?></span>
+                <?php endif; ?>
+                <span class="profile-nav-name"><?= htmlspecialchars($profilePseudo, ENT_QUOTES, 'UTF-8') ?></span>
+            </summary>
+            <div class="profile-menu-dropdown" role="group" aria-label="Options du profil">
+                <a href="../frontOffice/profile.php">Mon profil</a>
+                <a href="../../control/userControl.php?action=logout">Déconnexion</a>
+            </div>
+        </details>
         <?php else: ?>
         <a class="button button-small" href="../frontOffice/index.php#ressources">Prendre soin de moi <span aria-hidden="true">↗</span></a>
         <?php endif; ?>
     </nav>
 </header>
+<script src="../assets/js/profile-menu.js" defer></script>

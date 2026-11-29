@@ -45,10 +45,21 @@
     font-weight: 800;
 }
 
-.admin-sidebar .profile-nav-link {
+.admin-sidebar .profile-menu {
+    width: 100%;
+    margin-top: auto;
+}
+
+.admin-sidebar .profile-menu > .profile-nav-link {
     width: 100%;
     max-width: 100%;
-    margin-top: auto;
+}
+
+.admin-sidebar .profile-menu-dropdown {
+    top: auto;
+    right: auto;
+    bottom: calc(100% + 8px);
+    left: 0;
 }
 
 .admin-sidebar .profile-nav-name {

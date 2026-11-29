@@ -4,5 +4,5 @@
     <meta name="description" content="FADFED, un espace bienveillant pour prendre soin de sa santé mentale, à son rythme.">
     <title>FADFED — Ta santé mentale compte</title>
     <link rel="stylesheet" href="../assets/css/style.css">
-    <link rel="stylesheet" href="../assets/css/profile.css">
+    <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
 </head>

@@ -10,7 +10,7 @@ start_app_session();
     <title>Inscription — FADFED</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/navigation.css">
-    <link rel="stylesheet" href="../assets/css/profile.css">
+    <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
 </head>
 <body class="registration-page">
     <?php require_once __DIR__ . '/../includes/navbar.php'; ?>

@@ -1,9 +1,9 @@
 const profileForm = document.getElementById("profile-form");
 const profileMessage = document.getElementById("profile-message");
 const photoInput = document.getElementById("photo");
-const photoName = document.getElementById("photo-name");
 const photoPreview = document.getElementById("profile-photo-preview");
 const profilePhotoButton = document.querySelector(".profile-nav-link");
+let selectedPhotoPreviewUrl = null;
 
 function showProfileMessage(message, success) {
     profileMessage.textContent = message;
@@ -13,10 +13,11 @@ function showProfileMessage(message, success) {
 
 function renderPhoto(photoPath, pseudo) {
     const initial = pseudo.trim().charAt(0).toUpperCase() || "?";
+    const imageUrl = selectedPhotoPreviewUrl || (photoPath ? `../${photoPath}` : null);
     photoPreview.replaceChildren();
-    if (photoPath) {
+    if (imageUrl) {
         const image = document.createElement("img");
-        image.src = `../${photoPath}`;
+        image.src = imageUrl;
         image.alt = `Photo de profil de ${pseudo}`;
         photoPreview.append(image);
     } else {
@@ -26,14 +27,14 @@ function renderPhoto(photoPath, pseudo) {
     if (profilePhotoButton) {
         const navImage = profilePhotoButton.querySelector("img");
         const navInitial = profilePhotoButton.querySelector(".profile-nav-avatar");
-        if (photoPath) {
+        if (imageUrl) {
             if (navImage) {
-                navImage.src = `../${photoPath}`;
+                navImage.src = imageUrl;
                 navImage.alt = "";
             } else if (navInitial) {
                 const image = document.createElement("img");
                 image.className = "profile-nav-image";
-                image.src = `../${photoPath}`;
+                image.src = imageUrl;
                 image.alt = "";
                 navInitial.replaceWith(image);
             }
@@ -75,9 +76,14 @@ async function loadProfile() {
 }
 
 photoInput.addEventListener("change", () => {
-    photoName.textContent = photoInput.files.length
-        ? photoInput.files[0].name
-        : "Aucune nouvelle photo sélectionnée";
+    const selectedFile = photoInput.files[0];
+    if (!selectedFile) return;
+
+    if (selectedPhotoPreviewUrl !== null) {
+        URL.revokeObjectURL(selectedPhotoPreviewUrl);
+    }
+    selectedPhotoPreviewUrl = URL.createObjectURL(selectedFile);
+    renderPhoto(null, profileForm.elements.pseudo.value);
 });
 
 profileForm.addEventListener("submit", async event => {
@@ -99,9 +105,12 @@ profileForm.addEventListener("submit", async event => {
             return;
         }
 
+        if (selectedPhotoPreviewUrl !== null) {
+            URL.revokeObjectURL(selectedPhotoPreviewUrl);
+            selectedPhotoPreviewUrl = null;
+        }
         fillProfile(data.user);
         photoInput.value = "";
-        photoName.textContent = "Aucune nouvelle photo sélectionnée";
         showProfileMessage(data.message, true);
     } catch (error) {
         console.error("Erreur lors de la mise à jour du profil :", error);

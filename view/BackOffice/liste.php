@@ -30,7 +30,7 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
     <title>Gestion des utilisateurs</title>
     <link rel="stylesheet" href="../assets/css/navigation.css">
     <link rel="stylesheet" href="../assets/css/liste.css?v=20261129-3">
-    <link rel="stylesheet" href="../assets/css/profile.css">
+    <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
     <link rel="stylesheet" href="../assets/css/backoffice.css">
 </head>
 <body class="admin-dashboard">
@@ -40,16 +40,21 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
     <nav class="admin-sidebar-links" aria-label="Fonctionnalités admin">
         <a href="liste.php" aria-current="page">Gestion des utilisateurs</a>
         <a href="../frontOffice/index.php">Voir le site</a>
-        <a href="../../control/userControl.php?action=logout">Déconnexion</a>
     </nav>
-    <a class="profile-nav-link" href="../frontOffice/profile.php" aria-label="Profil de <?= htmlspecialchars($adminProfilePseudo, ENT_QUOTES, 'UTF-8') ?>">
-        <?php if ($adminProfilePhotoUrl !== null): ?>
-        <img class="profile-nav-image" src="<?= htmlspecialchars($adminProfilePhotoUrl, ENT_QUOTES, 'UTF-8') ?>" alt="">
-        <?php else: ?>
-        <span class="profile-nav-avatar"><?= htmlspecialchars(strtoupper(substr($adminProfilePseudo, 0, 1)), ENT_QUOTES, 'UTF-8') ?></span>
-        <?php endif; ?>
-        <span class="profile-nav-name"><?= htmlspecialchars($adminProfilePseudo, ENT_QUOTES, 'UTF-8') ?></span>
-    </a>
+    <details class="profile-menu">
+        <summary class="profile-nav-link" aria-label="Ouvrir le menu de <?= htmlspecialchars($adminProfilePseudo, ENT_QUOTES, 'UTF-8') ?>">
+            <?php if ($adminProfilePhotoUrl !== null): ?>
+            <img class="profile-nav-image" src="<?= htmlspecialchars($adminProfilePhotoUrl, ENT_QUOTES, 'UTF-8') ?>" alt="">
+            <?php else: ?>
+            <span class="profile-nav-avatar"><?= htmlspecialchars(strtoupper(substr($adminProfilePseudo, 0, 1)), ENT_QUOTES, 'UTF-8') ?></span>
+            <?php endif; ?>
+            <span class="profile-nav-name"><?= htmlspecialchars($adminProfilePseudo, ENT_QUOTES, 'UTF-8') ?></span>
+        </summary>
+        <div class="profile-menu-dropdown" role="group" aria-label="Options du profil">
+            <a href="../frontOffice/profile.php">Mon profil</a>
+            <a href="../../control/userControl.php?action=logout">Déconnexion</a>
+        </div>
+    </details>
 </aside>
 <main>
     <section class="card">
@@ -165,6 +170,7 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
     </form>
 </dialog>
 
+<script src="../assets/js/profile-menu.js" defer></script>
 <script src="../assets/js/liste.js"></script>
 </body>
 </html>

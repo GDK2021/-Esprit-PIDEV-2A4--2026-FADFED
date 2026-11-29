@@ -26,9 +26,8 @@ ob_start();
             <div class="profile-photo-control">
                 <h2 id="photo-title">Photo de profil</h2>
                 <p>JPEG, PNG ou WebP, 2 Mo maximum.</p>
-                <label class="profile-file-label" for="photo">Choisir une photo</label>
                 <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
-                <span id="photo-name" class="profile-file-name">Aucune nouvelle photo sélectionnée</span>
+                <label class="profile-file-label" for="photo">Choisir une photo</label>
             </div>
         </section>
 
@@ -96,7 +95,7 @@ ob_start();
         </div>
     </form>
 </section>
-<script src="../assets/js/profile.js" defer></script>
+<script src="../assets/js/profile.js?v=20261129-2" defer></script>
 <?php
 $pageContent = ob_get_clean();
 require __DIR__ . '/../layout.php';
