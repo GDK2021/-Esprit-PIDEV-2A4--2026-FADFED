@@ -13,6 +13,6 @@
     </div>
     <div class="footer-bottom">
         <p>© 2026 FADFED — Tous droits réservés.</p>
-        <p>aaaaaaaaaaaaaaaaaaaaaaaa.</p>
+        
     </div>
 </footer>
