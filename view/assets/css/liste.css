@@ -5,11 +5,6 @@ body {
     line-height: 1.6;
 }
 
-main {
-    width: min(1120px, calc(100% - 64px));
-    margin: 38px auto 64px;
-}
-
 section.card {
     padding: clamp(20px, 4vw, 36px);
     border: 1px solid rgba(61, 79, 102, .1);
@@ -40,12 +35,40 @@ h2 {
     margin-bottom: 22px;
 }
 
-.bar {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
+.advanced-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
     margin-bottom: 18px;
+    padding: 18px;
+    border: 1px solid rgba(61, 79, 102, .1);
+    border-radius: 14px;
+    background: var(--cream);
+}
+
+.filter-field {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.filter-field input,
+.filter-field select {
+    width: 100%;
+    min-width: 0;
+}
+
+.filter-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.filter-actions .count {
+    margin-left: auto;
 }
 
 .count {
@@ -220,27 +243,23 @@ select.invalid {
 }
 
 @media (max-width: 560px) {
-    main {
-        width: calc(100% - 32px);
-        margin-top: 24px;
-    }
-
     .top {
         align-items: flex-start;
         flex-direction: column;
     }
 
-    .bar {
+    .advanced-filters {
+        grid-template-columns: 1fr;
+        padding: 14px;
+    }
+
+    .filter-actions {
         align-items: stretch;
         flex-direction: column;
     }
 
-    .count {
+    .filter-actions .count {
         margin-left: 0;
-    }
-
-    input[type=search] {
-        width: 100%;
     }
 
     .grid {

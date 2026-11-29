@@ -29,17 +29,38 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestion des utilisateurs</title>
     <link rel="stylesheet" href="../assets/css/navigation.css">
-    <link rel="stylesheet" href="../assets/css/liste.css?v=20261129-3">
+    <link rel="stylesheet" href="../assets/css/liste.css?v=20261129-4">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
-    <link rel="stylesheet" href="../assets/css/backoffice.css">
+    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261129-1">
 </head>
 <body class="admin-dashboard">
-<aside class="admin-sidebar" aria-label="Navigation du back-office">
-    <a class="wordmark" href="liste.php" aria-label="FADFED, administration">FADFED<span>.</span></a>
+<aside class="admin-sidebar" id="admin-sidebar" aria-label="Navigation du back-office">
+    <div class="admin-sidebar-header">
+        <a class="wordmark" href="liste.php" aria-label="FADFED, administration">FADFED<span>.</span></a>
+        <button type="button" class="sidebar-toggle" id="btn-sidebar-toggle" aria-controls="admin-sidebar" aria-expanded="true" aria-label="Réduire le menu" title="Réduire le menu">
+            <span class="sidebar-toggle-icon" aria-hidden="true">‹</span>
+            <span class="sidebar-toggle-label">Réduire le menu</span>
+        </button>
+    </div>
     <p class="admin-sidebar-title">Administration</p>
     <nav class="admin-sidebar-links" aria-label="Fonctionnalités admin">
-        <a href="liste.php" aria-current="page">Gestion des utilisateurs</a>
-        <a href="../frontOffice/index.php">Voir le site</a>
+        <a href="liste.php" aria-current="page" aria-label="Gestion des utilisateurs" title="Gestion des utilisateurs">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span class="sidebar-link-label">Gestion des utilisateurs</span>
+        </a>
+        <a href="../frontOffice/index.php" aria-label="Voir le site" title="Voir le site">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3 10 9-7 9 7"></path>
+                <path d="M5 9v12h14V9"></path>
+                <path d="M9 21v-7h6v7"></path>
+            </svg>
+            <span class="sidebar-link-label">Voir le site</span>
+        </a>
     </nav>
     <details class="profile-menu">
         <summary class="profile-nav-link" aria-label="Ouvrir le menu de <?= htmlspecialchars($adminProfilePseudo, ENT_QUOTES, 'UTF-8') ?>">
@@ -63,11 +84,74 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
             <button type="button" id="btn-ouvrir">Ajouter un utilisateur</button>
         </div>
 
-        <form class="bar" id="form-recherche" role="search">
-            <input type="search" id="recherche-id" inputmode="numeric" placeholder="ID" aria-label="Rechercher par ID">
-            <button type="submit">Rechercher</button>
-            <button type="button" class="secondary" id="btn-reset">Tout afficher</button>
-            <span class="count" id="compteur"></span>
+        <form class="advanced-filters" id="form-recherche" role="search" aria-label="Filtres utilisateurs">
+            <div class="filter-field">
+                <label for="filter-id">ID exact</label>
+                <input type="search" id="filter-id" inputmode="numeric" data-user-filter="id_user" data-filter-match="exact" placeholder="ID">
+            </div>
+            <div class="filter-field">
+                <label for="filter-nom">Nom</label>
+                <input type="search" id="filter-nom" data-user-filter="nom" placeholder="Commence par…">
+            </div>
+            <div class="filter-field">
+                <label for="filter-prenom">Prénom</label>
+                <input type="search" id="filter-prenom" data-user-filter="prenom" placeholder="Commence par…">
+            </div>
+            <div class="filter-field">
+                <label for="filter-age">Âge</label>
+                <input type="search" id="filter-age" inputmode="numeric" data-user-filter="age" placeholder="Commence par…">
+            </div>
+            <div class="filter-field">
+                <label for="filter-genre">Genre</label>
+                <select id="filter-genre" data-user-filter="genre" data-filter-match="exact">
+                    <option value="">Tous</option>
+                    <option value="Homme">Homme</option>
+                    <option value="Femme">Femme</option>
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="filter-bloodtype">Groupe sanguin</label>
+                <select id="filter-bloodtype" data-user-filter="bloodtype" data-filter-match="exact">
+                    <option value="">Tous</option>
+                    <option>A+</option><option>A-</option>
+                    <option>B+</option><option>B-</option>
+                    <option>AB+</option><option>AB-</option>
+                    <option>O+</option><option>O-</option>
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="filter-role">Rôle</label>
+                <select id="filter-role" data-user-filter="role" data-filter-match="exact">
+                    <option value="">Tous</option>
+                    <option value="patient">Patient</option>
+                    <option value="pro">Professionnel</option>
+                    <option value="admin">Administrateur</option>
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="filter-email">E-mail</label>
+                <input type="search" id="filter-email" data-user-filter="email" placeholder="Commence par…">
+            </div>
+            <div class="filter-field">
+                <label for="filter-pseudo">Pseudo</label>
+                <input type="search" id="filter-pseudo" data-user-filter="pseudo" placeholder="Commence par…">
+            </div>
+            <div class="filter-field">
+                <label for="filter-login">Identifiant</label>
+                <input type="search" id="filter-login" data-user-filter="login" placeholder="Commence par…">
+            </div>
+            <div class="filter-field">
+                <label for="filter-phone">Téléphone</label>
+                <input type="search" id="filter-phone" inputmode="numeric" data-user-filter="num_telephone" placeholder="Commence par…">
+            </div>
+            <div class="filter-field">
+                <label for="filter-date">Inscription</label>
+                <input type="search" id="filter-date" data-user-filter="date_inscription" placeholder="AAAA-MM-JJ">
+            </div>
+            <div class="filter-actions">
+                <button type="button" class="secondary" id="btn-reset">Effacer les filtres</button>
+                <span class="count" id="compteur" aria-live="polite"></span>
+            </div>
         </form>
 
         <div class="wrap">
@@ -171,6 +255,6 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
 </dialog>
 
 <script src="../assets/js/profile-menu.js" defer></script>
-<script src="../assets/js/liste.js"></script>
+<script src="../assets/js/liste.js?v=20261129-2"></script>
 </body>
 </html>

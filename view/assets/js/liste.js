@@ -1,16 +1,28 @@
-// Page unique : liste + recherche par ID + ajout (fenêtre) + suppression
+// Page unique : filtres dynamiques + ajout (fenêtre) + suppression
 
 const corps     = document.getElementById('corps');
 const msg       = document.getElementById('msg');
 const vide      = document.getElementById('vide');
 const compteur  = document.getElementById('compteur');
-const rechercheId = document.getElementById('recherche-id');
+const filterControls = [...document.querySelectorAll('[data-user-filter]')];
 const dlg       = document.getElementById('dlg-ajout');
 const formAjout = document.getElementById('form-ajout');
 const msgAjout  = document.getElementById('msg-ajout');
+const sidebarToggle = document.getElementById('btn-sidebar-toggle');
+const sidebarToggleIcon = sidebarToggle.querySelector('.sidebar-toggle-icon');
+const sidebarToggleLabel = sidebarToggle.querySelector('.sidebar-toggle-label');
 
 let users = [];
-let filtreId = null; // null = tout afficher
+
+sidebarToggle.addEventListener('click', () => {
+    const collapsed = document.body.classList.toggle('sidebar-collapsed');
+    const label = collapsed ? 'Agrandir le menu' : 'Réduire le menu';
+    sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+    sidebarToggle.setAttribute('aria-label', label);
+    sidebarToggle.title = label;
+    sidebarToggleLabel.textContent = label;
+    sidebarToggleIcon.textContent = collapsed ? '›' : '‹';
+});
 
 // ---------- utilitaires ----------
 function showMessage(el, text, ok) {
@@ -33,8 +45,37 @@ async function parseJson(res) {
 // ---------- affichage ----------
 const COLS = ['id_user','nom','prenom','age','genre','bloodtype','role','email','pseudo','login','num_telephone','date_inscription'];
 
+function normalizeFilterValue(value) {
+    return String(value ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLocaleLowerCase('fr')
+        .trim();
+}
+
+function matchesFilter(user, control) {
+    const filterValue = normalizeFilterValue(control.value);
+    if (filterValue === '') return true;
+
+    const key = control.dataset.userFilter;
+    if (key === 'id_user') {
+        return String(user.id_user) === filterValue;
+    }
+
+    let userValue = user[key] ?? '';
+    if (key === 'num_telephone') {
+        userValue = String(userValue).padStart(8, '0');
+    }
+    const normalizedUserValue = normalizeFilterValue(userValue);
+
+    return control.dataset.filterMatch === 'exact'
+        ? normalizedUserValue === filterValue
+        : normalizedUserValue.startsWith(filterValue);
+}
+
 function render() {
-    const liste = filtreId === null ? users : users.filter(u => Number(u.id_user) === filtreId);
+    const activeFilters = filterControls.filter(control => control.value.trim() !== '');
+    const liste = users.filter(user => activeFilters.every(control => matchesFilter(user, control)));
 
     corps.replaceChildren();
     for (const u of liste) {
@@ -56,7 +97,9 @@ function render() {
     }
 
     vide.hidden = liste.length > 0;
-    vide.textContent = filtreId === null ? 'Aucun utilisateur à afficher.' : `Aucun utilisateur avec l'ID ${filtreId}.`;
+    vide.textContent = activeFilters.length === 0
+        ? 'Aucun utilisateur à afficher.'
+        : 'Aucun utilisateur ne correspond aux filtres.';
     compteur.textContent = `${liste.length} / ${users.length} utilisateur(s)`;
 }
 
@@ -72,20 +115,23 @@ async function charger() {
     }
 }
 
-// ---------- recherche par ID ----------
-document.getElementById('form-recherche').addEventListener('submit', e => {
-    e.preventDefault();
-    const v = rechercheId.value.trim();
-    if (v === '') { filtreId = null; msg.textContent = ''; render(); return; }
-    if (!/^\d+$/.test(v)) { showMessage(msg, "L'ID doit être un nombre entier.", false); return; }
-    msg.textContent = '';
-    filtreId = Number(v);
-    render();
+// ---------- filtres dynamiques ----------
+document.getElementById('form-recherche').addEventListener('submit', event => {
+    event.preventDefault();
+});
+
+filterControls.forEach(control => {
+    const eventName = control.tagName === 'SELECT' ? 'change' : 'input';
+    control.addEventListener(eventName, () => {
+        msg.textContent = '';
+        render();
+    });
 });
 
 document.getElementById('btn-reset').addEventListener('click', () => {
-    rechercheId.value = '';
-    filtreId = null;
+    filterControls.forEach(control => {
+        control.value = '';
+    });
     msg.textContent = '';
     render();
 });
