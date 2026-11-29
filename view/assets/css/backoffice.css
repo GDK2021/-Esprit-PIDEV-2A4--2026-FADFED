@@ -1,0 +1,62 @@
+.admin-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 2;
+    width: 250px;
+    display: flex;
+    flex-direction: column;
+    padding: 32px 20px 24px;
+    border-right: 1px solid rgba(61, 79, 102, .1);
+    background: var(--white);
+}
+
+.admin-sidebar-title {
+    margin: 42px 0 12px;
+    padding: 0 14px;
+    color: rgba(61, 79, 102, .58);
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.admin-sidebar-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-sidebar-links a {
+    padding: 12px 14px;
+    border-radius: 10px;
+    color: rgba(61, 79, 102, .8);
+    font-size: .9rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.admin-sidebar-links a:hover,
+.admin-sidebar-links a[aria-current="page"] {
+    background: var(--cream);
+    color: var(--ink);
+}
+
+.admin-sidebar-links a[aria-current="page"] {
+    font-weight: 800;
+}
+
+.admin-sidebar .profile-nav-link {
+    width: 100%;
+    max-width: 100%;
+    margin-top: auto;
+}
+
+.admin-sidebar .profile-nav-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.admin-dashboard main {
+    width: min(1120px, calc(100% - 314px));
+    margin: 38px 32px 64px 282px;
+}
