@@ -10,7 +10,7 @@ start_app_session();
     <title>Log in</title>
     <link rel="stylesheet" href="../assets/css/login.css">
     <link rel="stylesheet" href="../assets/css/navigation.css">
-    <link rel="stylesheet" href="../assets/css/profile.css">
+    <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
 </head>
 <body>
     <?php require_once __DIR__ . '/../includes/navbar.php'; ?>

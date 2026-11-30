@@ -1,21 +1,57 @@
-// Page unique : liste + recherche par ID + ajout (fenêtre) + suppression
+// Page unique : filtres dynamiques + ajout (fenêtre) + suppression
 
 const corps     = document.getElementById('corps');
 const msg       = document.getElementById('msg');
 const vide      = document.getElementById('vide');
 const compteur  = document.getElementById('compteur');
-const rechercheId = document.getElementById('recherche-id');
+const filterControls = [...document.querySelectorAll('[data-user-filter]')];
 const dlg       = document.getElementById('dlg-ajout');
 const formAjout = document.getElementById('form-ajout');
 const msgAjout  = document.getElementById('msg-ajout');
+const sidebarToggle = document.getElementById('btn-sidebar-toggle');
+const sidebarToggleIcon = sidebarToggle.querySelector('.sidebar-toggle-icon');
+const sidebarToggleLabel = sidebarToggle.querySelector('.sidebar-toggle-label');
 
 let users = [];
-let filtreId = null; // null = tout afficher
+
+sidebarToggle.addEventListener('click', () => {
+    const collapsed = document.body.classList.toggle('sidebar-collapsed');
+    const label = collapsed ? 'Agrandir le menu' : 'Réduire le menu';
+    sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+    sidebarToggle.setAttribute('aria-label', label);
+    sidebarToggle.title = label;
+    sidebarToggleLabel.textContent = label;
+    sidebarToggleIcon.textContent = collapsed ? '›' : '‹';
+});
 
 // ---------- utilitaires ----------
 function showMessage(el, text, ok) {
     el.textContent = text;
     el.className = 'msg ' + (ok ? 'ok' : 'ko');
+}
+
+// ---------- notification (toast) ----------
+const TOAST_DURATION_MS = 2000; // durée d'affichage de la notification
+let toastEl = null;
+let toastTimer = null;
+
+function showToast(text) {
+    if (toastEl === null) {
+        toastEl = document.createElement('div');
+        toastEl.className = 'toast';
+        toastEl.setAttribute('role', 'status');
+        toastEl.setAttribute('aria-live', 'polite');
+        toastEl.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"'
+            + ' stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+            + '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg><span></span>';
+        document.body.appendChild(toastEl);
+    }
+    toastEl.querySelector('span').textContent = text; // textContent : pas d'injection HTML
+    clearTimeout(toastTimer);
+    toastEl.classList.remove('show');
+    void toastEl.offsetWidth; // relance l'animation si une notification est déjà affichée
+    toastEl.classList.add('show');
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), TOAST_DURATION_MS);
 }
 
 function connectionHint(err) {
@@ -33,8 +69,37 @@ async function parseJson(res) {
 // ---------- affichage ----------
 const COLS = ['id_user','nom','prenom','age','genre','bloodtype','role','email','pseudo','login','num_telephone','date_inscription'];
 
+function normalizeFilterValue(value) {
+    return String(value ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLocaleLowerCase('fr')
+        .trim();
+}
+
+function matchesFilter(user, control) {
+    const filterValue = normalizeFilterValue(control.value);
+    if (filterValue === '') return true;
+
+    const key = control.dataset.userFilter;
+    if (key === 'id_user') {
+        return String(user.id_user) === filterValue;
+    }
+
+    let userValue = user[key] ?? '';
+    if (key === 'num_telephone') {
+        userValue = String(userValue).padStart(8, '0');
+    }
+    const normalizedUserValue = normalizeFilterValue(userValue);
+
+    return control.dataset.filterMatch === 'exact'
+        ? normalizedUserValue === filterValue
+        : normalizedUserValue.startsWith(filterValue);
+}
+
 function render() {
-    const liste = filtreId === null ? users : users.filter(u => Number(u.id_user) === filtreId);
+    const activeFilters = filterControls.filter(control => control.value.trim() !== '');
+    const liste = users.filter(user => activeFilters.every(control => matchesFilter(user, control)));
 
     corps.replaceChildren();
     for (const u of liste) {
@@ -48,7 +113,14 @@ function render() {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'del';
-        btn.textContent = 'Supprimer';
+        // Icône poubelle (SVG statique) : le groupe .del-lid est le couvercle animé au survol
+        btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"'
+            + ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+            + '<g class="del-lid"><path d="M4 7h16"/><path d="M9 7V4h6v3"/></g>'
+            + '<path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>';
+        const label = `Supprimer ${u.prenom} ${u.nom}`;
+        btn.setAttribute('aria-label', label);
+        btn.title = label;
         btn.addEventListener('click', () => supprimer(u, btn));
         tdAction.appendChild(btn);
         tr.appendChild(tdAction);
@@ -56,7 +128,9 @@ function render() {
     }
 
     vide.hidden = liste.length > 0;
-    vide.textContent = filtreId === null ? 'Aucun utilisateur à afficher.' : `Aucun utilisateur avec l'ID ${filtreId}.`;
+    vide.textContent = activeFilters.length === 0
+        ? 'Aucun utilisateur à afficher.'
+        : 'Aucun utilisateur ne correspond aux filtres.';
     compteur.textContent = `${liste.length} / ${users.length} utilisateur(s)`;
 }
 
@@ -72,20 +146,23 @@ async function charger() {
     }
 }
 
-// ---------- recherche par ID ----------
-document.getElementById('form-recherche').addEventListener('submit', e => {
-    e.preventDefault();
-    const v = rechercheId.value.trim();
-    if (v === '') { filtreId = null; msg.textContent = ''; render(); return; }
-    if (!/^\d+$/.test(v)) { showMessage(msg, "L'ID doit être un nombre entier.", false); return; }
-    msg.textContent = '';
-    filtreId = Number(v);
-    render();
+// ---------- filtres dynamiques ----------
+document.getElementById('form-recherche').addEventListener('submit', event => {
+    event.preventDefault();
+});
+
+filterControls.forEach(control => {
+    const eventName = control.tagName === 'SELECT' ? 'change' : 'input';
+    control.addEventListener(eventName, () => {
+        msg.textContent = '';
+        render();
+    });
 });
 
 document.getElementById('btn-reset').addEventListener('click', () => {
-    rechercheId.value = '';
-    filtreId = null;
+    filterControls.forEach(control => {
+        control.value = '';
+    });
     msg.textContent = '';
     render();
 });
@@ -100,11 +177,14 @@ async function supprimer(u, btn) {
         fd.append('id_user', u.id_user);
         const res  = await fetch('../../control/userControl.php?action=delete', { method: 'POST', body: fd, credentials: 'same-origin' });
         const data = await parseJson(res);
-        showMessage(msg, data.message, data.success);
         if (data.success) {
+            msg.textContent = '';
+            msg.className = 'msg';
+            showToast(`Utilisateur ${u.prenom} ${u.nom} supprimé.`);
             users = users.filter(x => x.id_user !== u.id_user);
             render();
         } else {
+            showMessage(msg, data.message, false);
             btn.disabled = false;
         }
     } catch (err) {
@@ -176,8 +256,12 @@ formAjout.addEventListener('submit', async e => {
         const res  = await fetch('../../control/userControl.php?action=add', { method: 'POST', body: new FormData(formAjout), credentials: 'same-origin' });
         const data = await parseJson(res);
         if (data.success) {
+            // lire le nom avant fermerFenetre(), qui vide le formulaire
+            const nomComplet = `${formAjout.elements.prenom.value.trim()} ${formAjout.elements.nom.value.trim()}`;
             fermerFenetre();
-            showMessage(msg, data.message, true);
+            msg.textContent = '';
+            msg.className = 'msg';
+            showToast(`Utilisateur ${nomComplet} ajouté.`);
             await charger();                       // recharge la liste avec le nouvel utilisateur
         } else {
             showMessage(msgAjout, data.message, false);
