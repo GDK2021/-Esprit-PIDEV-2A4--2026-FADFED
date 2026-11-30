@@ -30,6 +30,30 @@ function showMessage(el, text, ok) {
     el.className = 'msg ' + (ok ? 'ok' : 'ko');
 }
 
+// ---------- notification (toast) ----------
+const TOAST_DURATION_MS = 2000; // durée d'affichage de la notification
+let toastEl = null;
+let toastTimer = null;
+
+function showToast(text) {
+    if (toastEl === null) {
+        toastEl = document.createElement('div');
+        toastEl.className = 'toast';
+        toastEl.setAttribute('role', 'status');
+        toastEl.setAttribute('aria-live', 'polite');
+        toastEl.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"'
+            + ' stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+            + '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg><span></span>';
+        document.body.appendChild(toastEl);
+    }
+    toastEl.querySelector('span').textContent = text; // textContent : pas d'injection HTML
+    clearTimeout(toastTimer);
+    toastEl.classList.remove('show');
+    void toastEl.offsetWidth; // relance l'animation si une notification est déjà affichée
+    toastEl.classList.add('show');
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), TOAST_DURATION_MS);
+}
+
 function connectionHint(err) {
     console.error('Erreur fetch :', err);
     return location.protocol === 'file:'
@@ -89,7 +113,14 @@ function render() {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'del';
-        btn.textContent = 'Supprimer';
+        // Icône poubelle (SVG statique) : le groupe .del-lid est le couvercle animé au survol
+        btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"'
+            + ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+            + '<g class="del-lid"><path d="M4 7h16"/><path d="M9 7V4h6v3"/></g>'
+            + '<path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>';
+        const label = `Supprimer ${u.prenom} ${u.nom}`;
+        btn.setAttribute('aria-label', label);
+        btn.title = label;
         btn.addEventListener('click', () => supprimer(u, btn));
         tdAction.appendChild(btn);
         tr.appendChild(tdAction);
@@ -146,11 +177,14 @@ async function supprimer(u, btn) {
         fd.append('id_user', u.id_user);
         const res  = await fetch('../../control/userControl.php?action=delete', { method: 'POST', body: fd, credentials: 'same-origin' });
         const data = await parseJson(res);
-        showMessage(msg, data.message, data.success);
         if (data.success) {
+            msg.textContent = '';
+            msg.className = 'msg';
+            showToast(`Utilisateur ${u.prenom} ${u.nom} supprimé.`);
             users = users.filter(x => x.id_user !== u.id_user);
             render();
         } else {
+            showMessage(msg, data.message, false);
             btn.disabled = false;
         }
     } catch (err) {
@@ -222,8 +256,12 @@ formAjout.addEventListener('submit', async e => {
         const res  = await fetch('../../control/userControl.php?action=add', { method: 'POST', body: new FormData(formAjout), credentials: 'same-origin' });
         const data = await parseJson(res);
         if (data.success) {
+            // lire le nom avant fermerFenetre(), qui vide le formulaire
+            const nomComplet = `${formAjout.elements.prenom.value.trim()} ${formAjout.elements.nom.value.trim()}`;
             fermerFenetre();
-            showMessage(msg, data.message, true);
+            msg.textContent = '';
+            msg.className = 'msg';
+            showToast(`Utilisateur ${nomComplet} ajouté.`);
             await charger();                       // recharge la liste avec le nouvel utilisateur
         } else {
             showMessage(msgAjout, data.message, false);

@@ -29,9 +29,9 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestion des utilisateurs</title>
     <link rel="stylesheet" href="../assets/css/navigation.css">
-    <link rel="stylesheet" href="../assets/css/liste.css?v=20261129-4">
+    <link rel="stylesheet" href="../assets/css/liste.css?v=20261130-3">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
-    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261129-1">
+    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261130-1">
 </head>
 <body class="admin-dashboard">
 <aside class="admin-sidebar" id="admin-sidebar" aria-label="Navigation du back-office">
@@ -81,7 +81,14 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
     <section class="card">
         <div class="top">
             <h1>Gestion des utilisateurs</h1>
-            <button type="button" id="btn-ouvrir">Ajouter un utilisateur</button>
+            <button type="button" id="btn-ouvrir" class="btn-add">
+                <span class="btn-add-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" focusable="false">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                </span>
+                Ajouter un utilisateur
+            </button>
         </div>
 
         <form class="advanced-filters" id="form-recherche" role="search" aria-label="Filtres utilisateurs">
@@ -255,6 +262,6 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
 </dialog>
 
 <script src="../assets/js/profile-menu.js" defer></script>
-<script src="../assets/js/liste.js?v=20261129-2"></script>
+<script src="../assets/js/liste.js?v=20261130-3"></script>
 </body>
 </html>

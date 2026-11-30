@@ -228,11 +228,10 @@ body.admin-dashboard main {
 .sidebar-collapsed td:nth-child(13) { width: 8%; }
 
 .sidebar-collapsed td button.del {
-    width: 100%;
+    width: 36px;
+    height: 36px;
     min-width: 0;
-    padding: 6px 3px;
-    font-size: .72rem;
-    white-space: normal;
+    padding: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
