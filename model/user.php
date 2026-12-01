@@ -9,7 +9,7 @@ class user{
     private string $email;
     private string $login;
     private string $mdp;
-    private int $num_telephone;
+    private string $num_telephone;
     private string $pseudo;
     private string $bloodtype;
     private string $role;
@@ -29,7 +29,7 @@ class user{
                                     string $pseudo ,
                                     string $login ,
                                     string $mdp ,
-                                    int $num_telephone ,
+                                    string $num_telephone ,
                                     string $date_inscription 
                                     )
     {
@@ -78,7 +78,7 @@ class admin extends user{
                                     string $pseudo ,
                                     string $login ,
                                     string $mdp ,
-                                    int $num_telephone ,
+                                    string $num_telephone ,
                                     string $date_inscription ,
                                     int $id_admin ,
                                     string  $niveau_acces

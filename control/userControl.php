@@ -263,6 +263,9 @@ function controlAddUser(): never
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         jsonResponse(405, false, 'Méthode non autorisée.');
     }
+    if (!app_csrf_token_is_valid($_POST['csrf_token'] ?? null)) {
+        jsonResponse(403, false, 'Votre session a expiré. Rechargez la page.');
+    }
 
     $nom = trim((string) ($_POST['nom'] ?? ''));
     $prenom = trim((string) ($_POST['prenom'] ?? ''));
@@ -313,7 +316,7 @@ function controlAddUser(): never
             ':pseudo' => $pseudo,
             ':login' => $login,
             ':mdp' => password_hash($password, PASSWORD_DEFAULT),
-            ':telephone' => (int) $telephone,
+            ':telephone' => $telephone,
         ]);
         jsonResponse(201, true, 'Utilisateur ajouté avec succès (ID : ' . getPDO()->lastInsertId() . ').');
     } catch (PDOException $e) {
@@ -329,6 +332,9 @@ function controlDeleteUser(): never
     requireAdmin();
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         jsonResponse(405, false, 'Méthode non autorisée.');
+    }
+    if (!app_csrf_token_is_valid($_POST['csrf_token'] ?? null)) {
+        jsonResponse(403, false, 'Votre session a expiré. Rechargez la page.');
     }
 
     $id = trim((string) ($_POST['id_user'] ?? ''));
@@ -354,6 +360,95 @@ function controlDeleteUser(): never
             jsonResponse(409, false, "Suppression impossible : cet utilisateur est lié à d'autres données.");
         }
         serverError($e, 'Erreur serveur lors de la suppression.');
+    }
+}
+
+function controlUpdateUser(): never
+{
+    requireAdmin();
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        jsonResponse(405, false, 'Méthode non autorisée.');
+    }
+    if (!app_csrf_token_is_valid($_POST['csrf_token'] ?? null)) {
+        jsonResponse(403, false, 'Votre session a expiré. Rechargez la page.');
+    }
+
+    $id = $_POST['id_user'] ?? '';
+    if (!is_string($id) || !ctype_digit($id) || (int) $id < 1) {
+        jsonResponse(422, false, 'ID utilisateur invalide.');
+    }
+    $id = (int) $id;
+
+    $stringField = static function (string $name): string {
+        $value = $_POST[$name] ?? '';
+        return is_string($value) ? trim($value) : '';
+    };
+
+    $nom = $stringField('nom');
+    $prenom = $stringField('prenom');
+    $age = $stringField('age');
+    $genre = $stringField('genre');
+    $bloodtype = $stringField('bloodtype');
+    $role = $stringField('role');
+    $email = $stringField('email');
+    $telephone = $stringField('num_telephone');
+    $pseudo = $stringField('pseudo');
+    $login = $stringField('login');
+
+    $errors = [];
+    if (!preg_match("/^[\p{L}' -]{2,50}$/u", $nom)) $errors[] = 'Nom invalide.';
+    if (!preg_match("/^[\p{L}' -]{2,50}$/u", $prenom)) $errors[] = 'Prénom invalide.';
+    if (!ctype_digit($age) || (int) $age > 120) $errors[] = 'Âge invalide.';
+    if (!in_array($genre, ['Homme', 'Femme'], true)) $errors[] = 'Genre invalide.';
+    if (!in_array($bloodtype, ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], true)) $errors[] = 'Groupe sanguin invalide.';
+    if (!in_array($role, ['patient', 'pro', 'admin'], true)) $errors[] = 'Rôle invalide.';
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 100) $errors[] = 'Adresse e-mail invalide.';
+    if (!preg_match('/^\d{8}$/', $telephone)) $errors[] = 'Téléphone invalide (8 chiffres).';
+    if (!preg_match('/^[\w.-]{3,30}$/', $pseudo)) $errors[] = 'Pseudo invalide (3 à 30 caractères).';
+    if (!preg_match('/^[\w.-]{3,30}$/', $login)) $errors[] = 'Identifiant invalide (3 à 30 caractères).';
+    if ($errors !== []) {
+        jsonResponse(422, false, implode(' ', $errors));
+    }
+
+    $currentUser = current_authenticated_user();
+    if ($currentUser !== null && $id === $currentUser['id'] && $role !== 'admin') {
+        jsonResponse(403, false, 'Vous ne pouvez pas retirer votre propre rôle administrateur.');
+    }
+
+    try {
+        $pdo = getPDO();
+        $existsStatement = $pdo->prepare('SELECT 1 FROM user WHERE id_user = :id');
+        $existsStatement->execute([':id' => $id]);
+        if ($existsStatement->fetchColumn() === false) {
+            jsonResponse(404, false, "Aucun utilisateur avec l'ID $id.");
+        }
+
+        $statement = $pdo->prepare(
+            'UPDATE user
+             SET nom = :nom, prenom = :prenom, age = :age, genre = :genre,
+                 bloodtype = :bloodtype, role = :role, email = :email, pseudo = :pseudo,
+                 login = :login, num_telephone = :telephone
+             WHERE id_user = :id'
+        );
+        $statement->execute([
+            ':nom' => $nom,
+            ':prenom' => $prenom,
+            ':age' => (int) $age,
+            ':genre' => $genre,
+            ':bloodtype' => $bloodtype,
+            ':role' => $role,
+            ':email' => $email,
+            ':pseudo' => $pseudo,
+            ':login' => $login,
+            ':telephone' => $telephone,
+            ':id' => $id,
+        ]);
+        jsonResponse(200, true, 'Les informations de l’utilisateur ont été mises à jour.');
+    } catch (PDOException $e) {
+        if ($e->getCode() === '23000') {
+            jsonResponse(409, false, 'Email, pseudo ou identifiant déjà utilisé.');
+        }
+        serverError($e, 'Erreur serveur lors de la mise à jour.');
     }
 }
 
@@ -419,7 +514,7 @@ function controlRegister(): never
             ':pseudo' => $pseudo,
             ':login' => $login,
             ':mdp' => password_hash($password, PASSWORD_DEFAULT),
-            ':telephone' => (int) $telephone,
+            ':telephone' => $telephone,
         ]);
         jsonResponse(201, true, 'Votre compte a été créé avec succès.');
     } catch (PDOException $e) {
@@ -580,7 +675,7 @@ function controlProfile(): never
             ':email' => $email,
             ':pseudo' => $pseudo,
             ':login' => $login,
-            ':telephone' => (int) $telephone,
+            ':telephone' => $telephone,
             ':id' => $authenticatedUser['id'],
         ];
         if ($newPhotoRelativePath !== null) {
@@ -718,6 +813,8 @@ function dispatchUserControl(): void
             controlAddUser();
         case 'delete':
             controlDeleteUser();
+        case 'update':
+            controlUpdateUser();
         case 'register':
             controlRegister();
         case 'profile':

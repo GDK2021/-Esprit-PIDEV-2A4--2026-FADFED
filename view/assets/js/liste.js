@@ -1,4 +1,4 @@
-// Page unique : filtres dynamiques + ajout (fenêtre) + suppression
+// Page unique : filtres dynamiques + gestion des utilisateurs
 
 const corps     = document.getElementById('corps');
 const msg       = document.getElementById('msg');
@@ -8,11 +8,15 @@ const filterControls = [...document.querySelectorAll('[data-user-filter]')];
 const dlg       = document.getElementById('dlg-ajout');
 const formAjout = document.getElementById('form-ajout');
 const msgAjout  = document.getElementById('msg-ajout');
+const titreFormulaire = document.getElementById('titre-ajout');
+const champMotDePasse = document.getElementById('field-mdp');
+const boutonSoumission = document.getElementById('btn-ajout');
 const sidebarToggle = document.getElementById('btn-sidebar-toggle');
 const sidebarToggleIcon = sidebarToggle.querySelector('.sidebar-toggle-icon');
 const sidebarToggleLabel = sidebarToggle.querySelector('.sidebar-toggle-label');
 
 let users = [];
+let editingUserId = null;
 
 sidebarToggle.addEventListener('click', () => {
     const collapsed = document.body.classList.toggle('sidebar-collapsed');
@@ -110,6 +114,20 @@ function render() {
             tr.appendChild(td);
         }
         const tdAction = document.createElement('td');
+        const actions = document.createElement('div');
+        actions.className = 'row-actions';
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'edit';
+        editBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"'
+            + ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+            + '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>';
+        const editLabel = `Modifier ${u.prenom} ${u.nom}`;
+        editBtn.setAttribute('aria-label', editLabel);
+        editBtn.title = editLabel;
+        editBtn.addEventListener('click', () => ouvrirModification(u));
+        actions.appendChild(editBtn);
+
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'del';
@@ -122,7 +140,8 @@ function render() {
         btn.setAttribute('aria-label', label);
         btn.title = label;
         btn.addEventListener('click', () => supprimer(u, btn));
-        tdAction.appendChild(btn);
+        actions.appendChild(btn);
+        tdAction.appendChild(actions);
         tr.appendChild(tdAction);
         corps.appendChild(tr);
     }
@@ -175,13 +194,14 @@ async function supprimer(u, btn) {
     try {
         const fd = new FormData();
         fd.append('id_user', u.id_user);
+        fd.append('csrf_token', formAjout.elements.csrf_token.value);
         const res  = await fetch('../../control/userControl.php?action=delete', { method: 'POST', body: fd, credentials: 'same-origin' });
         const data = await parseJson(res);
         if (data.success) {
             msg.textContent = '';
             msg.className = 'msg';
             showToast(`Utilisateur ${u.prenom} ${u.nom} supprimé.`);
-            users = users.filter(x => x.id_user !== u.id_user);
+            users = users.filter(x => String(x.id_user) !== String(u.id_user));
             render();
         } else {
             showMessage(msg, data.message, false);
@@ -215,9 +235,10 @@ function setError(name, message) {
     if (input) input.classList.toggle('invalid', message !== '');
 }
 
-function validateAjout() {
+function validateForm(isEditing) {
     let valid = true;
     for (const [name, rule] of Object.entries(rules)) {
+        if (isEditing && name === 'mdp') continue;
         const raw = formAjout.elements[name].value;
         const result = rule(name === 'mdp' ? raw : raw.trim());
         setError(name, result === true ? '' : result);
@@ -234,9 +255,39 @@ function fermerFenetre() {
     formAjout.reset();
     msgAjout.textContent = '';
     for (const name of Object.keys(rules)) setError(name, '');
+    editingUserId = null;
+    champMotDePasse.hidden = false;
+    titreFormulaire.textContent = 'Ajouter un utilisateur';
+    boutonSoumission.textContent = "Ajouter l'utilisateur";
 }
 
-document.getElementById('btn-ouvrir').addEventListener('click', () => dlg.showModal());
+function ouvrirModification(user) {
+    formAjout.reset();
+    for (const name of Object.keys(rules)) setError(name, '');
+    editingUserId = String(user.id_user);
+    for (const name of Object.keys(rules)) {
+        if (name !== 'mdp') {
+            const value = String(user[name] ?? '');
+            formAjout.elements[name].value = name === 'num_telephone'
+                ? value.padStart(8, '0')
+                : value;
+        }
+    }
+    formAjout.elements.id_user.value = editingUserId;
+    champMotDePasse.hidden = true;
+    titreFormulaire.textContent = `Modifier ${user.prenom} ${user.nom}`;
+    boutonSoumission.textContent = 'Enregistrer les modifications';
+    msgAjout.textContent = '';
+    dlg.showModal();
+}
+
+document.getElementById('btn-ouvrir').addEventListener('click', () => {
+    editingUserId = null;
+    champMotDePasse.hidden = false;
+    titreFormulaire.textContent = 'Ajouter un utilisateur';
+    boutonSoumission.textContent = "Ajouter l'utilisateur";
+    dlg.showModal();
+});
 document.getElementById('btn-annuler').addEventListener('click', fermerFenetre);
 dlg.addEventListener('cancel', e => { e.preventDefault(); fermerFenetre(); }); // touche Échap
 
@@ -244,25 +295,29 @@ dlg.addEventListener('cancel', e => { e.preventDefault(); fermerFenetre(); }); /
 formAjout.addEventListener('submit', async e => {
     e.preventDefault();
     const btn = document.getElementById('btn-ajout');
+    const isEditing = editingUserId !== null;
     msgAjout.textContent = '';
 
-    if (!validateAjout()) {
+    if (!validateForm(isEditing)) {
         showMessage(msgAjout, 'Corrige les champs en rouge.', false);
         return;
     }
 
     btn.disabled = true;
     try {
-        const res  = await fetch('../../control/userControl.php?action=add', { method: 'POST', body: new FormData(formAjout), credentials: 'same-origin' });
+        const formData = new FormData(formAjout);
+        const nomComplet = `${formAjout.elements.prenom.value.trim()} ${formAjout.elements.nom.value.trim()}`;
+        const action = isEditing ? 'update' : 'add';
+        const res  = await fetch(`../../control/userControl.php?action=${action}`, { method: 'POST', body: formData, credentials: 'same-origin' });
         const data = await parseJson(res);
         if (data.success) {
-            // lire le nom avant fermerFenetre(), qui vide le formulaire
-            const nomComplet = `${formAjout.elements.prenom.value.trim()} ${formAjout.elements.nom.value.trim()}`;
             fermerFenetre();
             msg.textContent = '';
             msg.className = 'msg';
-            showToast(`Utilisateur ${nomComplet} ajouté.`);
-            await charger();                       // recharge la liste avec le nouvel utilisateur
+            showToast(isEditing
+                ? `Les informations de ${nomComplet} ont été modifiées.`
+                : `Utilisateur ${nomComplet} ajouté.`);
+            await charger();
         } else {
             showMessage(msgAjout, data.message, false);
         }

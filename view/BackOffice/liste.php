@@ -21,6 +21,7 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
     && preg_match('~^assets/uploads/profiles/profile_\d+_[a-f0-9]{32}\.(?:jpg|png|webp)$~', $adminProfilePhoto)
         ? '../' . $adminProfilePhoto
         : null;
+$csrfToken = app_csrf_token();
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -29,7 +30,7 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestion des utilisateurs</title>
     <link rel="stylesheet" href="../assets/css/navigation.css">
-    <link rel="stylesheet" href="../assets/css/liste.css?v=20261130-3">
+    <link rel="stylesheet" href="../assets/css/liste.css?v=20261201-1">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
     <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261130-1">
 </head>
@@ -181,6 +182,8 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
 <dialog id="dlg-ajout" aria-labelledby="titre-ajout">
     <h2 id="titre-ajout">Ajouter un utilisateur</h2>
     <form id="form-ajout" novalidate>
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+        <input type="hidden" name="id_user">
         <div class="grid">
             <div class="field">
                 <label for="nom">Nom</label>
@@ -247,7 +250,7 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
                 <input id="login" name="login" type="text" autocomplete="off">
                 <span class="error" data-for="login"></span>
             </div>
-            <div class="field full">
+            <div class="field full" id="field-mdp">
                 <label for="mdp">Mot de passe (8 caractères minimum)</label>
                 <input id="mdp" name="mdp" type="password" autocomplete="new-password">
                 <span class="error" data-for="mdp"></span>
@@ -262,6 +265,6 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
 </dialog>
 
 <script src="../assets/js/profile-menu.js" defer></script>
-<script src="../assets/js/liste.js?v=20261130-3"></script>
+<script src="../assets/js/liste.js?v=20261201-1"></script>
 </body>
 </html>
