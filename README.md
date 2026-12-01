@@ -11,6 +11,8 @@ Projet réalisé dans le cadre du PIDEV 2A4 (Esprit, 2026).
 - Inscription d'un compte *patient* ou *professionnel*
 - Connexion et déconnexion
 - Page profil : modification des informations personnelles et de la photo de profil (JPEG, PNG ou WebP, 2 Mo maximum)
+- Mon jardin : plateau 8×8 sur lequel planter des arbres
+- Mon suivi : humeur, sommeil et hydratation au quotidien
 
 **Back-office (administrateurs)**
 - Connexion réservée aux comptes `admin`
@@ -29,6 +31,7 @@ Projet réalisé dans le cadre du PIDEV 2A4 (Esprit, 2026).
 FADFED/
 ├── control/                 Contrôleur et logique serveur
 │   ├── userControl.php      Contrôleur unique : session, connexion PDO, actions HTTP
+│   ├── gardenControl.php    Jardin (table map) et suivi personnel (table suivi_perso)
 │   ├── shema.sql            Schéma de la base de données
 │   ├── migrations/          Migrations SQL
 │   └── README.md            Détail du contrôleur et des sessions
@@ -89,6 +92,8 @@ Les vues incluent aussi `userControl.php` pour utiliser les fonctions de session
 | Inscription | http://localhost/FADFED/view/frontOffice/register.php |
 | Connexion | http://localhost/FADFED/view/frontOffice/login.php |
 | Profil | http://localhost/FADFED/view/frontOffice/profile.php |
+| Mon jardin | http://localhost/FADFED/view/frontOffice/garden.php |
+| Mon suivi | http://localhost/FADFED/view/frontOffice/suivi.php |
 | Connexion admin | http://localhost/FADFED/view/BackOffice/login.php |
 | Gestion des utilisateurs | http://localhost/FADFED/view/BackOffice/liste.php |
 
@@ -96,7 +101,7 @@ Les administrateurs se connectent uniquement par le back-office, les autres util
 
 ## Jardin et suivi personnel
 
-Deux nouvelles pages pour les utilisateurs connectés (liens « Mon jardin » et « Mon suivi » dans la barre de navigation) :
+Deux pages pour les utilisateurs connectés (liens « Mon jardin » et « Mon suivi » dans la barre de navigation) :
 
 - **Mon jardin** (`view/frontOffice/garden.php`) : plateau 8×8 façon échiquier (colonnes A–H, lignes 1–8). On choisit une case libre pour y planter un arbre, ou on retire un arbre existant. Chaque utilisateur a son propre jardin. Table `map`.
 - **Mon suivi** (`view/frontOffice/suivi.php`) : une entrée par jour avec humeur (1 à 5), heures de sommeil, verres d'eau, note et arbre lié (facultatifs). Table `suivi_perso`.
