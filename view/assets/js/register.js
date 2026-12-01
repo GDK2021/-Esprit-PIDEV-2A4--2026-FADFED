@@ -1,5 +1,19 @@
 const form = document.getElementById("registration-form");
 const messageBox = document.getElementById("registration-message");
+const roleSelect = document.getElementById("role");
+const pharmacistFields = document.getElementById("pharmacien-fields");
+const pharmacistRequiredFields = ["pharmacie_nom", "pharmacie_adresse", "pharmacie_telephone"];
+
+function updatePharmacistFields() {
+    const isPharmacist = roleSelect.value === "pharmacien";
+    pharmacistFields.hidden = !isPharmacist;
+    for (const name of pharmacistRequiredFields) {
+        form.elements[name].required = isPharmacist;
+    }
+}
+
+roleSelect.addEventListener("change", updatePharmacistFields);
+updatePharmacistFields();
 
 function showMessage(message, success) {
     messageBox.textContent = message;

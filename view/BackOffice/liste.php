@@ -30,7 +30,7 @@ $csrfToken = app_csrf_token();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestion des utilisateurs</title>
     <link rel="stylesheet" href="../assets/css/navigation.css">
-    <link rel="stylesheet" href="../assets/css/liste.css?v=20261201-1">
+    <link rel="stylesheet" href="../assets/css/liste.css?v=20261201-2">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
     <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261130-1">
 </head>
@@ -53,6 +53,12 @@ $csrfToken = app_csrf_token();
                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
             </svg>
             <span class="sidebar-link-label">Gestion des utilisateurs</span>
+        </a>
+        <a href="pharmacies.php" aria-label="Validation des pharmacies" title="Validation des pharmacies">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10h18M5 10v10h14V10M4 10l2-6h12l2 6M9 14h6M9 20v-4h6v4"></path>
+            </svg>
+            <span class="sidebar-link-label">Validation des pharmacies</span>
         </a>
         <a href="../frontOffice/index.php" aria-label="Voir le site" title="Voir le site">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -133,6 +139,7 @@ $csrfToken = app_csrf_token();
                     <option value="">Tous</option>
                     <option value="patient">Patient</option>
                     <option value="pro">Professionnel</option>
+                    <option value="pharmacien">Pharmacien</option>
                     <option value="admin">Administrateur</option>
                 </select>
             </div>
@@ -226,6 +233,7 @@ $csrfToken = app_csrf_token();
                     <option value="">Choisir…</option>
                     <option value="patient">Patient</option>
                     <option value="pro">Professionnel</option>
+                    <option value="pharmacien">Pharmacien</option>
                     <option value="admin">Administrateur</option>
                 </select>
                 <span class="error" data-for="role"></span>

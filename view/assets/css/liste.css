@@ -275,6 +275,21 @@ th {
     color: rgba(61, 79, 102, .68);
 }
 
+.role-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: .76rem;
+    font-weight: 800;
+}
+
+.role-pharmacien {
+    border: 1px solid rgba(81, 135, 93, .2);
+    background: rgba(156, 197, 161, .18);
+    color: #426d49;
+}
+
 .msg {
     margin-top: 14px;
     font-weight: 600;

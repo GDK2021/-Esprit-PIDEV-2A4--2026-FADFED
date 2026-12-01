@@ -92,4 +92,43 @@ class admin extends user{
 
 }
 
+class Pharmacien extends user
+{
+    private int $id_pharmacie;
+    private string $statut_pharmacie;
+
+    public function __construct(
+        user $utilisateur,
+        int $id_pharmacie,
+        string $statut_pharmacie
+    ) {
+        parent::__construct(
+            $utilisateur->id_user,
+            $utilisateur->nom,
+            $utilisateur->prenom,
+            $utilisateur->age,
+            $utilisateur->genre,
+            $utilisateur->bloodtype,
+            $utilisateur->role,
+            $utilisateur->email,
+            $utilisateur->pseudo,
+            $utilisateur->login,
+            $utilisateur->mdp,
+            $utilisateur->num_telephone,
+            $utilisateur->date_inscription
+        );
+        $this->id_pharmacie = $id_pharmacie;
+        $this->statut_pharmacie = $statut_pharmacie;
+    }
+
+    public function getIdPharmacie(): int
+    {
+        return $this->id_pharmacie;
+    }
+
+    public function getStatutPharmacie(): string
+    {
+        return $this->statut_pharmacie;
+    }
+}
 

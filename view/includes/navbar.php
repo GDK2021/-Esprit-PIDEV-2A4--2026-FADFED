@@ -19,6 +19,7 @@
         <a class="wordmark" href="../frontOffice/index.php#accueil" aria-label="FADFED, accueil">FADFED<span>.</span></a>
         <div class="nav-links">
             <a href="../frontOffice/index.php">Accueil</a>
+            <a href="../frontOffice/commande.php">Médicaments</a>
             <?php if ($authenticatedUser === null): ?>
             <a href="../frontOffice/login.php">Connexion</a>
             <a href="../frontOffice/register.php">Inscription</a>
@@ -26,6 +27,9 @@
             <?php else: ?>
             <?php if ($authenticatedUser['role'] === 'admin'): ?>
             <a href="../BackOffice/liste.php">Administration</a>
+            <?php endif; ?>
+            <?php if ($authenticatedUser['role'] === 'pharmacien'): ?>
+            <a href="../frontOffice/pharmacien.php">Mon stock</a>
             <?php endif; ?>
             <?php endif; ?>
         </div>

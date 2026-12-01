@@ -110,7 +110,14 @@ function render() {
         const tr = document.createElement('tr');
         for (const c of COLS) {
             const td = document.createElement('td');
-            td.textContent = u[c];            // textContent : pas d'injection HTML
+            if (c === 'role' && u[c] === 'pharmacien') {
+                const badge = document.createElement('span');
+                badge.className = 'role-badge role-pharmacien';
+                badge.textContent = u[c];
+                td.appendChild(badge);
+            } else {
+                td.textContent = u[c];            // textContent : pas d'injection HTML
+            }
             tr.appendChild(td);
         }
         const tdAction = document.createElement('td');
@@ -265,6 +272,9 @@ function ouvrirModification(user) {
     formAjout.reset();
     for (const name of Object.keys(rules)) setError(name, '');
     editingUserId = String(user.id_user);
+    const pharmacistOption = [...formAjout.elements.role.options]
+        .find(option => option.value === 'pharmacien');
+    pharmacistOption.hidden = user.role !== 'pharmacien';
     for (const name of Object.keys(rules)) {
         if (name !== 'mdp') {
             const value = String(user[name] ?? '');
@@ -283,6 +293,9 @@ function ouvrirModification(user) {
 
 document.getElementById('btn-ouvrir').addEventListener('click', () => {
     editingUserId = null;
+    const pharmacistOption = [...formAjout.elements.role.options]
+        .find(option => option.value === 'pharmacien');
+    pharmacistOption.hidden = true;
     champMotDePasse.hidden = false;
     titreFormulaire.textContent = 'Ajouter un utilisateur';
     boutonSoumission.textContent = "Ajouter l'utilisateur";

@@ -401,7 +401,7 @@ function controlUpdateUser(): never
     if (!ctype_digit($age) || (int) $age > 120) $errors[] = 'Âge invalide.';
     if (!in_array($genre, ['Homme', 'Femme'], true)) $errors[] = 'Genre invalide.';
     if (!in_array($bloodtype, ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], true)) $errors[] = 'Groupe sanguin invalide.';
-    if (!in_array($role, ['patient', 'pro', 'admin'], true)) $errors[] = 'Rôle invalide.';
+    if (!in_array($role, ['patient', 'pro', 'admin', 'pharmacien'], true)) $errors[] = 'Rôle invalide.';
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 100) $errors[] = 'Adresse e-mail invalide.';
     if (!preg_match('/^\d{8}$/', $telephone)) $errors[] = 'Téléphone invalide (8 chiffres).';
     if (!preg_match('/^[\w.-]{3,30}$/', $pseudo)) $errors[] = 'Pseudo invalide (3 à 30 caractères).';
@@ -421,6 +421,13 @@ function controlUpdateUser(): never
         $existsStatement->execute([':id' => $id]);
         if ($existsStatement->fetchColumn() === false) {
             jsonResponse(404, false, "Aucun utilisateur avec l'ID $id.");
+        }
+        if ($role === 'pharmacien') {
+            $pharmacienStatement = $pdo->prepare('SELECT 1 FROM pharmacien WHERE id_user = :id');
+            $pharmacienStatement->execute([':id' => $id]);
+            if ($pharmacienStatement->fetchColumn() === false) {
+                jsonResponse(422, false, 'Un compte pharmacien doit être créé avec les informations de sa pharmacie.');
+            }
         }
 
         $statement = $pdo->prepare(
@@ -463,6 +470,10 @@ function controlRegister(): never
         return is_string($value) ? trim($value) : '';
     };
 
+    if (!app_csrf_token_is_valid($_POST['csrf_token'] ?? null)) {
+        jsonResponse(403, false, 'Votre session a expiré. Rechargez la page.');
+    }
+
     $nom = $stringField('nom');
     $prenom = $stringField('prenom');
     $age = $stringField('age');
@@ -473,6 +484,11 @@ function controlRegister(): never
     $telephone = $stringField('num_telephone');
     $pseudo = $stringField('pseudo');
     $login = $stringField('login');
+    $pharmacyName = $stringField('pharmacie_nom');
+    $pharmacyAddress = $stringField('pharmacie_adresse');
+    $pharmacyPhone = $stringField('pharmacie_telephone');
+    $pharmacyLatitude = $stringField('pharmacie_latitude');
+    $pharmacyLongitude = $stringField('pharmacie_longitude');
     $password = $_POST['mdp'] ?? '';
     $confirmation = $_POST['mdp_confirmation'] ?? '';
     if (!is_string($password) || !is_string($confirmation)) {
@@ -485,19 +501,36 @@ function controlRegister(): never
     if (!ctype_digit($age) || (int) $age > 120) $errors[] = 'Âge invalide.';
     if (!in_array($genre, ['Homme', 'Femme'], true)) $errors[] = 'Genre invalide.';
     if (!in_array($bloodtype, ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], true)) $errors[] = 'Groupe sanguin invalide.';
-    if (!in_array($role, ['patient', 'pro'], true)) $errors[] = 'Type de compte invalide.';
+    if (!in_array($role, ['patient', 'pro', 'pharmacien'], true)) $errors[] = 'Type de compte invalide.';
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 100) $errors[] = 'Adresse e-mail invalide.';
     if (!preg_match('/^\d{8}$/', $telephone)) $errors[] = 'Téléphone invalide (8 chiffres).';
     if (!preg_match('/^[\w.-]{3,30}$/', $pseudo)) $errors[] = 'Pseudo invalide (3 à 30 caractères).';
     if (!preg_match('/^[\w.-]{3,30}$/', $login)) $errors[] = 'Identifiant invalide (3 à 30 caractères).';
     if (strlen($password) < 8) $errors[] = 'Mot de passe trop court (8 caractères minimum).';
     if (!hash_equals($password, $confirmation)) $errors[] = 'Les mots de passe ne correspondent pas.';
+    if ($role === 'pharmacien') {
+        if ($pharmacyName === '' || strlen($pharmacyName) > 120) $errors[] = 'Nom de pharmacie obligatoire (120 caractères maximum).';
+        if ($pharmacyAddress === '' || strlen($pharmacyAddress) > 255) $errors[] = 'Adresse de pharmacie obligatoire (255 caractères maximum).';
+        if (!preg_match('/^[0-9+(). -]{6,20}$/', $pharmacyPhone)) $errors[] = 'Téléphone de pharmacie invalide.';
+        $coordinatesProvided = $pharmacyLatitude !== '' || $pharmacyLongitude !== '';
+        if ($coordinatesProvided
+            && (!is_numeric($pharmacyLatitude)
+                || !is_numeric($pharmacyLongitude)
+                || (float) $pharmacyLatitude < -90
+                || (float) $pharmacyLatitude > 90
+                || (float) $pharmacyLongitude < -180
+                || (float) $pharmacyLongitude > 180)) {
+            $errors[] = 'Les coordonnées de la pharmacie sont invalides.';
+        }
+    }
     if ($errors !== []) {
         jsonResponse(422, false, implode(' ', $errors));
     }
 
     try {
-        $statement = getPDO()->prepare(
+        $pdo = getPDO();
+        $pdo->beginTransaction();
+        $statement = $pdo->prepare(
             'INSERT INTO user
                 (nom, prenom, age, genre, bloodtype, role, email, pseudo, login, mdp, num_telephone, date_inscription)
              VALUES
@@ -516,8 +549,42 @@ function controlRegister(): never
             ':mdp' => password_hash($password, PASSWORD_DEFAULT),
             ':telephone' => $telephone,
         ]);
-        jsonResponse(201, true, 'Votre compte a été créé avec succès.');
+        if ($role === 'pharmacien') {
+            $userId = (int) $pdo->lastInsertId();
+            $pharmacyStatement = $pdo->prepare(
+                'INSERT INTO pharmacie
+                    (proprietaire_id, nom, adresse, telephone, latitude, longitude, statut)
+                 VALUES
+                    (:owner, :nom, :adresse, :telephone, :latitude, :longitude, \'pending\')'
+            );
+            $pharmacyStatement->execute([
+                ':owner' => $userId,
+                ':nom' => $pharmacyName,
+                ':adresse' => $pharmacyAddress,
+                ':telephone' => $pharmacyPhone,
+                ':latitude' => $pharmacyLatitude === '' ? null : (float) $pharmacyLatitude,
+                ':longitude' => $pharmacyLongitude === '' ? null : (float) $pharmacyLongitude,
+            ]);
+            $pharmacienStatement = $pdo->prepare(
+                'INSERT INTO pharmacien (id_user, id_pharmacie) VALUES (:user, :pharmacy)'
+            );
+            $pharmacienStatement->execute([
+                ':user' => $userId,
+                ':pharmacy' => (int) $pdo->lastInsertId(),
+            ]);
+        }
+        $pdo->commit();
+        jsonResponse(
+            201,
+            true,
+            $role === 'pharmacien'
+                ? 'Votre compte et votre pharmacie ont été créés. La pharmacie sera visible après validation par un administrateur.'
+                : 'Votre compte a été créé avec succès.'
+        );
     } catch (PDOException $e) {
+        if (isset($pdo) && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         if ($e->getCode() === '23000') {
             jsonResponse(409, false, 'Cette adresse e-mail, ce pseudo ou cet identifiant est déjà utilisé.');
         }

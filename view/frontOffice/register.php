@@ -23,6 +23,7 @@ start_app_session();
             <p id="registration-message" class="registration-message" role="status" aria-live="polite" hidden></p>
 
             <form id="registration-form" novalidate>
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
                 <div class="registration-fields">
                     <div class="registration-field">
                         <label for="nom">Nom</label>
@@ -63,6 +64,7 @@ start_app_session();
                         <select id="role" name="role" required>
                             <option value="patient">Patient</option>
                             <option value="pro">Professionnel</option>
+                            <option value="pharmacien">Pharmacien</option>
                         </select>
                     </div>
                     <div class="registration-field">
@@ -90,6 +92,32 @@ start_app_session();
                         <input id="mdp_confirmation" name="mdp_confirmation" type="password" autocomplete="new-password" minlength="8" required>
                     </div>
                 </div>
+                <fieldset id="pharmacien-fields" class="registration-pharmacy-fields" hidden>
+                    <legend>Informations de la pharmacie</legend>
+                    <div class="registration-fields">
+                        <div class="registration-field">
+                            <label for="pharmacie_nom">Nom de la pharmacie</label>
+                            <input id="pharmacie_nom" name="pharmacie_nom" type="text" maxlength="120">
+                        </div>
+                        <div class="registration-field">
+                            <label for="pharmacie_telephone">Téléphone de la pharmacie</label>
+                            <input id="pharmacie_telephone" name="pharmacie_telephone" type="tel" maxlength="20">
+                        </div>
+                        <div class="registration-field registration-field-full">
+                            <label for="pharmacie_adresse">Adresse complète</label>
+                            <input id="pharmacie_adresse" name="pharmacie_adresse" type="text" maxlength="255">
+                        </div>
+                        <div class="registration-field">
+                            <label for="pharmacie_latitude">Latitude (facultative)</label>
+                            <input id="pharmacie_latitude" name="pharmacie_latitude" type="number" step="any" min="-90" max="90">
+                        </div>
+                        <div class="registration-field">
+                            <label for="pharmacie_longitude">Longitude (facultative)</label>
+                            <input id="pharmacie_longitude" name="pharmacie_longitude" type="number" step="any" min="-180" max="180">
+                        </div>
+                    </div>
+                    <p class="registration-note">La pharmacie restera invisible dans les recherches jusqu’à sa validation par un administrateur.</p>
+                </fieldset>
                 <button class="registration-submit" type="submit">Créer mon compte</button>
             </form>
 
