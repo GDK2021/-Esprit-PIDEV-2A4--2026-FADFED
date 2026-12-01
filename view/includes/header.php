@@ -5,4 +5,5 @@
     <title>FADFED — Ta santé mentale compte</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
+    <link rel="stylesheet" href="../assets/css/garden.css?v=20261201-1">
 </head>

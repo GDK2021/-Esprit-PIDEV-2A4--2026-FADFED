@@ -94,6 +94,21 @@ Les vues incluent aussi `userControl.php` pour utiliser les fonctions de session
 
 Les administrateurs se connectent uniquement par le back-office, les autres utilisateurs par le front-office.
 
+## Jardin et suivi personnel
+
+Deux nouvelles pages pour les utilisateurs connectés (liens « Mon jardin » et « Mon suivi » dans la barre de navigation) :
+
+- **Mon jardin** (`view/frontOffice/garden.php`) : plateau 8×8 façon échiquier (colonnes A–H, lignes 1–8). On choisit une case libre pour y planter un arbre, ou on retire un arbre existant. Chaque utilisateur a son propre jardin. Table `map`.
+- **Mon suivi** (`view/frontOffice/suivi.php`) : une entrée par jour avec humeur (1 à 5), heures de sommeil, verres d'eau, note et arbre lié (facultatifs). Table `suivi_perso`.
+
+Contrôleur : `control/gardenControl.php` (actions `map_list`, `map_plant`, `map_remove`, `suivi_list`, `suivi_save`, `suivi_delete`). Les écritures sont protégées par le jeton CSRF et limitées aux données de l'utilisateur connecté.
+
+Pour une base existante, appliquer une fois la migration :
+
+```powershell
+C:\xampp\mysql\bin\mysql.exe -u root web_app < .\control\migrations\add_garden_tables.sql
+```
+
 ## Sécurité
 
 - Mots de passe hachés avec `password_hash()` et jamais renvoyés par l'API

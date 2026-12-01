@@ -24,6 +24,8 @@
             <a href="../frontOffice/register.php">Inscription</a>
             <a href="../BackOffice/login.php">Espace admin</a>
             <?php else: ?>
+            <a href="../frontOffice/garden.php">Mon jardin</a>
+            <a href="../frontOffice/suivi.php">Mon suivi</a>
             <?php if ($authenticatedUser['role'] === 'admin'): ?>
             <a href="../BackOffice/liste.php">Administration</a>
             <?php endif; ?>
