@@ -16,7 +16,7 @@ ob_start();
         <p>Notez votre humeur, votre sommeil et votre hydratation. Une entrée par jour, modifiable à tout moment.</p>
     </header>
 
-    <p id="suivi-message" class="garden-message" role="status" aria-live="polite" hidden></p>
+    <section id="daily-card" class="daily-card" aria-label="Progression du jour" aria-live="polite"></section>
 
     <div class="suivi-layout">
         <form id="suivi-form" class="garden-card" novalidate>
@@ -49,6 +49,8 @@ ob_start();
                 </div>
             </div>
 
+            <p class="garden-hint" id="suivi-hint">Pour débloquer l’arbre du jour : humeur, sommeil et verres d’eau du jour sont requis.</p>
+
             <div class="garden-field">
                 <label for="id_case">Arbre lié (facultatif)</label>
                 <select id="id_case" name="id_case">
@@ -72,7 +74,8 @@ ob_start();
         </div>
     </div>
 </section>
-<script src="../assets/js/suivi.js?v=20261201-1" defer></script>
+<script src="../assets/js/daily.js?v=20261203-1" defer></script>
+<script src="../assets/js/suivi.js?v=20261203-1" defer></script>
 <?php
 $pageContent = ob_get_clean();
 require __DIR__ . '/../layout.php';

@@ -1,117 +1,26 @@
 const API = "../../control/gardenControl.php";
-const SIZE = 8;
-const TREES = {
-    olivier:    { label: "Olivier",    emoji: "🌳" },
-    palmier:    { label: "Palmier",    emoji: "🌴" },
-    oranger:    { label: "Oranger",    emoji: "🍊" },
-    citronnier: { label: "Citronnier", emoji: "🍋" },
-    figuier:    { label: "Figuier",    emoji: "🌿" },
-    cypres:     { label: "Cyprès",     emoji: "🌲" },
-    amandier:   { label: "Amandier",   emoji: "🌸" },
-    grenadier:  { label: "Grenadier",  emoji: "🌺" }
-};
+const TAGS = { serenite: "Sérénité", sommeil: "Sommeil", hydratation: "Hydratation", humeur: "Humeur", energie: "Énergie" };
+const RARETES = { commun: "Commun", rare: "Rare", epique: "Épique" };
+const MOODS = { 1: "😞", 2: "🙁", 3: "😐", 4: "🙂", 5: "😄" };
 
-const board = document.getElementById("garden-board");
-const message = document.getElementById("garden-message");
 const csrf = document.getElementById("garden-csrf").value;
-const panels = {
-    empty: document.getElementById("garden-panel-empty"),
-    free: document.getElementById("garden-panel-free"),
-    tree: document.getElementById("garden-panel-tree")
-};
+const dailyCard = document.getElementById("daily-card");
 const picker = document.getElementById("garden-tree-picker");
-const plantButton = document.getElementById("garden-plant");
+const treePanel = document.getElementById("garden-panel-tree");
 const removeButton = document.getElementById("garden-remove");
+const journal = document.getElementById("garden-journal");
 
-let trees = [];          // arbres de l'utilisateur
-let selected = null;     // { ligne, colonne }
-let chosenTree = null;   // clé de l'arbre choisi dans le sélecteur
+let state = null;       // dernier état renvoyé par le serveur
+let chosenType = null;  // type d'arbre choisi dans le sélecteur
+let selectedTree = null;
 
-const cellName = (ligne, colonne) => String.fromCharCode(64 + colonne) + ligne; // A1 … H8
-const findTree = (ligne, colonne) => trees.find(t => t.ligne === ligne && t.colonne === colonne);
+const terrain = Terrain.create(document.getElementById("terrain"), { onCellClick });
 
-function showMessage(text, success) {
-    message.textContent = text;
-    message.classList.toggle("success", success);
-    message.hidden = false;
-}
-
-function renderBoard() {
-    board.replaceChildren();
-    board.append(document.createElement("span"));
-    for (let c = 1; c <= SIZE; c++) {
-        const axis = document.createElement("span");
-        axis.className = "garden-axis";
-        axis.textContent = String.fromCharCode(64 + c);
-        board.append(axis);
-    }
-    for (let l = 1; l <= SIZE; l++) {
-        const axis = document.createElement("span");
-        axis.className = "garden-axis";
-        axis.textContent = l;
-        board.append(axis);
-        for (let c = 1; c <= SIZE; c++) {
-            const tree = findTree(l, c);
-            const cell = document.createElement("button");
-            cell.type = "button";
-            cell.className = "garden-cell " + ((l + c) % 2 === 0 ? "light" : "dark");
-            if (tree) cell.classList.add("planted");
-            if (selected && selected.ligne === l && selected.colonne === c) cell.classList.add("selected");
-            cell.textContent = tree ? (TREES[tree.arbre]?.emoji ?? "🌳") : "";
-            cell.setAttribute("aria-label",
-                `Case ${cellName(l, c)}, ` + (tree ? (TREES[tree.arbre]?.label ?? tree.arbre) : "libre"));
-            cell.addEventListener("click", () => selectCell(l, c));
-            board.append(cell);
-        }
-    }
-    document.getElementById("garden-count").textContent =
-        `${trees.length} arbre${trees.length > 1 ? "s" : ""} planté${trees.length > 1 ? "s" : ""} sur ${SIZE * SIZE} cases`;
-}
-
-function showPanel(name) {
-    for (const [key, el] of Object.entries(panels)) el.hidden = key !== name;
-}
-
-function renderPicker() {
-    picker.replaceChildren();
-    for (const [key, info] of Object.entries(TREES)) {
-        const option = document.createElement("button");
-        option.type = "button";
-        option.className = "garden-tree-option";
-        option.setAttribute("role", "radio");
-        option.setAttribute("aria-checked", String(chosenTree === key));
-        const emoji = document.createElement("span");
-        emoji.textContent = info.emoji;
-        const label = document.createElement("span");
-        label.textContent = info.label;
-        option.append(emoji, label);
-        option.addEventListener("click", () => {
-            chosenTree = key;
-            plantButton.disabled = false;
-            renderPicker();
-        });
-        picker.append(option);
-    }
-}
-
-function selectCell(ligne, colonne) {
-    selected = { ligne, colonne };
-    message.hidden = true;
-    const name = cellName(ligne, colonne);
-    const tree = findTree(ligne, colonne);
-    document.querySelectorAll(".garden-cell-name").forEach(el => (el.textContent = name));
-    if (tree) {
-        const info = TREES[tree.arbre] ?? { label: tree.arbre, emoji: "🌳" };
-        panels.tree.querySelector(".garden-tree-info").textContent = `${info.emoji} ${info.label}`;
-        panels.tree.querySelector(".garden-tree-date").textContent = `Planté le ${tree.date_plantation}`;
-        showPanel("tree");
-    } else {
-        chosenTree = null;
-        plantButton.disabled = true;
-        renderPicker();
-        showPanel("free");
-    }
-    renderBoard();
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
 }
 
 async function call(action, data) {
@@ -123,45 +32,188 @@ async function call(action, data) {
         options.method = "POST";
         options.body = body;
     }
-    const response = await fetch(`${API}?action=${action}`, options);
-    const json = await response.json();
-    if (!response.ok || !json.success) throw new Error(json.message || "Une erreur est survenue.");
+    let json;
+    try {
+        const response = await fetch(`${API}?action=${action}`, options);
+        json = await response.json();
+        if (!response.ok || !json.success) {
+            const error = new Error(json.message || "Une erreur est survenue.");
+            error.payload = json;
+            throw error;
+        }
+    } catch (error) {
+        if (error instanceof SyntaxError || error instanceof TypeError) throw new Error("Impossible de contacter le serveur.");
+        throw error;
+    }
     return json;
 }
 
-plantButton.addEventListener("click", async () => {
-    if (!selected || !chosenTree) return;
-    plantButton.disabled = true;
-    try {
-        const result = await call("map_plant", { ...selected, arbre: chosenTree });
-        trees = result.trees;
-        showMessage(result.message, true);
-        selectCell(selected.ligne, selected.colonne);
-    } catch (error) {
-        showMessage(error.message, false);
-        plantButton.disabled = false;
-    }
-});
+const canPlant = () => !!state && state.daily.can_plant && !!state.map;
+const typeOf = id => state.types.find(t => t.id_type === id) || null;
 
-removeButton.addEventListener("click", async () => {
-    const tree = selected && findTree(selected.ligne, selected.colonne);
-    if (!tree || !confirm("Retirer cet arbre de votre jardin ?")) return;
+/* ------------------------------ rendu ------------------------------ */
+
+function applyState(next) {
+    state = next;
+    if (!chosenType || !typeOf(chosenType)) chosenType = state.types.length ? state.types[0].id_type : null;
+    Daily.render(dailyCard, state.daily, { page: "garden" });
+    const map = state.map;
+    document.getElementById("garden-map-name").textContent = map ? map.nom : "Aucune map active";
+    document.getElementById("garden-count").textContent = map
+        ? `${state.trees.length} arbre${state.trees.length > 1 ? "s" : ""} planté${state.trees.length > 1 ? "s" : ""} · ${map.lignes * map.colonnes - map.bloquees.length} emplacements`
+        : "L’administrateur n’a pas encore activé de map.";
+    terrain.update({ map, trees: state.trees, locked: !canPlant(), ghost: canPlant() ? typeOf(chosenType) : null });
+    renderPicker();
+    renderTreePanel();
+    renderJournal();
+}
+
+function renderPicker() {
+    picker.replaceChildren();
+    document.getElementById("garden-picker-hint").textContent = canPlant()
+        ? "Choisissez une essence, puis cliquez sur un emplacement libre."
+        : "Plantation verrouillée pour le moment — vous pouvez déjà choisir votre prochaine essence.";
+    for (const type of state.types) {
+        const option = el("button", "garden-tree-option");
+        option.type = "button";
+        option.setAttribute("role", "radio");
+        option.setAttribute("aria-checked", String(chosenType === type.id_type));
+        option.append(Terrain.treeVisual(type, "garden-tree-icon"));
+        const text = el("span", "garden-tree-label");
+        text.append(el("strong", "", type.nom));
+        const meta = [RARETES[type.rarete], TAGS[type.tag_bienetre]].filter(Boolean).join(" · ");
+        if (meta) text.append(el("small", "rar-" + type.rarete, meta));
+        option.append(text);
+        if (type.description) option.title = type.description;
+        option.addEventListener("click", () => {
+            chosenType = type.id_type;
+            terrain.setGhost(canPlant() ? type : null);
+            renderPicker();
+        });
+        picker.append(option);
+    }
+}
+
+function renderTreePanel() {
+    selectedTree = selectedTree && state.trees.find(t => t.id_case === selectedTree.id_case) || null;
+    treePanel.hidden = !selectedTree;
+    if (!selectedTree) return;
+    treePanel.querySelector(".garden-tree-title").textContent = `${selectedTree.nom} — case ${Terrain.cellName(selectedTree.ligne, selectedTree.colonne)}`;
+    treePanel.querySelector(".garden-tree-info").textContent = selectedTree.description || "";
+    treePanel.querySelector(".garden-tree-date").textContent = `Planté le ${selectedTree.date_plantation}`;
+}
+
+function renderJournal() {
+    const trees = document.getElementById("journal-trees");
+    trees.replaceChildren();
+    document.getElementById("journal-trees-empty").hidden = state.history.length > 0;
+    for (const h of state.history) {
+        const li = el("li", "journal-item");
+        li.append(Terrain.treeVisual(h, "journal-icon"));
+        const text = el("span", "journal-text");
+        text.append(el("strong", "", h.nom), el("small", "", `${h.date_plantation} · case ${Terrain.cellName(h.ligne, h.colonne)}${h.map_nom ? " · " + h.map_nom : ""}`));
+        li.append(text);
+        trees.append(li);
+    }
+    const suivis = document.getElementById("journal-suivis");
+    suivis.replaceChildren();
+    document.getElementById("journal-suivis-empty").hidden = state.suivis.length > 0;
+    for (const s of state.suivis) {
+        const li = el("li", "journal-item");
+        const mood = el("span", "journal-icon", MOODS[s.humeur] || "");
+        mood.setAttribute("role", "img");
+        mood.setAttribute("aria-label", `Humeur ${s.humeur} sur 5`);
+        const text = el("span", "journal-text");
+        const meta = [];
+        if (s.heures_sommeil !== null) meta.push(`😴 ${s.heures_sommeil} h`);
+        if (s.eau_verres !== null) meta.push(`💧 ${s.eau_verres}`);
+        text.append(el("strong", "", s.date_suivi), el("small", "", meta.join("  ·  ") || "Humeur seule"));
+        li.append(mood, text);
+        suivis.append(li);
+    }
+}
+
+/* ------------------------------ interactions ------------------------------ */
+
+async function onCellClick(cell, element, event) {
+    if (cell.tree) {
+        selectedTree = cell.tree;
+        terrain.select({ ligne: cell.ligne, colonne: cell.colonne });
+        renderTreePanel();
+        return;
+    }
+    selectedTree = null;
+    terrain.select({ ligne: cell.ligne, colonne: cell.colonne });
+    renderTreePanel();
+
+    if (!canPlant()) {
+        const daily = state.daily;
+        const actions = [{ label: "Compris" }];
+        if (daily.reason === "suivi_missing" || daily.reason === "suivi_incomplete") {
+            actions.push({ label: "Aller au suivi", href: "suivi.php", primary: true });
+        }
+        Ui.popover({
+            title: daily.reason === "already_planted" ? "Arbre du jour planté" : "Plantation verrouillée",
+            message: state.map ? daily.message : "Aucune map n’est active pour le moment.",
+            anchor: element,
+            actions
+        });
+        return;
+    }
+    const type = typeOf(chosenType);
+    if (!type) {
+        Ui.toast("Choisissez d’abord un arbre dans la liste.", { type: "info", anchor: element });
+        return;
+    }
+    const name = Terrain.cellName(cell.ligne, cell.colonne);
+    const ok = await Ui.confirm(`Planter « ${type.nom} » en ${name} ? Vous n’aurez plus d’arbre à planter aujourd’hui.`, {
+        anchor: element, title: "Planter l’arbre du jour", confirmLabel: "Planter", cancelLabel: "Annuler"
+    });
+    if (!ok) return;
+    try {
+        const result = await call("map_plant", { ligne: cell.ligne, colonne: cell.colonne, id_type: type.id_type });
+        selectedTree = null;
+        terrain.select(null);
+        applyState(result);
+        terrain.pop(result.planted.ligne, result.planted.colonne);
+        Ui.toast(result.message, { type: "success" });
+    } catch (error) {
+        Ui.toast(error.message, { type: "error", anchor: element });
+        refreshQuietly();
+    }
+}
+
+removeButton.addEventListener("click", async event => {
+    if (!selectedTree) return;
+    const tree = selectedTree;
+    const ok = await Ui.confirm(`Retirer « ${tree.nom} » de votre jardin ? Votre arbre du jour restera compté.`, {
+        anchor: event.currentTarget, confirmLabel: "Retirer", danger: true
+    });
+    if (!ok) return;
     try {
         const result = await call("map_remove", { id_case: tree.id_case });
-        trees = result.trees;
-        showMessage(result.message, true);
-        selectCell(selected.ligne, selected.colonne);
+        selectedTree = null;
+        terrain.select(null);
+        applyState(result);
+        Ui.toast(result.message, { type: "success", anchor: removeButton });
     } catch (error) {
-        showMessage(error.message, false);
+        Ui.toast(error.message, { type: "error", anchor: removeButton });
     }
 });
 
+document.getElementById("garden-journal-open").addEventListener("click", () => journal.showModal());
+document.getElementById("garden-journal-close").addEventListener("click", () => journal.close());
+journal.addEventListener("click", event => { if (event.target === journal) journal.close(); });
+
+async function refreshQuietly() {
+    try { applyState(await call("garden_state")); } catch (error) { /* l'erreur initiale est déjà affichée */ }
+}
+
 (async function init() {
-    renderBoard();
     try {
-        trees = (await call("map_list")).trees;
+        applyState(await call("garden_state"));
     } catch (error) {
-        showMessage(error.message, false);
+        Ui.toast(error.message, { type: "error" });
+        document.getElementById("garden-map-name").textContent = "Jardin indisponible";
     }
-    renderBoard();
 })();

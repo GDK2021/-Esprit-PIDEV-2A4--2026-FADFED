@@ -182,7 +182,7 @@ function renderPublication(p) {
     if (p.can_edit || p.can_delete) {
         const actions = el('div', 'pub-actions');
         if (p.can_edit) actions.appendChild(smallButton('Modifier', 'pub-link', () => startEditPublication(p)));
-        if (p.can_delete) actions.appendChild(smallButton('Supprimer', 'pub-link pub-danger', () => deletePublication(p)));
+        if (p.can_delete) actions.appendChild(smallButton('Supprimer', 'pub-link pub-danger', event => deletePublication(p, event.currentTarget)));
         card.appendChild(actions);
     }
 
@@ -212,7 +212,7 @@ function renderCommentaire(c) {
     if (c.can_edit || c.can_delete) {
         const actions = el('div', 'pub-actions');
         if (c.can_edit) actions.appendChild(smallButton('Modifier', 'pub-link', () => startEditCommentaire(c, body, text, actions)));
-        if (c.can_delete) actions.appendChild(smallButton('Supprimer', 'pub-link pub-danger', () => deleteCommentaire(c)));
+        if (c.can_delete) actions.appendChild(smallButton('Supprimer', 'pub-link pub-danger', event => deleteCommentaire(c, event.currentTarget)));
         body.appendChild(actions);
     }
     item.appendChild(body);
@@ -312,8 +312,9 @@ function startEditPublication(p) {
     pubForm.elements.titre.focus();
 }
 
-async function deletePublication(p) {
-    if (!confirm(`Supprimer la publication « ${p.titre} » et tous ses commentaires ?`)) return;
+async function deletePublication(p, anchor) {
+    const ok = await Ui.confirm(`Supprimer la publication « ${p.titre} » et tous ses commentaires ?`, { anchor, confirmLabel: 'Supprimer', danger: true });
+    if (!ok) return;
     const data = await sendAction('delete', { id_publication: p.id_publication });
     if (data.success) {
         showToast('Publication supprimée.');
@@ -361,8 +362,9 @@ function startEditCommentaire(c, body, text, actions) {
     });
 }
 
-async function deleteCommentaire(c) {
-    if (!confirm('Supprimer ce commentaire ?')) return;
+async function deleteCommentaire(c, anchor) {
+    const ok = await Ui.confirm('Supprimer ce commentaire ?', { anchor, confirmLabel: 'Supprimer', danger: true });
+    if (!ok) return;
     const data = await sendAction('comment_delete', { id_commentaire: c.id_commentaire });
     if (data.success) {
         showToast('Commentaire supprimé.');

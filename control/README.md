@@ -35,3 +35,27 @@ C:\xampp\mysql\bin\mysql.exe -u root web_app < .\control\migrations\add_photo_pr
 ```
 
 Les photos acceptées sont JPEG, PNG et WebP, jusqu’à 2 Mo.
+
+## Jardin v2 (suivi → 1 arbre / jour, maps et arbres administrables)
+
+**Installation d'une base existante** : `mysql -u root web_app < control/migrations/add_garden_v2.sql` (une seule fois,
+après `add_garden_tables.sql`). Nouvelle base : `control/shema.sql` contient déjà tout.
+
+| Table | Rôle |
+|---|---|
+| `tree_type` | types d'arbres (nom, icône/emoji, image, description, rareté, tag bien-être, actif) |
+| `garden_map` | maps (thème, lignes × colonnes, cases bloquées JSON, **une seule active** : index unique sur colonne générée) |
+| `map` | arbres vivants par patient et par map (existante, + `id_map`, `id_type`) |
+| `plantation` | journal des plantations ; `UNIQUE (id_user, date_plantation)` = la règle **1 arbre / jour** |
+
+**Règle métier (serveur, `gardenControl.php`)** — plantation autorisée si, à la date du jour (fuseau `APP_TIMEZONE`,
+Africa/Tunis) : le suivi est complet (humeur + sommeil + eau) ET aucune ligne `plantation` n'existe. Vérifiée dans une
+transaction avec verrou sur l'utilisateur ; la contrainte UNIQUE couvre les requêtes simultanées. Retirer un arbre ne
+rend pas l'arbre du jour.
+
+Endpoints patient (`gardenControl.php?action=`) : `garden_state`, `map_plant`, `map_remove`, `suivi_list`,
+`suivi_save`, `suivi_delete`. Back-office (`adminGardenControl.php?action=`, admin + CSRF) : `admin_tree_list|save|toggle|delete`,
+`admin_map_list|save|activate|delete`. Pages : `BackOffice/trees.php`, `BackOffice/maps.php`.
+
+Front : `ui-feedback.js` (`Ui.toast / Ui.confirm / Ui.popover`, aucun alert()/confirm() natif), `terrain.js` (carte
+organique), `daily.js` (barre de progression).

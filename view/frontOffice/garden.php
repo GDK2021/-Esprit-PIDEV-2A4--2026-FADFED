@@ -13,42 +13,58 @@ ob_start();
     <header class="garden-heading">
         <p class="garden-eyebrow">Mon espace</p>
         <h1>Mon jardin</h1>
-        <p>Choisissez une case du plateau pour y planter un arbre et faire grandir votre jardin, à votre rythme.</p>
+        <p>Chaque jour, prenez soin de vous : un suivi complété vous offre un arbre à planter.</p>
     </header>
 
-    <p id="garden-message" class="garden-message" role="status" aria-live="polite" hidden></p>
+    <input type="hidden" id="garden-csrf" value="<?= $csrfToken ?>">
+
+    <section id="daily-card" class="daily-card" aria-label="Progression du jour" aria-live="polite"></section>
 
     <div class="garden-layout">
         <div class="garden-board-card">
-            <div id="garden-board" class="garden-board" role="grid" aria-label="Plateau du jardin 8 par 8"></div>
-            <p id="garden-count" class="garden-count"></p>
+            <div class="garden-board-head">
+                <div>
+                    <h2 id="garden-map-name" class="garden-map-name">Chargement…</h2>
+                    <p id="garden-count" class="garden-count"></p>
+                </div>
+                <button type="button" id="garden-journal-open" class="garden-button garden-button-ghost">📖 Journal du jardin</button>
+            </div>
+            <div id="terrain" role="group" aria-label="Terrain du jardin"></div>
         </div>
 
-        <aside class="garden-panel" aria-live="polite">
-            <input type="hidden" id="garden-csrf" value="<?= $csrfToken ?>">
-            <div id="garden-panel-empty" class="garden-panel-empty">
-                <h2>Sélectionnez une case</h2>
-                <p>Cliquez sur une case libre pour planter, ou sur un arbre pour le consulter.</p>
-            </div>
-
-            <div id="garden-panel-free" hidden>
-                <h2>Case <span class="garden-cell-name"></span></h2>
-                <p>Cette case est libre. Quel arbre souhaitez-vous planter&nbsp;?</p>
+        <aside class="garden-panel">
+            <div class="garden-panel-section">
+                <h2>Arbre du jour</h2>
+                <p class="garden-panel-hint" id="garden-picker-hint">Choisissez une essence, puis cliquez sur un emplacement libre.</p>
                 <div id="garden-tree-picker" class="garden-tree-picker" role="radiogroup" aria-label="Type d'arbre"></div>
-                <button type="button" id="garden-plant" class="garden-button" disabled>Planter cet arbre</button>
             </div>
 
-            <div id="garden-panel-tree" hidden>
-                <h2>Case <span class="garden-cell-name"></span></h2>
+            <div class="garden-panel-section" id="garden-panel-tree" hidden>
+                <h2 class="garden-tree-title"></h2>
                 <p class="garden-tree-info"></p>
                 <p class="garden-tree-date"></p>
                 <button type="button" id="garden-remove" class="garden-button garden-button-secondary">Retirer l’arbre</button>
-                <a class="garden-link" href="suivi.php">Noter mon suivi du jour →</a>
             </div>
         </aside>
     </div>
+
+    <dialog id="garden-journal" class="garden-journal" aria-labelledby="journal-title">
+        <header class="journal-head">
+            <h2 id="journal-title">Journal du jardin</h2>
+            <button type="button" id="garden-journal-close" class="journal-close" aria-label="Fermer le journal">×</button>
+        </header>
+        <h3>Arbres plantés</h3>
+        <ul id="journal-trees" class="journal-list"></ul>
+        <p id="journal-trees-empty" class="journal-empty" hidden>Aucun arbre planté pour le moment.</p>
+        <h3>Suivis récents</h3>
+        <ul id="journal-suivis" class="journal-list"></ul>
+        <p id="journal-suivis-empty" class="journal-empty" hidden>Aucun suivi pour le moment.</p>
+        <a class="garden-link" href="suivi.php">Aller à mon suivi →</a>
+    </dialog>
 </section>
-<script src="../assets/js/garden.js?v=20261201-1" defer></script>
+<script src="../assets/js/daily.js?v=20261203-1" defer></script>
+<script src="../assets/js/terrain.js?v=20261203-1" defer></script>
+<script src="../assets/js/garden.js?v=20261203-1" defer></script>
 <?php
 $pageContent = ob_get_clean();
 require __DIR__ . '/../layout.php';
