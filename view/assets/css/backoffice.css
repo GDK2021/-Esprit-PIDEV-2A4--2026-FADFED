@@ -240,3 +240,41 @@ body.admin-dashboard main {
         transition: none;
     }
 }
+
+/* pastille : publications à vérifier (mots interdits) */
+.admin-sidebar-links a {
+    position: relative;
+}
+
+.sidebar-badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    margin-left: auto;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--coral);
+    color: var(--white);
+    font-size: .75rem;
+    font-weight: 800;
+}
+
+.sidebar-badge-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.sidebar-collapsed .sidebar-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    font-size: .68rem;
+}

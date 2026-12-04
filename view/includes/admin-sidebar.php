@@ -11,6 +11,14 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
         ? '../' . $adminProfilePhoto
         : null;
 $activeAdminPage = $activeAdminPage ?? '';
+// nombre de publications et commentaires contenant des mots interdits, en attente de décision
+try {
+    $adminNbSignalees = (int) getPDO()->query(
+        'SELECT (SELECT COUNT(*) FROM publication WHERE signale = 1) + (SELECT COUNT(*) FROM commentaire WHERE signale = 1)'
+    )->fetchColumn();
+} catch (PDOException $e) {
+    $adminNbSignalees = 0;
+}
 ?>
 <aside class="admin-sidebar" id="admin-sidebar" aria-label="Navigation du back-office">
     <div class="admin-sidebar-header">
@@ -38,6 +46,9 @@ $activeAdminPage = $activeAdminPage ?? '';
                 <path d="M8 13h8M8 17h5"></path>
             </svg>
             <span class="sidebar-link-label">Gestion des publications</span>
+            <?php if ($adminNbSignalees > 0): ?>
+            <span class="sidebar-badge" title="<?= $adminNbSignalees ?> élément(s) à vérifier"><?= $adminNbSignalees ?><span class="sidebar-badge-sr"> élément(s) à vérifier</span></span>
+            <?php endif; ?>
         </a>
         <a href="../frontOffice/index.php" aria-label="Voir le site" title="Voir le site">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

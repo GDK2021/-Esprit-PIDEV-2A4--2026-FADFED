@@ -23,8 +23,11 @@ CREATE TABLE IF NOT EXISTS publication (
     id_user           INT          NOT NULL,
     titre             VARCHAR(150) NOT NULL,
     contenu           TEXT         NOT NULL,
+    categorie         VARCHAR(30)  NOT NULL DEFAULT 'autre',
     date_publication  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     date_modification DATETIME     NULL,
+    epingle           TINYINT(1)   NOT NULL DEFAULT 0,
+    signale           TINYINT(1)   NOT NULL DEFAULT 0,
     CONSTRAINT fk_publication_user
         FOREIGN KEY (id_user) REFERENCES user(id_user) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -35,8 +38,16 @@ CREATE TABLE IF NOT EXISTS commentaire (
     id_user          INT      NOT NULL,
     contenu          TEXT     NOT NULL,
     date_commentaire DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    epingle          TINYINT(1) NOT NULL DEFAULT 0,
+    signale          TINYINT(1) NOT NULL DEFAULT 0,
     CONSTRAINT fk_commentaire_publication
         FOREIGN KEY (id_publication) REFERENCES publication(id_publication) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT fk_commentaire_user
         FOREIGN KEY (id_user) REFERENCES user(id_user) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS mot_interdit (
+    id_mot INT AUTO_INCREMENT PRIMARY KEY,
+    mot    VARCHAR(50) NOT NULL,
+    CONSTRAINT uq_mot_interdit UNIQUE (mot)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

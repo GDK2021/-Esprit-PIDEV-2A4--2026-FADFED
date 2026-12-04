@@ -152,6 +152,319 @@ button.com-toggle:disabled::after {
     overflow-wrap: anywhere;
 }
 
+/* ---------- épinglage ---------- */
+
+.pub-admin-table td.actions {
+    white-space: nowrap;
+}
+
+.pub-admin-table td.actions > button + button,
+.com-item > button + button {
+    margin-left: 6px;
+}
+
+button.pin {
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid rgba(61, 79, 102, .18);
+    border-radius: 10px;
+    background: var(--white);
+    color: rgba(61, 79, 102, .7);
+    vertical-align: middle;
+}
+
+button.pin:hover {
+    background: var(--cream);
+    color: var(--ink);
+    transform: none;
+}
+
+button.pin.on {
+    border-color: transparent;
+    background: var(--yellow);
+    color: var(--ink);
+}
+
+button.pin.on svg {
+    fill: currentColor;
+}
+
+button.pin:disabled {
+    cursor: wait;
+    opacity: .55;
+}
+
+.pin-badge {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: .7rem;
+    font-weight: 800;
+    vertical-align: middle;
+}
+
+.com-meta .pin-badge {
+    margin-right: 0;
+}
+
+tr.pinned > td {
+    background: color-mix(in srgb, var(--yellow) 18%, var(--white));
+}
+
+.com-item.pinned {
+    box-shadow: inset 4px 0 0 var(--yellow);
+}
+
+/* ---------- modération : notification « à vérifier » ---------- */
+
+.pub-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.moderation {
+    margin-bottom: 20px;
+    padding: 18px;
+    border: 1px solid color-mix(in srgb, var(--coral) 55%, transparent);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--peach) 22%, var(--white));
+}
+
+.moderation-head {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.moderation-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--coral);
+    color: var(--white);
+}
+
+.moderation-head h2 {
+    margin: 0 0 4px;
+    font-size: 1.15rem;
+}
+
+.moderation-head p {
+    margin: 0;
+    color: rgba(61, 79, 102, .75);
+    font-size: .9rem;
+}
+
+.moderation-list {
+    display: grid;
+    gap: 10px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.moderation-item {
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--white);
+}
+
+.moderation-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-size: .85rem;
+}
+
+.moderation-meta span {
+    color: rgba(61, 79, 102, .6);
+}
+
+.moderation-item h3 {
+    margin: 6px 0 4px;
+    font-size: 1rem;
+}
+
+.moderation-contenu {
+    margin: 0;
+    max-height: 9.5em;
+    overflow: auto;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.moderation-item mark {
+    padding: 0 3px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--coral) 35%, var(--white));
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.moderation-mots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: .82rem;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--cream);
+    border: 1px solid rgba(61, 79, 102, .15);
+    color: var(--ink);
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+.moderation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.moderation-actions button {
+    min-height: 38px;
+    padding: 6px 16px;
+}
+
+button.danger {
+    border: 1px solid #a64f45;
+    background: var(--white);
+    color: #a64f45;
+}
+
+button.danger:hover {
+    background: #a64f45;
+    color: var(--white);
+}
+
+.check-badge {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--coral);
+    color: var(--white);
+    font-size: .7rem;
+    font-weight: 800;
+    vertical-align: middle;
+}
+
+.chip-type {
+    padding: 1px 8px;
+    background: var(--ink);
+    border-color: transparent;
+    color: var(--white);
+    font-size: .7rem;
+}
+
+.moderation-sur {
+    font-style: italic;
+}
+
+.com-meta .check-badge {
+    margin-right: 0;
+}
+
+/* ---------- liste des mots interdits ---------- */
+
+.mots {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(61, 79, 102, .1);
+}
+
+.mots h2 {
+    margin: 0 0 6px;
+    font-size: 1.2rem;
+}
+
+.mots-aide {
+    margin: 0 0 14px;
+    color: rgba(61, 79, 102, .7);
+    font-size: .9rem;
+}
+
+.mots-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+}
+
+.mots-form input {
+    width: min(260px, 100%);
+}
+
+.mots-erreur {
+    flex-basis: 100%;
+    color: #a64f45;
+    font-size: .85rem;
+}
+
+.mots-erreur:empty {
+    display: none;
+}
+
+.mots-liste {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chip-mot {
+    padding: 2px 4px 2px 12px;
+}
+
+button.chip-retirer {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: rgba(61, 79, 102, .7);
+    font-size: 1.05rem;
+    line-height: 1;
+}
+
+button.chip-retirer:hover {
+    background: #a64f45;
+    color: var(--white);
+    transform: none;
+}
+
+.mots-vide {
+    color: rgba(61, 79, 102, .6);
+    font-size: .9rem;
+}
+
 @media (max-width: 900px) {
     .stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));

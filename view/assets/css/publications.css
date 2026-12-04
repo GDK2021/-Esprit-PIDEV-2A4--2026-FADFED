@@ -1,6 +1,14 @@
 .pub-page {
-    width: min(760px, calc(100% - 32px));
+    width: min(1120px, calc(100% - 32px));
     margin: 48px auto 72px;
+}
+
+/* le formulaire reste étroit et centré au-dessus de la mosaïque */
+.pub-page > .pub-form,
+.pub-page > .profile-message {
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 /* titre caché à l'écran mais lu par les lecteurs d'écran */
@@ -27,9 +35,28 @@
     margin-bottom: 28px;
 }
 
+/* bleu ciel = en-têtes : léger dégradé en haut du formulaire */
+.pub-form {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--blue) 16%, var(--white)) 0, var(--white) 140px);
+}
+
 .pub-form h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     margin: 0 0 18px;
     font-size: 1.25rem;
+}
+
+/* pastille bleue devant « Nouvelle publication » */
+.pub-form h2::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--blue) 25%, transparent);
 }
 
 .pub-field {
@@ -194,17 +221,210 @@
     color: #a64f45;
 }
 
-/* ---------- liste des publications ---------- */
+/* ---------- mosaïque pastel ---------- */
 
-.pub-list {
+/* grille : les cartes se rangent ligne par ligne (1-2-3, puis 4-5-6…)
+   dans l'ordre de la liste ; les cartes d'une même rangée ont la même hauteur */
+.pub-masonry {
     display: grid;
-    gap: 22px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
 }
 
 .pub-empty {
     padding: 28px;
     color: rgba(61, 79, 102, .65);
     text-align: center;
+    grid-column: 1 / -1;
+}
+
+/* 4 teintes douces tirées des couleurs de la template */
+.pub-tone-0 { --tone: var(--blue); }
+.pub-tone-1 { --tone: var(--lilac); }
+.pub-tone-2 { --tone: var(--green); }
+.pub-tone-3 { --tone: var(--peach); }
+
+.pub-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px 20px 16px;
+    border: 1px solid color-mix(in srgb, var(--tone) 55%, transparent);
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--tone) 26%, var(--white));
+    box-shadow: 0 10px 28px rgba(61, 79, 102, .06);
+    cursor: pointer;
+    transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.pub-tile:hover,
+.pub-tile:focus-within {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 34px color-mix(in srgb, var(--tone) 35%, transparent);
+}
+
+.pub-tile-author {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(61, 79, 102, .75);
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+/* petite barre de couleur en haut de chaque carte */
+.pub-tile::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 20px;
+    width: 40px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--tone);
+}
+
+.pub-tile-author .pub-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: .75rem;
+}
+
+/* l'avatar de l'auteur prend la couleur de sa carte */
+.pub-tile .pub-avatar,
+.pub-dialog .pub-head .pub-avatar {
+    background: var(--tone);
+    color: var(--ink);
+}
+
+/* badge sable : publication de moins de 24 heures */
+.pub-badge-new {
+    margin-left: auto;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: .72rem;
+    font-weight: 800;
+}
+
+.pub-tile-title {
+    margin: 0;
+    font-size: 1.15rem;
+    line-height: 1.3;
+    letter-spacing: -.01em;
+}
+
+.pub-tile-open {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.pub-tile-open:focus-visible {
+    outline: 3px solid rgba(127, 179, 213, .7);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+/* aperçu : 6 lignes maximum, la suite est dans la fenêtre */
+.pub-tile-excerpt {
+    display: -webkit-box;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0;
+    color: rgba(61, 79, 102, .82);
+    font-size: .93rem;
+    line-height: 1.6;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.pub-tile-foot {
+    display: flex;
+    margin-top: auto; /* pied de carte toujours en bas, même si la carte est plus haute */
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px dashed color-mix(in srgb, var(--tone) 60%, transparent);
+    color: rgba(61, 79, 102, .65);
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.pub-tile-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    /* pêche = communauté */
+    background: color-mix(in srgb, var(--peach) 45%, var(--white));
+    color: var(--ink);
+}
+
+/* ---------- fenêtre d'une publication ---------- */
+
+.pub-dialog {
+    width: min(720px, calc(100% - 24px));
+    max-height: 88vh;
+    padding: 0;
+    border: 0;
+    border-radius: 26px;
+    background: transparent;
+    overflow: auto;
+}
+
+.pub-dialog::backdrop {
+    background: rgba(61, 79, 102, .45);
+    backdrop-filter: blur(3px);
+}
+
+.pub-dialog[open] {
+    animation: pub-dialog-in 220ms ease;
+}
+
+@keyframes pub-dialog-in {
+    from { opacity: 0; translate: 0 14px; }
+    to { opacity: 1; translate: 0 0; }
+}
+
+.pub-dialog .pub-card {
+    border-top: 6px solid var(--tone);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 18%, var(--white)) 0, var(--white) 180px);
+}
+
+.pub-dialog-close {
+    position: sticky;
+    top: 12px;
+    float: right;
+    z-index: 2;
+    width: 38px;
+    height: 38px;
+    margin: 12px 12px -50px 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(61, 79, 102, .15);
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 180ms ease, transform 180ms ease;
+}
+
+.pub-dialog-close:hover {
+    background: var(--cream);
+    transform: rotate(90deg);
+}
+
+.pub-dialog .pub-head {
+    padding-right: 44px;
 }
 
 .pub-head {
@@ -310,6 +530,21 @@
     font-size: .88rem;
 }
 
+/* réponse de l'auteur : bulle vert sauge + badge « Auteur » */
+.pub-comment-author .pub-comment-body {
+    background: color-mix(in srgb, var(--green) 24%, var(--white));
+    border: 1px solid color-mix(in srgb, var(--green) 50%, transparent);
+}
+
+.pub-comment-meta .pub-badge-author {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--green);
+    color: var(--ink);
+    font-size: .7rem;
+    font-weight: 800;
+}
+
 .pub-comment-text {
     margin: 4px 0 0;
     white-space: pre-line;
@@ -373,7 +608,17 @@
     transform: translate(-50%, 0);
 }
 
+@media (max-width: 900px) {
+    .pub-masonry {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 560px) {
+    .pub-masonry {
+        grid-template-columns: 1fr;
+    }
+
     .pub-comment-form,
     .pub-comment-body .pub-comment-form {
         grid-template-columns: 1fr;
@@ -383,7 +628,188 @@
 @media (prefers-reduced-motion: reduce) {
     .pub-btn,
     .pub-toast,
-    .pub-send-icon {
+    .pub-send-icon,
+    .pub-tile,
+    .pub-dialog-close {
         transition: none;
     }
+
+    .pub-dialog[open] {
+        animation: none;
+    }
+}
+
+/* ---------- épinglage ---------- */
+
+.pub-badge-pin {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--white);
+    font-size: .72rem;
+    font-weight: 800;
+}
+
+.pub-tile-author .pub-badge-pin,
+.pub-head .pub-badge-pin {
+    margin-left: auto;
+}
+
+/* si « Épinglé » et « Nouveau » sont présents, « Nouveau » se colle à côté */
+.pub-tile-author .pub-badge-pin + .pub-badge-new {
+    margin-left: 0;
+}
+
+.pub-tile.pub-pinned {
+    border-width: 2px;
+    border-color: color-mix(in srgb, var(--ink) 45%, var(--tone));
+}
+
+.pub-comment-pinned .pub-comment-body {
+    box-shadow: inset 4px 0 0 var(--yellow);
+}
+
+.pub-comment-meta .pub-badge-pin {
+    padding: 1px 8px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: .7rem;
+}
+
+/* ---------- mots interdits : publication en vérification ---------- */
+
+.pub-moderation-note {
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border-left: 4px solid var(--coral);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--peach) 22%, var(--white));
+    color: var(--ink);
+    font-size: .85rem;
+}
+
+.pub-comment-moderation {
+    margin: 4px 0 0;
+    color: #a64f45;
+    font-size: .78rem;
+    font-style: italic;
+}
+
+/* ---------- catégories ---------- */
+
+/* une couleur par catégorie (couleurs de la template) */
+.pub-cat-stress     { --cat: var(--peach); }
+.pub-cat-sommeil    { --cat: var(--lilac); }
+.pub-cat-motivation { --cat: var(--yellow); }
+.pub-cat-relation   { --cat: var(--blue); }
+.pub-cat-estime_soi { --cat: var(--green); }
+.pub-cat-autre      { --cat: rgba(61, 79, 102, .25); }
+
+/* choix de la catégorie dans le formulaire : boutons radio en forme de pastilles */
+.pub-cat-field {
+    padding: 0;
+    border: 0;
+}
+
+.pub-cat-field legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.pub-cat-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pub-cat-btn {
+    position: relative;
+    cursor: pointer;
+}
+
+/* le vrai bouton radio est caché mais reste utilisable au clavier */
+.pub-cat-btn input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.pub-cat-btn span,
+.pub-filter {
+    display: inline-block;
+    padding: 7px 16px;
+    border: 1.5px solid color-mix(in srgb, var(--cat, var(--blue)) 70%, transparent);
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+    font-size: .88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.pub-cat-btn:hover span,
+.pub-filter:hover {
+    background: color-mix(in srgb, var(--cat, var(--blue)) 25%, var(--white));
+    transform: translateY(-1px);
+}
+
+.pub-cat-btn input:checked + span,
+.pub-filter.is-active {
+    border-color: var(--cat, var(--blue));
+    background: var(--cat, var(--blue));
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--cat, var(--blue)) 40%, transparent);
+}
+
+.pub-cat-btn input:focus-visible + span,
+.pub-filter:focus-visible {
+    outline: 3px solid rgba(127, 179, 213, .7);
+    outline-offset: 2px;
+}
+
+/* barre de filtres au-dessus de la mosaïque */
+.pub-filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 0 auto 26px;
+}
+
+/* « Tous » : bleu marine quand il est actif */
+.pub-filter[data-categorie="tous"] {
+    --cat: var(--ink);
+}
+
+.pub-filter[data-categorie="tous"].is-active {
+    color: var(--white);
+}
+
+/* étiquette de catégorie sur les cartes et dans la fenêtre */
+.pub-badge-cat {
+    align-self: flex-start;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--cat) 70%, var(--white));
+    color: var(--ink);
+    font-size: .72rem;
+    font-weight: 800;
+}
+
+.pub-dialog .pub-badge-cat {
+    display: inline-block;
+    margin-bottom: 12px;
+}
+
+/* bouton « Contacter le médecin en privé » (ouvre la messagerie) */
+.pub-contact {
+    display: inline-block;
+    margin-top: 14px;
+    text-decoration: none;
 }

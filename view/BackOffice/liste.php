@@ -21,7 +21,7 @@ if ($authenticatedUser['role'] !== 'admin') {
     <link rel="stylesheet" href="../assets/css/navigation.css">
     <link rel="stylesheet" href="../assets/css/liste.css?v=20261130-3">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
-    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261130-1">
+    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261201-1">
 </head>
 <body class="admin-dashboard">
 <?php $activeAdminPage = 'users'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>

@@ -23,8 +23,8 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
     <link rel="stylesheet" href="../assets/css/navigation.css">
     <link rel="stylesheet" href="../assets/css/liste.css?v=20261130-3">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
-    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261130-1">
-    <link rel="stylesheet" href="../assets/css/admin-publications.css?v=20261130-2">
+    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261201-1">
+    <link rel="stylesheet" href="../assets/css/admin-publications.css?v=20261201-3">
 </head>
 <body class="admin-dashboard">
 <?php $activeAdminPage = 'publications'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>
@@ -33,6 +33,20 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
         <div class="top">
             <h1>Gestion des publications</h1>
         </div>
+
+        <!-- notification : publications contenant des mots interdits, en attente de décision -->
+        <section class="moderation" id="moderation" aria-labelledby="moderation-titre" hidden>
+            <div class="moderation-head">
+                <span class="moderation-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                </span>
+                <div>
+                    <h2 id="moderation-titre">À vérifier</h2>
+                    <p>Ces publications et commentaires contiennent des mots interdits, affichés en étoiles sur le site. Gardez-les pour rétablir le texte, ou supprimez-les.</p>
+                </div>
+            </div>
+            <ul class="moderation-list" id="moderation-list"></ul>
+        </section>
 
         <!-- statistiques (jointures RIGHT JOIN / INNER JOIN) -->
         <div class="stats" id="stats" aria-live="polite">
@@ -75,10 +89,23 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
         </div>
         <div class="empty" id="vide" hidden>Aucune publication à afficher.</div>
         <div class="msg" id="msg" role="status" aria-live="polite"></div>
+
+        <!-- liste des mots interdits -->
+        <section class="mots" aria-labelledby="mots-titre">
+            <h2 id="mots-titre">Mots interdits</h2>
+            <p class="mots-aide">Les publications et commentaires qui contiennent un de ces mots (ou son pluriel / féminin) sont publiés avec le mot en étoiles et passent dans « À vérifier ».</p>
+            <form class="mots-form" id="mots-form" novalidate>
+                <label for="mot-input" class="pub-sr-only">Nouveau mot interdit</label>
+                <input type="text" id="mot-input" name="mot" maxlength="50" placeholder="Ajouter un mot…" autocomplete="off">
+                <button type="submit">Ajouter</button>
+                <span class="mots-erreur" id="mot-erreur" role="alert"></span>
+            </form>
+            <ul class="mots-liste" id="mots-liste"></ul>
+        </section>
     </section>
 </main>
 
 <script src="../assets/js/profile-menu.js" defer></script>
-<script src="../assets/js/admin-publications.js?v=20261130-2"></script>
+<script src="../assets/js/admin-publications.js?v=20261201-3"></script>
 </body>
 </html>

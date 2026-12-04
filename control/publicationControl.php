@@ -14,13 +14,15 @@ class PublicationC
     {
         try {
             $query = getPDO()->prepare(
-                'INSERT INTO publication (id_user, titre, contenu)
-                 VALUES (:id_user, :titre, :contenu)'
+                'INSERT INTO publication (id_user, titre, contenu, categorie, signale)
+                 VALUES (:id_user, :titre, :contenu, :categorie, :signale)'
             );
             return $query->execute([
                 ':id_user' => $publication->id_user,
                 ':titre'   => $publication->titre,
                 ':contenu' => $publication->contenu,
+                ':categorie' => $publication->categorie,
+                ':signale' => $publication->signale,
             ]);
         } catch (PDOException $e) {
             error_log('addPublication : ' . $e->getMessage());
@@ -28,7 +30,7 @@ class PublicationC
         }
     }
 
-    public function getPublication(int $id): array
+    public function getPublication(int $id): ?array
     {
         try {
             $query = getPDO()->prepare('SELECT * FROM publication WHERE id_publication = :id');
@@ -46,12 +48,14 @@ class PublicationC
         try {
             $query = getPDO()->prepare(
                 'UPDATE publication
-                 SET titre = :titre, contenu = :contenu, date_modification = NOW()
+                 SET titre = :titre, contenu = :contenu, categorie = :categorie, signale = :signale, date_modification = NOW()
                  WHERE id_publication = :id'
             );
             return $query->execute([
                 ':titre'   => $publication->titre,
                 ':contenu' => $publication->contenu,
+                ':categorie' => $publication->categorie,
+                ':signale' => $publication->signale,
                 ':id'      => $publication->id_publication,
             ]);
         } catch (PDOException $e) {
@@ -72,23 +76,67 @@ class PublicationC
         }
     }
 
+    // Épingler / désépingler (bascule 0 <-> 1)
+    public function togglePinPublication(int $id): bool
+    {
+        try {
+            $query = getPDO()->prepare('UPDATE publication SET epingle = 1 - epingle WHERE id_publication = :id');
+            return $query->execute([':id' => $id]);
+        } catch (PDOException $e) {
+            error_log('togglePinPublication : ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    // L'admin garde la publication : elle n'est plus « à vérifier », les mots redeviennent visibles
+    public function setSignale(int $id, int $signale): bool
+    {
+        try {
+            $query = getPDO()->prepare('UPDATE publication SET signale = :signale WHERE id_publication = :id');
+            return $query->execute([':signale' => $signale, ':id' => $id]);
+        } catch (PDOException $e) {
+            error_log('setSignale : ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    // INNER JOIN : publications en attente de modération (texte original, non masqué)
+    public function displaySignalees(): array
+    {
+        try {
+            $query = getPDO()->prepare(
+                'SELECT p.id_publication, p.id_user, p.titre, p.contenu, p.date_publication, p.date_modification,
+                        u.nom, u.prenom, u.role
+                 FROM publication p
+                 INNER JOIN user u ON p.id_user = u.id_user
+                 WHERE p.signale = 1
+                 ORDER BY p.date_publication ASC'
+            );
+            $query->execute();
+            return $query->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            error_log('displaySignalees : ' . $e->getMessage());
+            return [];
+        }
+    }
+
     // toutes les publications, même celles qui n'ont encore aucun commentaire
 
     public function displayPublicationsRJ(): array
     {
         try {
             $query = getPDO()->prepare(
-                'SELECT p.id_publication, p.id_user, p.titre, p.contenu,
-                        p.date_publication, p.date_modification,
+                'SELECT p.id_publication, p.id_user, p.titre, p.contenu, p.categorie,
+                        p.date_publication, p.date_modification, p.epingle, p.signale,
                         u.nom, u.prenom, u.role, u.photo_profil,
                         COUNT(c.id_commentaire) AS nb_commentaires
                  FROM commentaire c
                  RIGHT JOIN publication p ON c.id_publication = p.id_publication
                  INNER JOIN user u ON p.id_user = u.id_user
-                 GROUP BY p.id_publication, p.id_user, p.titre, p.contenu,
-                          p.date_publication, p.date_modification,
+                 GROUP BY p.id_publication, p.id_user, p.titre, p.contenu, p.categorie,
+                          p.date_publication, p.date_modification, p.epingle, p.signale,
                           u.nom, u.prenom, u.role, u.photo_profil
-                 ORDER BY p.date_publication DESC'
+                 ORDER BY p.epingle DESC, p.date_publication DESC'
             );
             $query->execute();
             return $query->fetchAll(PDO::FETCH_ASSOC);
@@ -142,6 +190,89 @@ class PublicationC
     }
 }
 
+// Mots interdits : liste gérée par l'admin, détection et masquage
+class MotInterditC
+{
+    private ?string $pattern = null;
+
+    public function displayMots(): array
+    {
+        try {
+            return getPDO()->query('SELECT id_mot, mot FROM mot_interdit ORDER BY mot')->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            error_log('displayMots : ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    public function motExiste(string $mot): bool
+    {
+        $query = getPDO()->prepare('SELECT COUNT(*) FROM mot_interdit WHERE mot = :mot');
+        $query->execute([':mot' => $mot]);
+        return (int) $query->fetchColumn() > 0;
+    }
+
+    public function addMot(string $mot): bool
+    {
+        try {
+            $query = getPDO()->prepare('INSERT INTO mot_interdit (mot) VALUES (:mot)');
+            $this->pattern = null;
+            return $query->execute([':mot' => $mot]);
+        } catch (PDOException $e) {
+            error_log('addMot : ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    public function deleteMot(int $id): bool
+    {
+        try {
+            $query = getPDO()->prepare('DELETE FROM mot_interdit WHERE id_mot = :id');
+            $this->pattern = null;
+            return $query->execute([':id' => $id]) && $query->rowCount() > 0;
+        } catch (PDOException $e) {
+            error_log('deleteMot : ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    // Expression régulière : mot entier, sans tenir compte des majuscules,
+    // avec les pluriels / féminins simples (idiot, idiots, idiote, idiotes)
+    private function pattern(): ?string
+    {
+        if ($this->pattern === null) {
+            $mots = array_column($this->displayMots(), 'mot');
+            if ($mots === []) {
+                return null;
+            }
+            usort($mots, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+            $alternatives = implode('|', array_map(fn ($m) => preg_quote($m, '/'), $mots));
+            $this->pattern = '/(?<![\p{L}\p{N}])(?:' . $alternatives . ')(?:e|s|es|x)?(?![\p{L}\p{N}])/iu';
+        }
+        return $this->pattern;
+    }
+
+    // Liste des mots interdits trouvés dans le texte (sans doublons)
+    public function detecter(string $texte): array
+    {
+        $pattern = $this->pattern();
+        if ($pattern === null || !preg_match_all($pattern, $texte, $matches)) {
+            return [];
+        }
+        return array_values(array_unique(array_map('mb_strtolower', $matches[0])));
+    }
+
+    // Remplace chaque mot interdit par autant d'étoiles que de lettres
+    public function masquer(string $texte): string
+    {
+        $pattern = $this->pattern();
+        if ($pattern === null) {
+            return $texte;
+        }
+        return preg_replace_callback($pattern, fn ($m) => str_repeat('*', mb_strlen($m[0])), $texte) ?? $texte;
+    }
+}
+
 // CRUD commentaire
 class CommentaireC
 {
@@ -149,13 +280,14 @@ class CommentaireC
     {
         try {
             $query = getPDO()->prepare(
-                'INSERT INTO commentaire (id_publication, id_user, contenu)
-                 VALUES (:id_publication, :id_user, :contenu)'
+                'INSERT INTO commentaire (id_publication, id_user, contenu, signale)
+                 VALUES (:id_publication, :id_user, :contenu, :signale)'
             );
             return $query->execute([
                 ':id_publication' => $commentaire->id_publication,
                 ':id_user'        => $commentaire->id_user,
                 ':contenu'        => $commentaire->contenu,
+                ':signale'        => $commentaire->signale,
             ]);
         } catch (PDOException $e) {
             error_log('addCommentaire : ' . $e->getMessage());
@@ -163,7 +295,7 @@ class CommentaireC
         }
     }
 
-    public function getCommentaire(int $id): array
+    public function getCommentaire(int $id): ?array
     {
         try {
             $query = getPDO()->prepare('SELECT * FROM commentaire WHERE id_commentaire = :id');
@@ -179,9 +311,10 @@ class CommentaireC
     public function updateCommentaire(commentaire $commentaire): bool
     {
         try {
-            $query = getPDO()->prepare('UPDATE commentaire SET contenu = :contenu WHERE id_commentaire = :id');
+            $query = getPDO()->prepare('UPDATE commentaire SET contenu = :contenu, signale = :signale WHERE id_commentaire = :id');
             return $query->execute([
                 ':contenu' => $commentaire->contenu,
+                ':signale' => $commentaire->signale,
                 ':id'      => $commentaire->id_commentaire,
             ]);
         } catch (PDOException $e) {
@@ -201,18 +334,60 @@ class CommentaireC
         }
     }
 
-   
-    public function displayCommentaires(int $idPublication): array
+    public function togglePinCommentaire(int $id): bool
+    {
+        try {
+            $query = getPDO()->prepare('UPDATE commentaire SET epingle = 1 - epingle WHERE id_commentaire = :id');
+            return $query->execute([':id' => $id]);
+        } catch (PDOException $e) {
+            error_log('togglePinCommentaire : ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    public function setSignale(int $id, int $signale): bool
+    {
+        try {
+            $query = getPDO()->prepare('UPDATE commentaire SET signale = :signale WHERE id_commentaire = :id');
+            return $query->execute([':signale' => $signale, ':id' => $id]);
+        } catch (PDOException $e) {
+            error_log('setSignale (commentaire) : ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    // INNER JOIN : commentaires en attente de modération (texte original) + titre de la publication
+    public function displaySignales(): array
     {
         try {
             $query = getPDO()->prepare(
                 'SELECT c.id_commentaire, c.id_publication, c.id_user, c.contenu, c.date_commentaire,
+                        p.titre, p.signale AS publication_signale, u.nom, u.prenom, u.role
+                 FROM commentaire c
+                 INNER JOIN publication p ON c.id_publication = p.id_publication
+                 INNER JOIN user u ON c.id_user = u.id_user
+                 WHERE c.signale = 1
+                 ORDER BY c.date_commentaire ASC'
+            );
+            $query->execute();
+            return $query->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            error_log('displaySignales : ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    public function displayCommentaires(int $idPublication): array
+    {
+        try {
+            $query = getPDO()->prepare(
+                'SELECT c.id_commentaire, c.id_publication, c.id_user, c.contenu, c.date_commentaire, c.epingle, c.signale,
                         p.titre, u.nom, u.prenom, u.role, u.photo_profil
                  FROM commentaire c
                  INNER JOIN publication p ON c.id_publication = p.id_publication
                  INNER JOIN user u ON c.id_user = u.id_user
                  WHERE p.id_publication = :id
-                 ORDER BY c.date_commentaire ASC'
+                 ORDER BY c.epingle DESC, c.date_commentaire ASC'
             );
             $query->execute([':id' => $idPublication]);
             return $query->fetchAll(PDO::FETCH_ASSOC);
@@ -293,6 +468,14 @@ function checkPublication(string $titre, string $contenu): void
     }
 }
 
+// la catégorie doit faire partie de la liste du modèle
+function checkCategorie(string $categorie): void
+{
+    if (!array_key_exists($categorie, publication::CATEGORIES)) {
+        jsonResponse(422, false, 'Choisissez une catégorie.');
+    }
+}
+
 function checkCommentaire(string $contenu): void
 {
     if (mb_strlen($contenu) < 1 || mb_strlen($contenu) > 1000) {
@@ -304,6 +487,7 @@ $requestedScript = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');
 if ($requestedScript !== false && $requestedScript === __FILE__) {
     $publicationC = new PublicationC();
     $commentaireC = new CommentaireC();
+    $motC = new MotInterditC();
     $action = (string) ($_GET['action'] ?? '');
 
     switch ($action) {
@@ -317,10 +501,34 @@ if ($requestedScript !== false && $requestedScript === __FILE__) {
             foreach ($publications as &$p) {
                 $p['can_edit'] = (int) $p['id_user'] === $userId;
                 $p['can_delete'] = (int) $p['id_user'] === $userId || $isAdmin;
+                $p['can_pin'] = $isAdmin;
+                $p['epingle'] = (int) $p['epingle'] === 1;
+                // publication « à vérifier » : les mots interdits sont affichés en étoiles
+                $p['signale'] = (int) $p['signale'] === 1;
+                if ($p['signale']) {
+                    if ($p['can_edit']) {
+                        // l'auteur garde son texte d'origine dans le formulaire de modification
+                        $p['titre_original'] = $p['titre'];
+                        $p['contenu_original'] = $p['contenu'];
+                    }
+                    $p['titre'] = $motC->masquer($p['titre']);
+                    $p['contenu'] = $motC->masquer($p['contenu']);
+                }
+                // l'admin, ou l'auteur de la publication, peut épingler ses commentaires
+                $canPinComments = $isAdmin || ((int) $p['id_user'] === $userId && $userId !== 0);
                 $p['commentaires'] = $commentaireC->displayCommentaires((int) $p['id_publication']);
                 foreach ($p['commentaires'] as &$c) {
                     $c['can_edit'] = (int) $c['id_user'] === $userId;
                     $c['can_delete'] = (int) $c['id_user'] === $userId || $isAdmin;
+                    $c['can_pin'] = $canPinComments;
+                    $c['epingle'] = (int) $c['epingle'] === 1;
+                    $c['signale'] = (int) $c['signale'] === 1;
+                    if ($c['signale']) {
+                        if ($c['can_edit']) {
+                            $c['contenu_original'] = $c['contenu'];
+                        }
+                        $c['contenu'] = $motC->masquer($c['contenu']);
+                    }
                 }
                 unset($c);
             }
@@ -330,6 +538,7 @@ if ($requestedScript !== false && $requestedScript === __FILE__) {
                 'success' => true,
                 'connected' => $user !== null,
                 'can_publish' => in_array($user['role'] ?? '', ['pro', 'admin'], true),
+                'categories' => publication::CATEGORIES,
                 'publications' => $publications,
             ]);
 
@@ -341,9 +550,14 @@ if ($requestedScript !== false && $requestedScript === __FILE__) {
             }
             $titre = postString('titre');
             $contenu = postString('contenu');
+            $categorie = postString('categorie');
             checkPublication($titre, $contenu);
-            $ok = $publicationC->addPublication(new publication(0, $user['id'], $titre, $contenu));
-            $ok ? jsonResponse(201, true, 'Publication ajoutée.')
+            checkCategorie($categorie);
+            $signale = $motC->detecter($titre . "\n" . $contenu) !== [] ? 1 : 0;
+            $ok = $publicationC->addPublication(new publication(0, $user['id'], $titre, $contenu, '', '', $signale, $categorie));
+            $ok ? jsonResponse(201, true, $signale
+                    ? 'Publication ajoutée. Certains mots ont été masqués en attendant la vérification d\'un administrateur.'
+                    : 'Publication ajoutée.')
                 : jsonResponse(500, false, "Erreur lors de l'ajout de la publication.");
 
         case 'edit':
@@ -358,9 +572,15 @@ if ($requestedScript !== false && $requestedScript === __FILE__) {
             }
             $titre = postString('titre');
             $contenu = postString('contenu');
+            $categorie = postString('categorie');
             checkPublication($titre, $contenu);
-            $ok = $publicationC->updatePublication(new publication($id, $user['id'], $titre, $contenu));
-            $ok ? jsonResponse(200, true, 'Publication modifiée.')
+            checkCategorie($categorie);
+            // revérifiée à chaque modification
+            $signale = $motC->detecter($titre . "\n" . $contenu) !== [] ? 1 : 0;
+            $ok = $publicationC->updatePublication(new publication($id, $user['id'], $titre, $contenu, '', '', $signale, $categorie));
+            $ok ? jsonResponse(200, true, $signale
+                    ? 'Publication modifiée. Certains mots ont été masqués en attendant la vérification d\'un administrateur.'
+                    : 'Publication modifiée.')
                 : jsonResponse(500, false, 'Erreur lors de la modification de la publication.');
 
         case 'delete':
@@ -377,6 +597,22 @@ if ($requestedScript !== false && $requestedScript === __FILE__) {
                 ? jsonResponse(200, true, 'Publication supprimée.')
                 : jsonResponse(500, false, 'Erreur lors de la suppression de la publication.');
 
+        // épingler une publication : admin uniquement
+        case 'pin':
+            $user = checkPost();
+            if ($user['role'] !== 'admin') {
+                jsonResponse(403, false, 'Seul un administrateur peut épingler une publication.');
+            }
+            $id = postInt('id_publication');
+            $old = $publicationC->getPublication($id);
+            if ($old === null) {
+                jsonResponse(404, false, 'Publication introuvable.');
+            }
+            $pinned = (int) $old['epingle'] !== 1;
+            $publicationC->togglePinPublication($id)
+                ? jsonResponse(200, true, $pinned ? 'Publication épinglée.' : 'Publication désépinglée.')
+                : jsonResponse(500, false, "Erreur lors de l'épinglage de la publication.");
+
         case 'comment_add':
             $user = checkPost();
             $idPublication = postInt('id_publication');
@@ -385,8 +621,11 @@ if ($requestedScript !== false && $requestedScript === __FILE__) {
             }
             $contenu = postString('contenu');
             checkCommentaire($contenu);
-            $ok = $commentaireC->addCommentaire(new commentaire(0, $idPublication, $user['id'], $contenu));
-            $ok ? jsonResponse(201, true, 'Commentaire ajouté.')
+            $signale = $motC->detecter($contenu) !== [] ? 1 : 0;
+            $ok = $commentaireC->addCommentaire(new commentaire(0, $idPublication, $user['id'], $contenu, '', $signale));
+            $ok ? jsonResponse(201, true, $signale
+                    ? 'Commentaire ajouté. Certains mots ont été masqués en attendant la vérification d\'un administrateur.'
+                    : 'Commentaire ajouté.')
                 : jsonResponse(500, false, "Erreur lors de l'ajout du commentaire.");
 
         case 'comment_edit':
@@ -401,8 +640,11 @@ if ($requestedScript !== false && $requestedScript === __FILE__) {
             }
             $contenu = postString('contenu');
             checkCommentaire($contenu);
-            $ok = $commentaireC->updateCommentaire(new commentaire($id, (int) $old['id_publication'], $user['id'], $contenu));
-            $ok ? jsonResponse(200, true, 'Commentaire modifié.')
+            $signale = $motC->detecter($contenu) !== [] ? 1 : 0;
+            $ok = $commentaireC->updateCommentaire(new commentaire($id, (int) $old['id_publication'], $user['id'], $contenu, '', $signale));
+            $ok ? jsonResponse(200, true, $signale
+                    ? 'Commentaire modifié. Certains mots ont été masqués en attendant la vérification d\'un administrateur.'
+                    : 'Commentaire modifié.')
                 : jsonResponse(500, false, 'Erreur lors de la modification du commentaire.');
 
         case 'comment_delete':
@@ -419,9 +661,102 @@ if ($requestedScript !== false && $requestedScript === __FILE__) {
                 ? jsonResponse(200, true, 'Commentaire supprimé.')
                 : jsonResponse(500, false, 'Erreur lors de la suppression du commentaire.');
 
+        // épingler un commentaire : admin, ou médecin auteur de la publication
+        case 'comment_pin':
+            $user = checkPost();
+            $id = postInt('id_commentaire');
+            $old = $commentaireC->getCommentaire($id);
+            if ($old === null) {
+                jsonResponse(404, false, 'Commentaire introuvable.');
+            }
+            $publication = $publicationC->getPublication((int) $old['id_publication']);
+            $isOwner = $publication !== null && (int) $publication['id_user'] === $user['id'];
+            if ($user['role'] !== 'admin' && !$isOwner) {
+                jsonResponse(403, false, "Seul l'auteur de la publication ou un administrateur peut épingler ce commentaire.");
+            }
+            $pinned = (int) $old['epingle'] !== 1;
+            $commentaireC->togglePinCommentaire($id)
+                ? jsonResponse(200, true, $pinned ? 'Commentaire épinglé.' : 'Commentaire désépinglé.')
+                : jsonResponse(500, false, "Erreur lors de l'épinglage du commentaire.");
+
         case 'comments_all':
             requireAdmin();
             sendJson(['success' => true, 'commentaires' => $commentaireC->displayCommentairesLJ()]);
+
+        // ---------- modération (admin) ----------
+        case 'moderation':
+            requireAdmin();
+            $signalees = $publicationC->displaySignalees();
+            foreach ($signalees as &$p) {
+                $p['mots_detectes'] = $motC->detecter($p['titre'] . "\n" . $p['contenu']);
+            }
+            unset($p);
+            $commentairesSignales = $commentaireC->displaySignales();
+            foreach ($commentairesSignales as &$c) {
+                $c['mots_detectes'] = $motC->detecter($c['contenu']);
+                // le titre de la publication reste masqué si elle est elle-même à vérifier
+                if ((int) $c['publication_signale'] === 1) {
+                    $c['titre'] = $motC->masquer($c['titre']);
+                }
+            }
+            unset($c);
+            sendJson(['success' => true, 'publications' => $signalees, 'commentaires' => $commentairesSignales]);
+
+        // garder la publication : les mots redeviennent visibles
+        case 'moderation_keep':
+            $user = checkPost();
+            if ($user['role'] !== 'admin') {
+                jsonResponse(403, false, "Accès refusé : réservé à l'administrateur.");
+            }
+            $id = postInt('id_publication');
+            if ($publicationC->getPublication($id) === null) {
+                jsonResponse(404, false, 'Publication introuvable.');
+            }
+            $publicationC->setSignale($id, 0)
+                ? jsonResponse(200, true, 'Publication gardée : le texte est de nouveau affiché en entier.')
+                : jsonResponse(500, false, 'Erreur lors de la validation de la publication.');
+
+        case 'moderation_keep_comment':
+            $user = checkPost();
+            if ($user['role'] !== 'admin') {
+                jsonResponse(403, false, "Accès refusé : réservé à l'administrateur.");
+            }
+            $id = postInt('id_commentaire');
+            if ($commentaireC->getCommentaire($id) === null) {
+                jsonResponse(404, false, 'Commentaire introuvable.');
+            }
+            $commentaireC->setSignale($id, 0)
+                ? jsonResponse(200, true, 'Commentaire gardé : le texte est de nouveau affiché en entier.')
+                : jsonResponse(500, false, 'Erreur lors de la validation du commentaire.');
+
+        case 'mots_list':
+            requireAdmin();
+            sendJson(['success' => true, 'mots' => $motC->displayMots()]);
+
+        case 'mot_add':
+            $user = checkPost();
+            if ($user['role'] !== 'admin') {
+                jsonResponse(403, false, "Accès refusé : réservé à l'administrateur.");
+            }
+            $mot = mb_strtolower(postString('mot'));
+            if (!preg_match("/^[\\p{L}\\p{N}' -]{2,50}$/u", $mot)) {
+                jsonResponse(422, false, 'Le mot doit contenir entre 2 et 50 lettres (espaces, tirets et apostrophes autorisés).');
+            }
+            if ($motC->motExiste($mot)) {
+                jsonResponse(409, false, 'Ce mot est déjà dans la liste.');
+            }
+            $motC->addMot($mot)
+                ? jsonResponse(201, true, "Mot « $mot » ajouté.")
+                : jsonResponse(500, false, "Erreur lors de l'ajout du mot.");
+
+        case 'mot_delete':
+            $user = checkPost();
+            if ($user['role'] !== 'admin') {
+                jsonResponse(403, false, "Accès refusé : réservé à l'administrateur.");
+            }
+            $motC->deleteMot(postInt('id_mot'))
+                ? jsonResponse(200, true, 'Mot retiré de la liste.')
+                : jsonResponse(404, false, 'Mot introuvable.');
 
         case 'stats':
             requireAdmin();
