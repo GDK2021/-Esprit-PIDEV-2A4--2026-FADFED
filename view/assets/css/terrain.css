@@ -1,0 +1,77 @@
+/* ============ Terrain organique (jardin + aperçu admin) ============ */
+.terrain {
+    --t-g1: #dcebd9; --t-g2: #bfdcc2; --t-hill: rgba(255, 255, 255, .38); --t-hill2: rgba(120, 170, 130, .22);
+    --t-mound: #f1e6cf; --t-mound2: #dcc9a4; --t-path: #f6efe0; --t-path-edge: rgba(61, 79, 102, .1);
+    --t-glow: rgba(242, 211, 136, .85);
+    position: relative; width: 100%; aspect-ratio: var(--ratio, 1); overflow: hidden;
+    border-radius: 36px 28px 40px 30px / 30px 40px 28px 38px;
+    background:
+        radial-gradient(ellipse at 18% 12%, rgba(255, 255, 255, .55), transparent 52%),
+        radial-gradient(ellipse at 88% 86%, var(--t-hill2), transparent 55%),
+        linear-gradient(158deg, var(--t-g1), var(--t-g2));
+    box-shadow: inset 0 0 0 1px rgba(61, 79, 102, .08), inset 0 -22px 50px rgba(61, 79, 102, .08), 0 18px 40px rgba(61, 79, 102, .1);
+    isolation: isolate;
+}
+.theme-foret   { --t-g1: #c9e0cb; --t-g2: #93bf9b; --t-hill2: rgba(60, 110, 80, .3); --t-mound: #d9c7a6; --t-mound2: #bfa982; --t-path: #efe6d2; }
+.theme-oasis   { --t-g1: #f8ecc9; --t-g2: #efd48f; --t-hill: rgba(255, 255, 255, .45); --t-hill2: rgba(217, 142, 122, .2); --t-mound: #f1dcb4; --t-mound2: #e0c48c; --t-path: #cfe5f2; --t-path-edge: rgba(127, 179, 213, .5); }
+.theme-jardin_zen { --t-g1: #eef1f4; --t-g2: #d6dde8; --t-hill2: rgba(179, 157, 219, .22); --t-mound: #e6e3ee; --t-mound2: #cfc9de; --t-path: #fbfaf6; --t-glow: rgba(179, 157, 219, .8); }
+.theme-automne { --t-g1: #f9e3d3; --t-g2: #f0bfa3; --t-hill2: rgba(217, 142, 122, .28); --t-mound: #ecd1b4; --t-mound2: #d7b290; --t-path: #fbf1e3; --t-glow: rgba(244, 184, 160, .9); }
+
+.t-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.t-backdrop svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.t-path-edge { fill: none; stroke: var(--t-path-edge); stroke-width: 30px; stroke-linecap: round; }
+.t-path { fill: none; stroke: var(--t-path); stroke-width: 22px; stroke-linecap: round; opacity: .85; }
+.t-hill {
+    position: absolute; border-radius: 50%; transform: translate(-20%, -20%);
+    background: radial-gradient(ellipse at 40% 35%, var(--t-hill), transparent 68%);
+}
+
+/* parcelle : monticule de terre, jamais un carré */
+.t-cell {
+    position: absolute; z-index: 1; aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 0;
+    transform: translate(-50%, -50%) rotate(var(--tilt, 0deg)) scale(var(--s, 1));
+    background: radial-gradient(ellipse at 38% 30%, var(--t-mound), var(--t-mound2));
+    box-shadow: inset 0 -5px 8px rgba(61, 79, 102, .13), inset 0 3px 5px rgba(255, 255, 255, .45), 0 4px 7px rgba(61, 79, 102, .12);
+    font-size: clamp(.95rem, 3.6vw, 2rem); line-height: 1; color: inherit; font-family: inherit; cursor: pointer;
+    transition: transform 220ms cubic-bezier(.34, 1.5, .64, 1), box-shadow 220ms ease, filter 220ms ease;
+}
+.t-cell.free::before { content: ""; position: absolute; left: 50%; top: 52%; width: 22%; height: 22%; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(61, 79, 102, .1); transition: transform 220ms ease, opacity 220ms ease; }
+.t-cell.free:hover::before, .t-cell.free:focus-visible::before { transform: translate(-50%, -50%) scale(.3); opacity: 0; }
+.t-cell.free:hover, .t-cell.free:focus-visible { --s: 1.14; box-shadow: inset 0 -5px 8px rgba(61, 79, 102, .1), 0 0 0 4px var(--t-glow), 0 10px 16px rgba(61, 79, 102, .18); outline: none; }
+.t-cell.planted { background: radial-gradient(ellipse at 38% 30%, #bfdcb8, #96bd96); cursor: pointer; }
+.t-cell.planted:hover, .t-cell.planted:focus-visible { --s: 1.1; outline: none; box-shadow: 0 0 0 3px rgba(61, 79, 102, .35), 0 10px 16px rgba(61, 79, 102, .18); }
+.t-cell.selected { box-shadow: 0 0 0 3px var(--ink, #3D4F66), 0 8px 14px rgba(61, 79, 102, .2); }
+.t-cell.blocked { background: none; box-shadow: none; cursor: default; }
+.t-cell.blocked.pond { background: radial-gradient(ellipse at 40% 35%, #cfe5f2, #9ccbe0); box-shadow: inset 0 3px 6px rgba(61, 79, 102, .15); }
+.t-cell.blocked.rock { background: radial-gradient(ellipse at 40% 30%, #e4e1da, #bdb8ad); box-shadow: inset 0 -4px 6px rgba(61, 79, 102, .18); }
+.t-deco { font-size: .7em; opacity: .8; filter: saturate(.8); }
+.terrain.is-locked .t-cell.free { filter: saturate(.7) brightness(.98); cursor: help; }
+
+.t-tree { font-size: 1.15em; filter: drop-shadow(0 3px 2px rgba(61, 79, 102, .25)); transform-origin: 50% 90%; animation: t-sway 5s ease-in-out var(--delay, 0s) infinite; }
+.t-tree.is-img, .t-ghost.is-img { width: 74%; height: 74%; object-fit: contain; font-size: 0; }
+.t-ghost { position: absolute; font-size: 1.15em; opacity: 0; transform: translateY(4px) scale(.7); transition: opacity 160ms ease, transform 220ms cubic-bezier(.34, 1.5, .64, 1); pointer-events: none; filter: drop-shadow(0 3px 2px rgba(61, 79, 102, .2)); }
+.terrain.can-ghost .t-cell.free:hover .t-ghost, .terrain.can-ghost .t-cell.free:focus-visible .t-ghost { opacity: .5; transform: none; }
+
+/* éditeur admin */
+.terrain[data-mode="editor"] .t-cell.free:hover, .terrain[data-mode="editor"] .t-cell.blocked:hover { --s: 1.12; }
+.terrain[data-mode="editor"] .t-cell.blocked { cursor: pointer; }
+
+/* animation de plantation */
+.t-cell.just-planted .t-tree { animation: t-grow 700ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.t-cell.just-planted::after { content: ""; position: absolute; inset: -4%; border-radius: 50%; border: 3px solid var(--t-glow); animation: t-ring 900ms ease-out forwards; pointer-events: none; }
+.t-petal { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4px; border-radius: 60% 40% 60% 40%; background: var(--peach, #F4B8A0); animation: t-petal 900ms ease-out forwards; pointer-events: none; }
+.t-petal:nth-child(odd) { background: var(--yellow, #F2D388); }
+@keyframes t-grow { from { transform: scale(.1) translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes t-ring { from { transform: scale(.7); opacity: .9; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes t-petal { from { transform: rotate(var(--a)) translateY(0) scale(1); opacity: 1; } to { transform: rotate(var(--a)) translateY(-150%) scale(.4); opacity: 0; } }
+@keyframes t-sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .t-tree { animation: none; }
+    .t-cell, .t-ghost { transition: none; }
+    .t-cell.just-planted .t-tree, .t-cell.just-planted::after, .t-petal { animation-duration: 1ms; }
+}
+
+/* neutralise les styles génériques de <button> du back-office (hauteur mini, marges, ombres au survol) */
+.terrain .t-cell { min-height: 0; min-width: 0; margin: 0; padding: 0; letter-spacing: normal; font-weight: inherit; text-transform: none; }
+.terrain .t-cell.blocked:not(:hover) { box-shadow: none; }
