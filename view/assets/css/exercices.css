@@ -1,0 +1,88 @@
+/* Page Exercices : complète garden.css (cartes, champs, boutons, historique). */
+
+.exercices-page { width: min(1040px, calc(100% - 40px)); }
+
+/* ---------- séance ---------- */
+.seance-panel { margin-bottom: 28px; }
+.seance-title { margin: 0 0 10px; font-size: 1.5rem; letter-spacing: -.02em; }
+.seance-desc { margin: 0 0 14px; color: rgba(61, 79, 102, .85); line-height: 1.55; }
+.seance-panel audio { display: block; width: 100%; margin: 0 0 16px; }
+.seance-steps { margin: 0 0 20px; padding-left: 22px; display: grid; gap: 8px; line-height: 1.5; }
+.seance-steps[hidden] { display: none; }
+.seance-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 8px; }
+.seance-panel input[type="range"] { width: 100%; accent-color: var(--coral); }
+.garden-button-ghost {
+    background: transparent; color: var(--ink); border: 2px solid rgba(61, 79, 102, .2);
+}
+.garden-button-ghost:hover:not(:disabled) { background: var(--mist); transform: translateY(-2px); }
+
+.seance-clock {
+    margin: 4px 0 22px; padding: 26px 20px; text-align: center; border-radius: 20px;
+    background: linear-gradient(160deg, #e4f0e5, #e8edf0);
+}
+.seance-time {
+    display: block; font-size: clamp(3.4rem, 12vw, 5.5rem); font-weight: 800; letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums; line-height: 1;
+}
+.seance-progress { height: 10px; margin: 18px auto 12px; max-width: 460px; border-radius: 999px; background: rgba(61, 79, 102, .12); overflow: hidden; }
+.seance-progress > div { width: 0; height: 100%; background: var(--coral); border-radius: inherit; transition: width 250ms linear; }
+.seance-hint { margin: 0; font-size: .9rem; color: rgba(61, 79, 102, .75); }
+.seance-ressenti { grid-template-columns: repeat(4, 1fr); }
+
+/* ---------- catalogue ---------- */
+.exercices-toolbar {
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin-bottom: 20px;
+}
+.exercices-toolbar .garden-field { margin: 0; min-width: 190px; flex: 1 1 190px; max-width: 280px; }
+.exercices-toolbar select {
+    width: 100%; padding: 11px 13px; border: 1px solid rgba(61, 79, 102, .2); border-radius: 12px;
+    background: var(--cream); color: var(--ink); font: inherit;
+}
+.exercices-toolbar .garden-button { margin-left: auto; }
+
+.exercice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; margin-bottom: 36px; }
+.exercice-card {
+    display: flex; flex-direction: column; gap: 6px; padding: 22px; border: 1px solid rgba(61, 79, 102, .1);
+    border-radius: 22px; background: var(--white); box-shadow: 0 16px 44px rgba(61, 79, 102, .08);
+}
+.exercice-card.inactive { opacity: .65; }
+.exercice-card-head { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.exercice-badge {
+    padding: 3px 10px; border-radius: 999px; background: #e4f0e5; color: #2f6b3c;
+    font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+}
+.exercice-badge.level { background: #ece6f7; color: #5b4a8a; }
+.exercice-badge.off { background: #fbe9e4; color: #8a3f2c; }
+.exercice-card-title { margin: 0; font-size: 1.15rem; letter-spacing: -.01em; }
+.exercice-card-desc { margin: 0; color: rgba(61, 79, 102, .82); font-size: .92rem; line-height: 1.5; flex: 1; }
+.exercice-card-meta { margin: 0; font-size: .8rem; color: rgba(61, 79, 102, .65); font-weight: 600; }
+.exercice-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 12px; }
+.exercice-link {
+    padding: 0; border: 0; background: none; font: inherit; font-size: .85rem; font-weight: 700;
+    color: var(--ink); text-decoration: underline; cursor: pointer;
+}
+.exercice-link.danger { color: var(--coral); }
+
+/* ---------- gestion ---------- */
+.exercice-manage { margin-bottom: 36px; }
+.exercice-manage h2 { margin: 0 0 18px; font-size: 1.3rem; }
+.exercice-manage input[type="text"], .exercice-manage input[type="url"], .exercice-manage input[type="number"],
+.exercice-manage select, .exercice-manage textarea {
+    width: 100%; padding: 11px 13px; border: 1px solid rgba(61, 79, 102, .2); border-radius: 12px;
+    background: var(--cream); color: var(--ink); font: inherit;
+}
+.exercice-manage textarea { resize: vertical; }
+.exercice-check { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+
+/* ---------- historique ---------- */
+.exercices-history { margin-top: 12px; }
+
+@media (max-width: 640px) {
+    .exercices-toolbar .garden-button { margin-left: 0; width: 100%; }
+    .seance-ressenti { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---------- contrôle de saisie (messages d'erreur sous les champs) ---------- */
+.exercice-error { display: block; margin-top: 5px; color: #b3402a; font-size: .8rem; font-weight: 600; }
+.exercice-error:empty { display: none; }
+.exercice-manage .champ-invalide { border-color: #c0503a; background: #fff6f3; }
