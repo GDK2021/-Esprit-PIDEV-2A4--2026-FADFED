@@ -240,3 +240,16 @@ body.admin-dashboard main {
         transition: none;
     }
 }
+
+/* ---------- Gestion du jardin (jardin.php) ---------- */
+.jardin-help { margin: 0 0 12px; color: rgba(61, 79, 102, .75); font-size: .9rem; }
+.jardin-table td input { width: 100%; }
+.jardin-icon { font-size: 1.6rem; }
+.jardin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.badge-on { color: #2f6b3c; font-weight: 700; }
+.badge-off { color: #8a3f2c; font-weight: 700; }
+.jardin-check { display: flex; align-items: center; gap: 8px; }
+.jardin-check input { width: auto; }
+/* le tableau du jardin n'a pas les largeurs de colonnes du tableau des utilisateurs */
+.sidebar-collapsed .jardin-table th,
+.sidebar-collapsed .jardin-table td { width: auto; }

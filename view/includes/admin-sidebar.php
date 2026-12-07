@@ -31,27 +31,13 @@ $activeAdminPage = $activeAdminPage ?? '';
             </svg>
             <span class="sidebar-link-label">Gestion des utilisateurs</span>
         </a>
-        <a href="publications.php"<?= $activeAdminPage === 'publications' ? ' aria-current="page"' : '' ?> aria-label="Gestion des publications" title="Gestion des publications">
+        <a href="jardin.php"<?= $activeAdminPage === 'jardin' ? ' aria-current="page"' : '' ?> aria-label="Gestion du jardin" title="Gestion du jardin">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
-                <path d="M14 3v6h6"></path>
-                <path d="M8 13h8M8 17h5"></path>
+                <path d="M12 22v-7"></path>
+                <path d="M12 15a6 6 0 1 0-6-6c0 1 .2 1.6.5 2.3A4 4 0 0 0 9 15z"></path>
+                <path d="M12 15a6 6 0 1 0 6-6c0 1-.2 1.6-.5 2.3A4 4 0 0 1 15 15z"></path>
             </svg>
-            <span class="sidebar-link-label">Gestion des publications</span>
-        </a>
-        <a href="trees.php"<?= $activeAdminPage === 'trees' ? ' aria-current="page"' : '' ?> aria-label="Gestion des arbres" title="Gestion des arbres">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22v-6"></path>
-                <path d="M12 16c-4 0-7-2.6-7-6 0-2.2 1.5-4 3.4-4.6C9 3.6 10.3 2 12 2s3 1.600 3.600 3.400C17.500 6 19 7.800 19 10c0 3.400-3 6-7 6z"></path>
-            </svg>
-            <span class="sidebar-link-label">Gestion des arbres</span>
-        </a>
-        <a href="maps.php"<?= $activeAdminPage === 'maps' ? ' aria-current="page"' : '' ?> aria-label="Gestion des maps" title="Gestion des maps">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"></path>
-                <path d="M9 4v14M15 6v14"></path>
-            </svg>
-            <span class="sidebar-link-label">Gestion des maps</span>
+            <span class="sidebar-link-label">Gestion du jardin</span>
         </a>
         <a href="../frontOffice/index.php" aria-label="Voir le site" title="Voir le site">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

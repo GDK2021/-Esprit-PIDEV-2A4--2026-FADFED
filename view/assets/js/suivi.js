@@ -2,20 +2,26 @@ const API = "../../control/gardenControl.php";
 const MOODS = { 1: "😞", 2: "🙁", 3: "😐", 4: "🙂", 5: "😄" };
 
 const form = document.getElementById("suivi-form");
-const dailyCard = document.getElementById("daily-card");
+const message = document.getElementById("suivi-message");
 const list = document.getElementById("suivi-list");
 const emptyText = document.getElementById("suivi-empty");
 const summary = document.getElementById("suivi-summary");
 const treeSelect = document.getElementById("id_case");
 const saveButton = document.getElementById("suivi-save");
+const dailyCard = {
+    suivi: document.getElementById("daily-step-suivi"),
+    arbre: document.getElementById("daily-step-arbre"),
+    text: document.getElementById("daily-text"),
+    link: document.getElementById("daily-link")
+};
 
 let entries = [];
 let today = ""; // date du jour fournie par le serveur (jamais l'horloge du navigateur)
 
-const cellName = (ligne, colonne) => String.fromCharCode(64 + colonne) + ligne;
-
-function showMessage(text, success, options) {
-    Ui.toast(text, Object.assign({ type: success ? "success" : "error" }, options || {}));
+function showMessage(text, success) {
+    message.textContent = text;
+    message.classList.toggle("success", success);
+    message.hidden = false;
 }
 
 async function request(action, data) {
@@ -24,8 +30,13 @@ async function request(action, data) {
         options.method = "POST";
         options.body = data;
     }
-    const response = await fetch(`${API}?action=${action}`, options);
-    const json = await response.json();
+    let response, json;
+    try {
+        response = await fetch(`${API}?action=${action}`, options);
+        json = await response.json();
+    } catch {
+        throw new Error("Impossible de contacter le serveur.");
+    }
     if (!response.ok || !json.success) throw new Error(json.message || "Une erreur est survenue.");
     return json;
 }
@@ -35,11 +46,36 @@ function fillTreeSelect(trees) {
     treeSelect.replaceChildren(new Option("Aucun", ""));
     for (const tree of trees) {
         treeSelect.append(new Option(
-            `${tree.nom} (case ${cellName(tree.ligne, tree.colonne)})`,
+            `${tree.nom} (planté le ${tree.date_plantation})`,
             String(tree.id_case)
         ));
     }
     treeSelect.value = current;
+}
+
+/** Textes des questions modifiables par l'admin : [data-q] = libellé, [data-q-aide] = aide / placeholder. */
+function renderQuestions(questions) {
+    for (const [code, q] of Object.entries(questions)) {
+        document.querySelectorAll(`[data-q="${code}"]`).forEach(el => (el.textContent = q.libelle));
+        document.querySelectorAll(`[data-q-aide="${code}"]`).forEach(el => {
+            if (el.matches("input, textarea")) el.placeholder = q.aide ?? "";
+            else el.textContent = q.aide ?? "";
+        });
+    }
+}
+
+/** Carte « progression du jour » : étape 1 = suivi complet, étape 2 = arbre planté. */
+function renderDaily(daily) {
+    const steps = [
+        [dailyCard.suivi, daily.suivi_complete || daily.planted_today ? "done" : "active"],
+        [dailyCard.arbre, daily.planted_today ? "done" : daily.can_plant ? "active" : "locked"]
+    ];
+    for (const [li, state] of steps) {
+        li.className = "daily-step is-" + state;
+        li.querySelector(".daily-dot").textContent = { done: "✓", locked: "🔒" }[state] ?? li.dataset.n;
+    }
+    dailyCard.text.textContent = daily.message;
+    dailyCard.link.hidden = !daily.can_plant; // lien vers le jardin seulement si l'arbre est débloqué
 }
 
 function average(values) {
@@ -97,7 +133,7 @@ function renderList() {
         if (entry.heures_sommeil !== null) meta.push(`😴 ${entry.heures_sommeil} h`);
         if (entry.eau_verres !== null) meta.push(`💧 ${entry.eau_verres} verre${entry.eau_verres > 1 ? "s" : ""}`);
         if (entry.arbre) {
-            meta.push(`🌳 ${entry.nom} (${cellName(entry.ligne, entry.colonne)})`);
+            meta.push(`🌳 ${entry.nom}`);
         }
         if (meta.length) {
             const p = document.createElement("p");
@@ -122,7 +158,7 @@ function renderList() {
         del.type = "button";
         del.className = "danger";
         del.textContent = "Supprimer";
-        del.addEventListener("click", event => removeEntry(entry, event.currentTarget));
+        del.addEventListener("click", () => removeEntry(entry));
         actions.append(edit, del);
         item.append(actions);
 
@@ -150,17 +186,15 @@ async function refresh() {
     entries = data.entries;
     today = data.today;
     form.elements.date_suivi.max = today;
-    Daily.render(dailyCard, data.daily, { page: "suivi" });
+    renderDaily(data.daily);
+    renderQuestions(data.questions);
     fillTreeSelect(data.trees);
     renderSummary();
     renderList();
 }
 
-async function removeEntry(entry, anchor) {
-    const ok = await Ui.confirm(`Supprimer l’entrée du ${entry.date_suivi} ?`, {
-        anchor, confirmLabel: "Supprimer", danger: true
-    });
-    if (!ok) return;
+async function removeEntry(entry) {
+    if (!confirm(`Supprimer l’entrée du ${entry.date_suivi} ?`)) return;
     const body = new FormData();
     body.append("csrf_token", form.elements.csrf_token.value);
     body.append("id_suivi", entry.id_suivi);
@@ -175,19 +209,19 @@ async function removeEntry(entry, anchor) {
 
 form.addEventListener("submit", async event => {
     event.preventDefault();
+    message.hidden = true;
     if (!form.elements.humeur.value) {
-        showMessage("Choisissez votre humeur du jour.", false, { anchor: form.querySelector(".suivi-mood-options") });
+        showMessage("Choisissez votre humeur du jour.", false);
         return;
     }
     if (!form.elements.date_suivi.value) {
-        showMessage("Choisissez une date.", false, { anchor: form.elements.date_suivi });
+        showMessage("Choisissez une date.", false);
         return;
     }
     saveButton.disabled = true;
     try {
         const result = await request("suivi_save", new FormData(form));
-        const unlocked = form.elements.date_suivi.value === today && result.daily.can_plant;
-        showMessage(result.message, true, unlocked ? { action: { label: "Planter →", href: "garden.php" }, duration: 6000 } : {});
+        showMessage(result.message, true);
         await refresh();
         resetForm();
     } catch (error) {

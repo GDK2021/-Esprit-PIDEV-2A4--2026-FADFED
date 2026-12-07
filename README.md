@@ -11,13 +11,14 @@ Projet réalisé dans le cadre du PIDEV 2A4 (Esprit, 2026).
 - Inscription d'un compte *patient* ou *professionnel*
 - Connexion et déconnexion
 - Page profil : modification des informations personnelles et de la photo de profil (JPEG, PNG ou WebP, 2 Mo maximum)
-- Mon jardin : plateau 8×8 sur lequel planter des arbres
+- Mon jardin : plateau 8×8 sur lequel planter **1 arbre par jour**, débloqué par le suivi du jour
 - Mon suivi : humeur, sommeil et hydratation au quotidien
 
 **Back-office (administrateurs)**
 - Connexion réservée aux comptes `admin`
 - Liste des utilisateurs
 - Ajout et suppression d'utilisateurs (un admin ne peut pas supprimer son propre compte)
+- **Gestion du jardin** : ajouter, modifier, désactiver ou supprimer les arbres ; modifier le texte des questions du suivi
 
 ## Technologies
 
@@ -31,7 +32,7 @@ Projet réalisé dans le cadre du PIDEV 2A4 (Esprit, 2026).
 FADFED/
 ├── control/                 Contrôleur et logique serveur
 │   ├── userControl.php      Contrôleur unique : session, connexion PDO, actions HTTP
-│   ├── gardenControl.php    Jardin (table map) et suivi personnel (table suivi_perso)
+│   ├── gardenControl.php    Jardin (map), journal (plantation), suivi (suivi_perso) + actions admin (arbres, questions)
 │   ├── shema.sql            Schéma de la base de données
 │   ├── migrations/          Migrations SQL
 │   └── README.md            Détail du contrôleur et des sessions
@@ -95,6 +96,7 @@ Les vues incluent aussi `userControl.php` pour utiliser les fonctions de session
 | Mon jardin | http://localhost/FADFED/view/frontOffice/garden.php |
 | Mon suivi | http://localhost/FADFED/view/frontOffice/suivi.php |
 | Connexion admin | http://localhost/FADFED/view/BackOffice/login.php |
+| Gestion du jardin (admin) | http://localhost/FADFED/view/BackOffice/jardin.php |
 | Gestion des utilisateurs | http://localhost/FADFED/view/BackOffice/liste.php |
 
 Les administrateurs se connectent uniquement par le back-office, les autres utilisateurs par le front-office.
@@ -103,12 +105,45 @@ Les administrateurs se connectent uniquement par le back-office, les autres util
 
 Deux pages pour les utilisateurs connectés (liens « Mon jardin » et « Mon suivi » dans la barre de navigation) :
 
-- **Mon jardin** (`view/frontOffice/garden.php`) : plateau 8×8 façon échiquier (colonnes A–H, lignes 1–8). On choisit une case libre pour y planter un arbre, ou on retire un arbre existant. Chaque utilisateur a son propre jardin. Table `map`.
-- **Mon suivi** (`view/frontOffice/suivi.php`) : une entrée par jour avec humeur (1 à 5), heures de sommeil, verres d'eau, note et arbre lié (facultatifs). Table `suivi_perso`.
+- **Mon suivi** (`view/frontOffice/suivi.php`) : une entrée par jour avec humeur (1 à 5), heures de sommeil, verres d'eau, note et arbre lié. Table `suivi_perso`.
+- **Mon jardin** (`view/frontOffice/garden.php`) : plateau de 8×8 cercles (sans lettres ni numéros). Chaque utilisateur a son propre jardin. Table `map`.
+
+### Règle métier : « un suivi complet = un arbre par jour »
+
+1. Étape 1 : l'utilisateur remplit son suivi **d'aujourd'hui** avec humeur, sommeil **et** eau.
+2. Étape 2 : l'arbre du jour est débloqué ; il peut le planter sur une case libre.
+3. Un seul arbre par jour. **Retirer un arbre ne rend pas l'arbre du jour** : la table `plantation` (journal) n'est jamais effacée.
+
+Cette règle est vérifiée **côté serveur** (`gardenDaily()` dans `control/gardenControl.php`) ; le navigateur affiche seulement l'état renvoyé (carte « progression du jour », cases verrouillées, messages). La date du jour est celle du serveur (fuseau `Africa/Tunis`), pas celle du navigateur.
+
+| Table | Rôle |
+|---|---|
+| `map` | arbres actuellement dans le jardin (une ligne par case occupée) |
+| `plantation` | journal des plantations ; `UNIQUE (id_user, date_plantation)` garantit 1 arbre/jour, même avec deux requêtes simultanées |
+| `suivi_perso` | suivi quotidien ; `UNIQUE (id_user, date_suivi)` |
+| `tree_type` | types d'arbres gérés par l'admin (nom, icône, description, actif) |
+| `suivi_question` | texte des 4 questions du suivi (libellé + aide), modifiable par l'admin |
+
+La plantation écrit `plantation` et `map` dans une **transaction** : les deux réussissent ou aucun.
 
 Contrôleur : `control/gardenControl.php` (actions `map_list`, `map_plant`, `map_remove`, `suivi_list`, `suivi_save`, `suivi_delete`). Les écritures sont protégées par le jeton CSRF et limitées aux données de l'utilisateur connecté.
 
-Pour une base existante, appliquer une fois la migration :
+### Back-office : gestion du jardin (`view/BackOffice/jardin.php`)
+
+Réservée aux comptes `admin` (vérifié côté serveur à chaque action, écritures protégées par CSRF) :
+
+| Action admin | Effet |
+|---|---|
+| `admin_list` | liste de tous les arbres (avec le nombre d'utilisations) et des questions |
+| `admin_tree_save` | **ajoute** un arbre (sans `id_type`) ou le **modifie** (nom, icône, description, actif) |
+| `admin_tree_delete` | **supprime** un arbre ; refusé s'il a déjà été planté (on le désactive à la place) |
+| `admin_question_save` | modifie le **libellé** et l'**aide** d'une question du suivi |
+
+- Un arbre **désactivé** n'est plus proposé pour une nouvelle plantation, mais reste visible dans les jardins où il est déjà planté.
+- Le `code` d'un arbre (valeur stockée dans `map.arbre` et `plantation.arbre`) est fixé à la création : renommer un arbre ne casse donc aucun jardin.
+- Les questions sont au nombre de 4 (humeur, sommeil, eau, note) : l'admin change leur texte, pas la règle « suivi complet = humeur + sommeil + eau ».
+
+Pour une base existante, appliquer une fois la migration (elle crée `plantation`, `tree_type` et `suivi_question`, reprend les arbres déjà plantés ; elle peut être relancée sans risque) :
 
 ```powershell
 C:\xampp\mysql\bin\mysql.exe -u root web_app < .\control\migrations\add_garden_tables.sql

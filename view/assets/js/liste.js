@@ -169,8 +169,7 @@ document.getElementById('btn-reset').addEventListener('click', () => {
 
 // ---------- suppression ----------
 async function supprimer(u, btn) {
-    const ok = await Ui.confirm(`Supprimer définitivement ${u.prenom} ${u.nom} (ID ${u.id_user}) ?`, { anchor: btn, confirmLabel: 'Supprimer', danger: true });
-    if (!ok) return;
+    if (!confirm(`Supprimer définitivement ${u.prenom} ${u.nom} (ID ${u.id_user}) ?`)) return;
 
     btn.disabled = true;
     try {

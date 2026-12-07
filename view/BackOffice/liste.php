@@ -22,7 +22,6 @@ if ($authenticatedUser['role'] !== 'admin') {
     <link rel="stylesheet" href="../assets/css/liste.css?v=20261130-3">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
     <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261130-1">
-    <link rel="stylesheet" href="../assets/css/ui-feedback.css?v=20261203-1">
 </head>
 <body class="admin-dashboard">
 <?php $activeAdminPage = 'users'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>
@@ -211,7 +210,6 @@ if ($authenticatedUser['role'] !== 'admin') {
 </dialog>
 
 <script src="../assets/js/profile-menu.js" defer></script>
-<script src="../assets/js/ui-feedback.js?v=20261203-1"></script>
 <script src="../assets/js/liste.js?v=20261130-3"></script>
 </body>
 </html>

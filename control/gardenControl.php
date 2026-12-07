@@ -2,662 +2,642 @@
 declare(strict_types=1);
 
 /**
- * GardenController : toute la logique métier du jardin, du suivi personnel et de la règle « 1 arbre par jour ».
+ * Contrôleur du jardin (table map), du journal (table plantation) et du suivi personnel (table suivi_perso).
+ * Actions (paramètre ?action=) :
+ *   map_list, map_plant (POST), map_remove (POST)
+ *   suivi_list, suivi_save (POST), suivi_delete (POST)
+ * Toutes exigent un utilisateur connecté ; les POST exigent le jeton CSRF.
+ * Chaque requête est limitée aux données de l'utilisateur connecté.
  *
- * Actions (?action=) : garden_state (alias map_list), map_plant (POST), map_remove (POST),
- *                      suivi_list, suivi_save (POST), suivi_delete (POST).
- * Toutes exigent un utilisateur connecté (rôle revérifié en base) ; les POST exigent le jeton CSRF.
+ * Actions du BACK-OFFICE (réservées au rôle admin, POST + CSRF pour les écritures) :
+ *   admin_list                       arbres (tous) + questions du suivi
+ *   admin_tree_save (POST)           ajouter (sans id_type) ou modifier un arbre
+ *   admin_tree_delete (POST)         supprimer un arbre jamais planté
+ *   admin_question_save (POST)       modifier le texte d'une question du suivi
  *
- * Règle métier (vérifiée ICI, jamais seulement dans le navigateur) : un arbre ne peut être planté que si,
- * à la date du jour (fuseau TIMEZONE), le suivi est complet (humeur + sommeil + eau) et qu'aucun arbre
- * n'a déjà été planté. La limite repose sur UNIQUE (id_user, date_plantation) de la table plantation.
+ * RÈGLE MÉTIER (vérifiée ici, côté serveur, jamais seulement dans le navigateur) :
+ *   un arbre ne peut être planté que si le suivi DU JOUR est complet (humeur + sommeil + eau)
+ *   et qu'aucun arbre n'a déjà été planté aujourd'hui (1 arbre par jour).
+ *   Retirer un arbre du jardin ne rend pas l'arbre du jour : le journal `plantation` est conservé.
  */
 
 require_once __DIR__ . '/userControl.php';
 require_once __DIR__ . '/../model/map.php';
-require_once __DIR__ . '/../model/garden_map.php';
-require_once __DIR__ . '/../model/tree_type.php';
-require_once __DIR__ . '/../model/plantation.php';
 require_once __DIR__ . '/../model/suivi_perso.php';
 
-class GardenController
+const GARDEN_TIMEZONE = 'Africa/Tunis';
+
+/** Messages affichés selon l'état du jour (clé = `reason` renvoyée par gardenDaily). */
+const GARDEN_MESSAGES = [
+    'ok' => 'Votre suivi est validé : choisissez une case pour planter l’arbre du jour.',
+    'suivi_missing' => 'Complétez d’abord votre suivi du jour pour débloquer la plantation.',
+    'suivi_incomplete' => 'Votre suivi du jour est incomplet : ajoutez aussi vos heures de sommeil et vos verres d’eau.',
+    'already_planted' => 'Vous avez déjà planté votre arbre aujourd’hui. Revenez demain !',
+];
+
+/** Accents retirés pour fabriquer le `code` d'un arbre à partir de son nom. */
+const GARDEN_ACCENTS = [
+    'à' => 'a', 'â' => 'a', 'ä' => 'a', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'î' => 'i',
+    'ï' => 'i', 'ô' => 'o', 'ö' => 'o', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ç' => 'c', 'œ' => 'oe',
+    'À' => 'a', 'Â' => 'a', 'Ä' => 'a', 'É' => 'e', 'È' => 'e', 'Ê' => 'e', 'Ë' => 'e', 'Î' => 'i',
+    'Ï' => 'i', 'Ô' => 'o', 'Ö' => 'o', 'Ù' => 'u', 'Û' => 'u', 'Ü' => 'u', 'Ç' => 'c', 'Œ' => 'oe',
+];
+
+function gardenJson(int $status, array $payload): never
 {
-    public const TIMEZONE = 'Africa/Tunis';
-    public const MAX_PER_DAY = 1;
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+    exit;
+}
 
-    public const THEMES = [
-        'prairie' => 'Prairie', 'foret' => 'Forêt', 'oasis' => 'Oasis',
-        'jardin_zen' => 'Jardin zen', 'automne' => 'Automne',
-    ];
-    public const MIN_TAILLE = 3;
-    public const MAX_TAILLE = 14;
-    public const MIN_CASES_LIBRES = 6;
+function gardenFail(int $status, string $message, array $extra = []): never
+{
+    gardenJson($status, ['success' => false, 'message' => $message] + $extra);
+}
 
-    public const RARETES = ['commun' => 'Commun', 'rare' => 'Rare', 'epique' => 'Épique'];
-    public const TAGS = [
-        'serenite' => 'Sérénité', 'sommeil' => 'Sommeil', 'hydratation' => 'Hydratation',
-        'humeur' => 'Humeur', 'energie' => 'Énergie',
-    ];
-    public const IMAGE_PATTERN = '~^assets/uploads/trees/tree_\d+_[a-f0-9]{32}\.(?:jpg|png|webp)$~';
-
-    public const REASONS = [
-        'suivi_missing' => 'Complétez d’abord votre suivi personnel du jour pour débloquer la plantation.',
-        'suivi_incomplete' => 'Votre suivi du jour est incomplet : renseignez aussi vos heures de sommeil et vos verres d’eau.',
-        'already_planted' => 'Vous avez déjà planté votre arbre aujourd’hui. Revenez demain !',
-    ];
-
-    protected PDO $db;
-
-    public function __construct(?PDO $db = null)
-    {
-        $this->db = $db ?? getPDO();
+function gardenUserId(): int
+{
+    $user = current_authenticated_user();
+    if ($user === null) {
+        gardenFail(401, 'Connectez-vous pour accéder à votre jardin.');
     }
+    return $user['id'];
+}
 
-    /* ============================ réponses HTTP ============================ */
-
-    public static function json(int $status, array $payload): never
-    {
-        http_response_code($status);
-        header('Content-Type: application/json; charset=utf-8');
-        header('Cache-Control: no-store');
-        echo json_encode($payload, JSON_UNESCAPED_UNICODE);
-        exit;
+function gardenRequireAdmin(): void
+{
+    $user = current_authenticated_user();
+    if ($user === null || $user['role'] !== 'admin') {
+        gardenFail(403, 'Accès réservé aux administrateurs.');
     }
+}
 
-    public static function fail(int $status, string $message, array $extra = []): never
-    {
-        self::json($status, ['success' => false, 'message' => $message] + $extra);
+function gardenRequirePost(): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        gardenFail(405, 'Méthode non autorisée.');
     }
-
-    /** Annule la transaction en cours (s'il y en a une) puis répond en erreur. */
-    protected function abort(int $status, string $message, array $extra = []): never
-    {
-        if ($this->db->inTransaction()) {
-            $this->db->rollBack();
-        }
-        self::fail($status, $message, $extra);
+    if (!app_csrf_token_is_valid($_POST['csrf_token'] ?? null)) {
+        gardenFail(403, 'Votre session a expiré. Rechargez la page.');
     }
+}
 
-    protected function serverError(PDOException $e, string $message): never
-    {
-        error_log($e->getMessage());
-        self::fail(500, DEBUG ? $message . ' [' . $e->getMessage() . ']' : $message);
-    }
+function gardenPost(string $name): string
+{
+    $value = $_POST[$name] ?? '';
+    return is_string($value) ? trim($value) : '';
+}
 
-    /* ============================ gardes et entrées ============================ */
+function gardenServerError(PDOException $e, string $message): never
+{
+    error_log($e->getMessage());
+    gardenFail(500, DEBUG ? $message . ' [' . $e->getMessage() . ']' : $message);
+}
 
-    /** Identifiant du patient connecté (compte et rôle revérifiés en base). */
-    protected function userId(): int
-    {
-        $user = verified_authenticated_user();
-        if ($user === null) {
-            self::fail(401, 'Connectez-vous pour accéder à votre jardin.');
-        }
-        return $user['id'];
-    }
-
-    protected function requirePost(): void
-    {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            self::fail(405, 'Méthode non autorisée.');
-        }
-        if (!app_csrf_token_is_valid($_POST['csrf_token'] ?? null)) {
-            self::fail(403, 'Votre session a expiré. Rechargez la page.');
-        }
-    }
-
-    protected function post(string $name): string
-    {
-        $value = $_POST[$name] ?? '';
-        return is_string($value) ? trim($value) : '';
-    }
-
-    /** Entier strictement positif posté, sinon erreur 422. */
-    protected function postId(string $name, string $error = 'Identifiant invalide.'): int
-    {
-        $value = $this->post($name);
-        if (!ctype_digit($value) || (int) $value < 1) {
-            self::fail(422, $error);
-        }
-        return (int) $value;
-    }
-
-    /* ============================ utilitaires purs ============================ */
-
-    /** Date du jour côté serveur : ni l'horloge du navigateur ni celle de MySQL n'interviennent. */
-    public static function today(): string
-    {
-        return (new DateTimeImmutable('now', new DateTimeZone(self::TIMEZONE)))->format('Y-m-d');
-    }
-
-    /** @return list<array{0:int,1:int}> cases bloquées valides, sans doublon, triées */
-    public static function parseBlocked(?string $json, int $lignes, int $colonnes): array
-    {
-        $data = ($json === null || $json === '') ? [] : json_decode($json, true);
-        if (!is_array($data)) {
-            return [];
-        }
-        $seen = [];
-        foreach ($data as $pair) {
-            if (is_array($pair) && count($pair) === 2 && is_int($pair[0]) && is_int($pair[1])
-                && $pair[0] >= 1 && $pair[0] <= $lignes && $pair[1] >= 1 && $pair[1] <= $colonnes) {
-                $seen[$pair[0] . '-' . $pair[1]] = [$pair[0], $pair[1]];
-            }
-        }
-        $cells = array_values($seen);
-        usort($cells, static fn (array $a, array $b): int => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
-        return $cells;
-    }
-
-    /** @param list<array{0:int,1:int}> $blocked */
-    public static function positionValid(int $ligne, int $colonne, int $lignes, int $colonnes, array $blocked): bool
-    {
-        if ($ligne < 1 || $ligne > $lignes || $colonne < 1 || $colonne > $colonnes) {
-            return false;
-        }
-        foreach ($blocked as $b) {
-            if ($b[0] === $ligne && $b[1] === $colonne) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /** Chemin d'image sûr (relatif à /view/) ou null. */
-    public static function safeImage(mixed $path): ?string
-    {
-        return is_string($path) && preg_match(self::IMAGE_PATTERN, $path) === 1 ? $path : null;
-    }
-
-    /* ============================ accès aux données (PDO préparé) ============================ */
-
-    protected function findActiveMap(): ?garden_map
-    {
-        $row = $this->db->query('SELECT * FROM garden_map WHERE is_active = 1 LIMIT 1')->fetch();
-        return $row === false ? null : garden_map::fromArray($row);
-    }
-
-    /** @return array<string,mixed> */
-    protected function mapToArray(garden_map $m): array
-    {
+/** @return list<array<string,mixed>> */
+function gardenTrees(int $userId): array
+{
+    $statement = getPDO()->prepare(
+        'SELECT m.id_case, m.ligne, m.colonne, m.arbre, m.date_plantation,
+                COALESCE(t.nom, m.arbre) AS nom, COALESCE(t.icone, \'🌳\') AS icone
+         FROM `map` m LEFT JOIN tree_type t ON t.code = m.arbre
+         WHERE m.id_user = :id ORDER BY m.ligne, m.colonne'
+    );
+    $statement->execute([':id' => $userId]);
+    return array_map(static function (array $row): array {
         return [
-            'id_map' => $m->getIdMap(),
-            'nom' => $m->getNom(),
-            'theme' => $m->getTheme(),
-            'lignes' => $m->getLignes(),
-            'colonnes' => $m->getColonnes(),
-            'bloquees' => self::parseBlocked($m->getCasesBloquees(), $m->getLignes(), $m->getColonnes()),
+            'id_case' => (int) $row['id_case'],
+            'ligne' => (int) $row['ligne'],
+            'colonne' => (int) $row['colonne'],
+            'arbre' => $row['arbre'],
+            'nom' => $row['nom'],
+            'icone' => $row['icone'],
+            'date_plantation' => $row['date_plantation'],
         ];
+    }, $statement->fetchAll());
+}
+
+/** Types d'arbres ACTIFS : ce que les utilisateurs peuvent planter (gérés par l'admin). */
+function gardenTypes(): array
+{
+    return getPDO()->query('SELECT code, nom, icone, description FROM tree_type WHERE actif = 1 ORDER BY nom')->fetchAll();
+}
+
+/** Questions du suivi, indexées par code : ['humeur' => ['libelle' => …, 'aide' => …], …]. */
+function gardenQuestions(): array
+{
+    $questions = [];
+    foreach (getPDO()->query("SELECT code, libelle, aide FROM suivi_question ORDER BY FIELD(code, 'humeur', 'sommeil', 'eau', 'note')")->fetchAll() as $row) {
+        $questions[$row['code']] = ['libelle' => $row['libelle'], 'aide' => $row['aide']];
     }
+    return $questions;
+}
 
-    /** @return array<string,mixed> */
-    protected function typeToArray(tree_type $t): array
-    {
-        return [
-            'id_type' => $t->getIdType(),
-            'code' => $t->getCode(),
-            'nom' => $t->getNom(),
-            'icone' => $t->getIcone(),
-            'image' => self::safeImage($t->getImage()),
-            'description' => $t->getDescription(),
-            'rarete' => $t->getRarete(),
-            'tag_bienetre' => $t->getTagBienetre(),
-        ];
-    }
+/** Date du jour décidée par le serveur (fuseau de Tunis) : ni l'horloge du navigateur ni celle de MySQL. */
+function gardenToday(): string
+{
+    return (new DateTimeImmutable('now', new DateTimeZone(GARDEN_TIMEZONE)))->format('Y-m-d');
+}
 
-    /** @return list<tree_type> types actifs plantables */
-    protected function findActiveTypes(): array
-    {
-        $rows = $this->db->query(
-            "SELECT * FROM tree_type WHERE actif = 1 ORDER BY FIELD(rarete,'commun','rare','epique'), nom"
-        )->fetchAll();
-        return array_map(static fn (array $r): tree_type => tree_type::fromArray($r), $rows);
-    }
+/**
+ * État du jour : le suivi est-il complet ? l'arbre est-il déjà planté ? peut-on planter ?
+ * @return array<string,mixed>
+ */
+function gardenDaily(int $userId): array
+{
+    $pdo = getPDO();
+    $today = gardenToday();
 
-    /**
-     * Arbres vivants d'un patient sur une map (jointure map ⟶ tree_type).
-     * @return list<array<string,mixed>>
-     */
-    protected function findTrees(int $userId, int $idMap): array
-    {
-        $statement = $this->db->prepare(
-            'SELECT m.*, COALESCE(t.nom, m.arbre) AS nom, COALESCE(t.icone, \'🌳\') AS icone,
-                    t.image, t.rarete, t.description
-             FROM `map` m LEFT JOIN tree_type t ON t.id_type = m.id_type
-             WHERE m.id_user = :id AND m.id_map = :map ORDER BY m.ligne, m.colonne'
-        );
-        $statement->execute([':id' => $userId, ':map' => $idMap]);
-        return array_map(static function (array $row): array {
-            $tree = map::fromArray($row);
-            return [
-                'id_case' => $tree->getIdCase(),
-                'ligne' => $tree->getLigne(),
-                'colonne' => $tree->getColonne(),
-                'arbre' => $tree->getArbre(),
-                'id_type' => $tree->getIdType(),
-                'nom' => $row['nom'],
-                'icone' => $row['icone'],
-                'image' => self::safeImage($row['image']),
-                'rarete' => $row['rarete'],
-                'description' => $row['description'],
-                'date_plantation' => $tree->getDatePlantation(),
-            ];
-        }, $statement->fetchAll());
-    }
+    $statement = $pdo->prepare(
+        'SELECT heures_sommeil, eau_verres FROM suivi_perso WHERE id_user = :id AND date_suivi = :d'
+    );
+    $statement->execute([':id' => $userId, ':d' => $today]);
+    $suivi = $statement->fetch();
+    $suiviDone = $suivi !== false;
+    $suiviComplete = $suiviDone && $suivi['heures_sommeil'] !== null && $suivi['eau_verres'] !== null;
 
-    /**
-     * Journal des plantations, arbres retirés inclus (jointures plantation ⟶ tree_type, garden_map).
-     * @return list<array<string,mixed>>
-     */
-    protected function findHistory(int $userId, int $limit = 30): array
-    {
-        $statement = $this->db->prepare(
-            'SELECT p.*, COALESCE(t.nom, p.arbre) AS nom, COALESCE(t.icone, \'🌳\') AS icone, t.image, g.nom AS map_nom
-             FROM plantation p
-             LEFT JOIN tree_type t ON t.id_type = p.id_type
-             LEFT JOIN garden_map g ON g.id_map = p.id_map
-             WHERE p.id_user = :id ORDER BY p.date_plantation DESC, p.id_plantation DESC LIMIT :lim'
-        );
-        $statement->bindValue(':id', $userId, PDO::PARAM_INT);
-        $statement->bindValue(':lim', $limit, PDO::PARAM_INT);
-        $statement->execute();
-        return array_map(static function (array $r): array {
-            $p = plantation::fromArray($r);
-            return [
-                'date_plantation' => $p->getDatePlantation(),
-                'ligne' => $p->getLigne(),
-                'colonne' => $p->getColonne(),
-                'nom' => $r['nom'],
-                'icone' => $r['icone'],
-                'image' => self::safeImage($r['image']),
-                'map_nom' => $r['map_nom'],
-            ];
-        }, $statement->fetchAll());
-    }
+    $statement = $pdo->prepare('SELECT 1 FROM plantation WHERE id_user = :id AND date_plantation = :d');
+    $statement->execute([':id' => $userId, ':d' => $today]);
+    $planted = $statement->fetchColumn() !== false;
 
-    /** @return list<array<string,mixed>> */
-    protected function findRecentSuivis(int $userId, int $limit = 5): array
-    {
-        $statement = $this->db->prepare(
-            'SELECT * FROM suivi_perso WHERE id_user = :id ORDER BY date_suivi DESC LIMIT :lim'
-        );
-        $statement->bindValue(':id', $userId, PDO::PARAM_INT);
-        $statement->bindValue(':lim', $limit, PDO::PARAM_INT);
-        $statement->execute();
-        return array_map(static function (array $r): array {
-            $s = suivi_perso::fromArray($r);
-            return [
-                'date_suivi' => $s->getDateSuivi(),
-                'humeur' => $s->getHumeur(),
-                'heures_sommeil' => $s->getHeuresSommeil(),
-                'eau_verres' => $s->getEauVerres(),
-            ];
-        }, $statement->fetchAll());
-    }
-
-    protected function insertPlantation(plantation $p): void
-    {
-        $this->db->prepare(
-            'INSERT INTO plantation (id_user, id_map, id_type, arbre, ligne, colonne, date_plantation)
-             VALUES (:user, :map, :type, :arbre, :l, :c, :d)'
-        )->execute([
-            ':user' => $p->getIdUser(), ':map' => $p->getIdMap(), ':type' => $p->getIdType(),
-            ':arbre' => $p->getArbre(), ':l' => $p->getLigne(), ':c' => $p->getColonne(),
-            ':d' => $p->getDatePlantation(),
-        ]);
-    }
-
-    protected function insertTree(map $t): void
-    {
-        $this->db->prepare(
-            'INSERT INTO `map` (id_user, id_map, id_type, ligne, colonne, arbre, date_plantation)
-             VALUES (:user, :map, :type, :l, :c, :arbre, :d)'
-        )->execute([
-            ':user' => $t->getIdUser(), ':map' => $t->getIdMap(), ':type' => $t->getIdType(),
-            ':l' => $t->getLigne(), ':c' => $t->getColonne(), ':arbre' => $t->getArbre(),
-            ':d' => $t->getDatePlantation(),
-        ]);
-    }
-
-    /* ============================ règle métier : état du jour ============================ */
-
-    /**
-     * Suivi complété ? arbre déjà planté ? plantation autorisée ?
-     * @return array<string,mixed>
-     */
-    protected function dailyStatus(int $userId, string $today): array
-    {
-        $s = $this->db->prepare('SELECT * FROM suivi_perso WHERE id_user = :id AND date_suivi = :d');
-        $s->execute([':id' => $userId, ':d' => $today]);
-        $row = $s->fetch();
-        $done = $row !== false;
-        $complete = false;
-        if ($done) {
-            $suivi = suivi_perso::fromArray($row);
-            $complete = $suivi->getHeuresSommeil() !== null && $suivi->getEauVerres() !== null;
-        }
-
-        $p = $this->db->prepare('SELECT * FROM plantation WHERE id_user = :id AND date_plantation = :d');
-        $p->execute([':id' => $userId, ':d' => $today]);
-        $plantationRow = $p->fetch();
-        $plantation = $plantationRow === false ? null : plantation::fromArray($plantationRow);
-
+    if ($planted) {
+        $reason = 'already_planted';
+    } elseif (!$suiviDone) {
+        $reason = 'suivi_missing';
+    } elseif (!$suiviComplete) {
+        $reason = 'suivi_incomplete';
+    } else {
         $reason = 'ok';
-        if ($plantation !== null) {
-            $reason = 'already_planted';
-        } elseif (!$done) {
-            $reason = 'suivi_missing';
-        } elseif (!$complete) {
-            $reason = 'suivi_incomplete';
-        }
-
-        return [
-            'today' => $today,
-            'suivi' => ['done' => $done, 'complete' => $complete],
-            'planted_today' => $plantation !== null ? 1 : 0,
-            'limit' => self::MAX_PER_DAY,
-            'can_plant' => $reason === 'ok',
-            'reason' => $reason,
-            'message' => self::REASONS[$reason] ?? null,
-            'plantation' => $plantation === null ? null : [
-                'arbre' => $plantation->getArbre(), 'ligne' => $plantation->getLigne(), 'colonne' => $plantation->getColonne(),
-            ],
-        ];
     }
 
-    /** @return array<string,mixed> */
-    protected function buildState(int $userId): array
-    {
-        $map = $this->findActiveMap();
-        $mapArray = $map === null ? null : $this->mapToArray($map);
+    return [
+        'today' => $today,
+        'suivi_complete' => $suiviComplete,
+        'planted_today' => $planted,
+        'can_plant' => $reason === 'ok',
+        'reason' => $reason,
+        'message' => GARDEN_MESSAGES[$reason],
+    ];
+}
+
+/** Journal des plantations (arbres retirés inclus), du plus récent au plus ancien. */
+function gardenHistory(int $userId): array
+{
+    $statement = getPDO()->prepare(
+        'SELECT p.date_plantation, p.ligne, p.colonne, p.arbre,
+                COALESCE(t.nom, p.arbre) AS nom, COALESCE(t.icone, \'🌳\') AS icone
+         FROM plantation p LEFT JOIN tree_type t ON t.code = p.arbre
+         WHERE p.id_user = :id ORDER BY p.date_plantation DESC LIMIT 10'
+    );
+    $statement->execute([':id' => $userId]);
+    return array_map(static function (array $row): array {
         return [
+            'date_plantation' => $row['date_plantation'],
+            'ligne' => (int) $row['ligne'],
+            'colonne' => (int) $row['colonne'],
+            'arbre' => $row['arbre'],
+            'nom' => $row['nom'],
+            'icone' => $row['icone'],
+        ];
+    }, $statement->fetchAll());
+}
+
+/** État complet envoyé au navigateur après chaque action sur le jardin. */
+function gardenState(int $userId): array
+{
+    return [
+        'success' => true,
+        'taille' => map::TAILLE,
+        'daily' => gardenDaily($userId),
+        'types' => gardenTypes(),
+        'trees' => gardenTrees($userId),
+        'history' => gardenHistory($userId),
+    ];
+}
+
+/* ------------------------------ JARDIN (map) ------------------------------ */
+
+function controlMapList(): never
+{
+    $userId = gardenUserId();
+    try {
+        gardenJson(200, gardenState($userId));
+    } catch (PDOException $e) {
+        gardenServerError($e, 'Erreur lors du chargement du jardin.');
+    }
+}
+
+function controlMapPlant(): never
+{
+    $userId = gardenUserId();
+    gardenRequirePost();
+
+    $ligne = gardenPost('ligne');
+    $colonne = gardenPost('colonne');
+    $arbre = gardenPost('arbre');
+    if (!ctype_digit($ligne) || !ctype_digit($colonne)
+        || !map::positionValide((int) $ligne, (int) $colonne)) {
+        gardenFail(422, 'Case invalide : la ligne et la colonne doivent être comprises entre 1 et 8.');
+    }
+
+    // l'arbre doit exister et être actif (liste gérée par l'admin), puis règle du jour :
+    // suivi complet + aucun arbre déjà planté aujourd'hui
+    try {
+        $type = getPDO()->prepare('SELECT 1 FROM tree_type WHERE code = :c AND actif = 1');
+        $type->execute([':c' => $arbre]);
+        $typeOk = $type->fetchColumn() !== false;
+        $daily = gardenDaily($userId);
+    } catch (PDOException $e) {
+        gardenServerError($e, 'Erreur lors de la plantation.');
+    }
+    if (!$typeOk) {
+        gardenFail(422, "Cet arbre n'est pas disponible.");
+    }
+    if (!$daily['can_plant']) {
+        gardenFail($daily['reason'] === 'already_planted' ? 409 : 403, $daily['message'], ['reason' => $daily['reason']]);
+    }
+
+    $pdo = getPDO();
+    try {
+        // journal + arbre dans la même transaction : les deux réussissent ou aucun
+        $pdo->beginTransaction();
+        $pdo->prepare(
+            'INSERT INTO plantation (id_user, ligne, colonne, arbre, date_plantation)
+             VALUES (:id, :ligne, :colonne, :arbre, :d)'
+        )->execute([
+            ':id' => $userId, ':ligne' => (int) $ligne, ':colonne' => (int) $colonne,
+            ':arbre' => $arbre, ':d' => $daily['today'],
+        ]);
+        $pdo->prepare(
+            'INSERT INTO `map` (id_user, ligne, colonne, arbre, date_plantation)
+             VALUES (:id, :ligne, :colonne, :arbre, :d)'
+        )->execute([
+            ':id' => $userId, ':ligne' => (int) $ligne, ':colonne' => (int) $colonne,
+            ':arbre' => $arbre, ':d' => $daily['today'],
+        ]);
+        $pdo->commit();
+        gardenJson(201, ['message' => 'Arbre planté. À demain pour le suivant !'] + gardenState($userId));
+    } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        if ($e->getCode() === '23000') {
+            // la contrainte UNIQUE protège aussi contre deux requêtes simultanées
+            if (str_contains($e->getMessage(), 'uq_plantation_user_day')) {
+                gardenFail(409, GARDEN_MESSAGES['already_planted'], ['reason' => 'already_planted']);
+            }
+            gardenFail(409, 'Cette case est déjà occupée.');
+        }
+        gardenServerError($e, 'Erreur lors de la plantation.');
+    }
+}
+
+function controlMapRemove(): never
+{
+    $userId = gardenUserId();
+    gardenRequirePost();
+
+    $idCase = gardenPost('id_case');
+    if (!ctype_digit($idCase) || (int) $idCase < 1) {
+        gardenFail(422, 'Case invalide.');
+    }
+
+    try {
+        $statement = getPDO()->prepare('DELETE FROM `map` WHERE id_case = :case AND id_user = :id');
+        $statement->execute([':case' => (int) $idCase, ':id' => $userId]);
+        if ($statement->rowCount() === 0) {
+            gardenFail(404, 'Aucun arbre à cet emplacement.');
+        }
+        gardenJson(200, ['message' => 'Arbre retiré. Votre arbre du jour reste compté.'] + gardenState($userId));
+    } catch (PDOException $e) {
+        gardenServerError($e, "Erreur lors du retrait de l'arbre.");
+    }
+}
+
+/* ------------------------- SUIVI PERSONNEL (suivi_perso) ------------------------- */
+
+function controlSuiviList(): never
+{
+    $userId = gardenUserId();
+    try {
+        $statement = getPDO()->prepare(
+            'SELECT s.id_suivi, s.date_suivi, s.humeur, s.heures_sommeil, s.eau_verres, s.note,
+                    s.id_case, m.arbre, m.ligne, m.colonne, COALESCE(t.nom, m.arbre) AS nom
+             FROM suivi_perso s
+             LEFT JOIN `map` m ON m.id_case = s.id_case AND m.id_user = s.id_user
+             LEFT JOIN tree_type t ON t.code = m.arbre
+             WHERE s.id_user = :id
+             ORDER BY s.date_suivi DESC
+             LIMIT 60'
+        );
+        $statement->execute([':id' => $userId]);
+        $entries = array_map(static function (array $row): array {
+            return [
+                'id_suivi' => (int) $row['id_suivi'],
+                'date_suivi' => $row['date_suivi'],
+                'humeur' => (int) $row['humeur'],
+                'heures_sommeil' => $row['heures_sommeil'] === null ? null : (float) $row['heures_sommeil'],
+                'eau_verres' => $row['eau_verres'] === null ? null : (int) $row['eau_verres'],
+                'note' => $row['note'],
+                'id_case' => $row['id_case'] === null ? null : (int) $row['id_case'],
+                'arbre' => $row['arbre'],
+                'nom' => $row['nom'],
+                'ligne' => $row['ligne'] === null ? null : (int) $row['ligne'],
+                'colonne' => $row['colonne'] === null ? null : (int) $row['colonne'],
+            ];
+        }, $statement->fetchAll());
+
+        gardenJson(200, [
             'success' => true,
-            'daily' => $this->dailyStatus($userId, self::today()),
-            'map' => $mapArray,
-            'types' => array_map(fn (tree_type $t): array => $this->typeToArray($t), $this->findActiveTypes()),
-            'trees' => $mapArray === null ? [] : $this->findTrees($userId, $mapArray['id_map']),
-            'history' => $this->findHistory($userId),
-            'suivis' => $this->findRecentSuivis($userId),
-        ];
+            'today' => gardenToday(),
+            'daily' => gardenDaily($userId),
+            'questions' => gardenQuestions(),
+            'entries' => $entries,
+            'trees' => gardenTrees($userId),
+        ]);
+    } catch (PDOException $e) {
+        gardenServerError($e, 'Erreur lors du chargement du suivi.');
+    }
+}
+
+function controlSuiviSave(): never
+{
+    $userId = gardenUserId();
+    gardenRequirePost();
+
+    $date = gardenPost('date_suivi');
+    $humeur = gardenPost('humeur');
+    $sommeil = str_replace(',', '.', gardenPost('heures_sommeil'));
+    $eau = gardenPost('eau_verres');
+    $note = gardenPost('note');
+    $idCase = gardenPost('id_case');
+
+    $today = gardenToday();
+    $errors = [];
+
+    $parsedDate = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+    if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $date) {
+        $errors[] = 'Date invalide.';
+    } elseif ($date > $today) {
+        $errors[] = 'La date ne peut pas être dans le futur.';
+    }
+    if (!preg_match('/^[1-5]$/', $humeur)) {
+        $errors[] = "L'humeur doit être comprise entre 1 et 5.";
+    }
+    if ($sommeil !== '' && (!preg_match('/^\d{1,2}(\.\d)?$/', $sommeil) || (float) $sommeil > 24)) {
+        $errors[] = 'Heures de sommeil invalides (0 à 24).';
+    }
+    if ($eau !== '' && (!ctype_digit($eau) || (int) $eau > 30)) {
+        $errors[] = "Nombre de verres d'eau invalide (0 à 30).";
+    }
+    if (!preg_match('/^.{0,500}$/su', $note)) {
+        $errors[] = 'La note ne doit pas dépasser 500 caractères.';
+    }
+    if ($idCase !== '' && (!ctype_digit($idCase) || (int) $idCase < 1)) {
+        $errors[] = 'Arbre invalide.';
+    }
+    if ($errors !== []) {
+        gardenFail(422, implode(' ', $errors));
     }
 
-    /* ============================ actions : JARDIN ============================ */
+    try {
+        $pdo = getPDO();
 
-    public function state(): never
-    {
-        $userId = $this->userId();
-        try {
-            self::json(200, $this->buildState($userId));
-        } catch (PDOException $e) {
-            $this->serverError($e, 'Erreur lors du chargement du jardin.');
+        // l'arbre lié doit appartenir au jardin de l'utilisateur connecté
+        if ($idCase !== '') {
+            $check = $pdo->prepare('SELECT 1 FROM `map` WHERE id_case = :case AND id_user = :id');
+            $check->execute([':case' => (int) $idCase, ':id' => $userId]);
+            if ($check->fetchColumn() === false) {
+                gardenFail(422, 'Cet arbre ne fait pas partie de votre jardin.');
+            }
         }
+
+        // une entrée par jour : on crée ou on met à jour celle de la date choisie
+        $statement = $pdo->prepare(
+            'INSERT INTO suivi_perso (id_user, date_suivi, humeur, heures_sommeil, eau_verres, note, id_case)
+             VALUES (:id, :date, :humeur, :sommeil, :eau, :note, :case)
+             ON DUPLICATE KEY UPDATE humeur = VALUES(humeur), heures_sommeil = VALUES(heures_sommeil),
+                 eau_verres = VALUES(eau_verres), note = VALUES(note), id_case = VALUES(id_case)'
+        );
+        $statement->execute([
+            ':id' => $userId,
+            ':date' => $date,
+            ':humeur' => (int) $humeur,
+            ':sommeil' => $sommeil === '' ? null : $sommeil,
+            ':eau' => $eau === '' ? null : (int) $eau,
+            ':note' => $note === '' ? null : $note,
+            ':case' => $idCase === '' ? null : (int) $idCase,
+        ]);
+
+        // le message dit à l'utilisateur si l'arbre du jour est débloqué (seul le suivi d'aujourd'hui compte)
+        $daily = gardenDaily($userId);
+        $message = 'Votre suivi du ' . $date . ' est enregistré.';
+        if ($date === $today) {
+            $message = match ($daily['reason']) {
+                'ok' => 'Suivi complété : votre arbre du jour est débloqué !',
+                'already_planted' => 'Suivi du jour enregistré.',
+                default => 'Suivi enregistré. Ajoutez sommeil et eau pour débloquer l’arbre du jour.',
+            };
+        }
+        gardenJson(200, ['success' => true, 'message' => $message, 'daily' => $daily]);
+    } catch (PDOException $e) {
+        gardenServerError($e, "Erreur lors de l'enregistrement du suivi.");
+    }
+}
+
+function controlSuiviDelete(): never
+{
+    $userId = gardenUserId();
+    gardenRequirePost();
+
+    $idSuivi = gardenPost('id_suivi');
+    if (!ctype_digit($idSuivi) || (int) $idSuivi < 1) {
+        gardenFail(422, 'Entrée invalide.');
     }
 
-    public function plant(): never
-    {
-        $userId = $this->userId();
-        $this->requirePost();
-
-        $ligne = $this->post('ligne');
-        $colonne = $this->post('colonne');
-        $idType = $this->post('id_type');
-        if (!ctype_digit($ligne) || !ctype_digit($colonne) || !ctype_digit($idType)) {
-            self::fail(422, 'Requête de plantation invalide.');
+    try {
+        $statement = getPDO()->prepare('DELETE FROM suivi_perso WHERE id_suivi = :s AND id_user = :id');
+        $statement->execute([':s' => (int) $idSuivi, ':id' => $userId]);
+        if ($statement->rowCount() === 0) {
+            gardenFail(404, 'Entrée introuvable.');
         }
+        gardenJson(200, ['success' => true, 'message' => 'Entrée supprimée.', 'daily' => gardenDaily($userId)]);
+    } catch (PDOException $e) {
+        gardenServerError($e, "Erreur lors de la suppression de l'entrée.");
+    }
+}
 
-        try {
-            $this->db->beginTransaction();
-            // verrou sur la ligne utilisateur : sérialise les requêtes simultanées du même patient
-            $lock = $this->db->prepare('SELECT id_user FROM user WHERE id_user = :id FOR UPDATE');
-            $lock->execute([':id' => $userId]);
+/* ------------------------------ BACK-OFFICE (admin) ------------------------------ */
 
-            $map = $this->findActiveMap();
-            if ($map === null) {
-                $this->abort(409, 'Aucune map n’est active pour le moment.');
-            }
-            $blocked = self::parseBlocked($map->getCasesBloquees(), $map->getLignes(), $map->getColonnes());
-            if (!self::positionValid((int) $ligne, (int) $colonne, $map->getLignes(), $map->getColonnes(), $blocked)) {
-                $this->abort(422, 'Cet emplacement n’est pas disponible sur la map.');
-            }
-            $t = $this->db->prepare('SELECT * FROM tree_type WHERE id_type = :id AND actif = 1');
-            $t->execute([':id' => (int) $idType]);
-            $typeRow = $t->fetch();
-            if ($typeRow === false) {
-                $this->abort(422, 'Ce type d’arbre n’est pas disponible.');
-            }
-            $type = tree_type::fromArray($typeRow);
+function controlAdminList(): never
+{
+    gardenRequireAdmin();
+    try {
+        // utilisations = nombre de fois où l'arbre a été planté ou se trouve dans un jardin
+        $trees = getPDO()->query(
+            'SELECT t.id_type, t.nom, t.icone, t.description, t.actif,
+                    (SELECT COUNT(*) FROM plantation p WHERE p.arbre = t.code)
+                  + (SELECT COUNT(*) FROM `map` m WHERE m.arbre = t.code) AS utilisations
+             FROM tree_type t ORDER BY t.nom'
+        )->fetchAll();
+        gardenJson(200, ['success' => true, 'trees' => $trees, 'questions' => gardenQuestions()]);
+    } catch (PDOException $e) {
+        gardenServerError($e, 'Erreur lors du chargement.');
+    }
+}
 
-            $daily = $this->dailyStatus($userId, self::today());
-            if (!$daily['can_plant']) {
-                $this->abort($daily['reason'] === 'already_planted' ? 409 : 403, (string) $daily['message'],
-                    ['reason' => $daily['reason']]);
-            }
+/** Ajoute un arbre (id_type vide) ou modifie un arbre existant (id_type renseigné). */
+function controlTreeSave(): never
+{
+    gardenRequireAdmin();
+    gardenRequirePost();
 
-            $journal = new plantation();
-            $journal->setIdUser($userId);
-            $journal->setIdMap($map->getIdMap());
-            $journal->setIdType($type->getIdType());
-            $journal->setArbre($type->getCode());
-            $journal->setLigne((int) $ligne);
-            $journal->setColonne((int) $colonne);
-            $journal->setDatePlantation($daily['today']);
-            $this->insertPlantation($journal);
+    $id = gardenPost('id_type');
+    $nom = gardenPost('nom');
+    $icone = gardenPost('icone');
+    $description = gardenPost('description');
+    $actif = gardenPost('actif') === '1' ? 1 : 0;
 
-            $tree = new map();
-            $tree->setIdUser($userId);
-            $tree->setIdMap($map->getIdMap());
-            $tree->setIdType($type->getIdType());
-            $tree->setLigne((int) $ligne);
-            $tree->setColonne((int) $colonne);
-            $tree->setArbre($type->getCode());
-            $tree->setDatePlantation($daily['today']);
-            $this->insertTree($tree);
-            $this->db->commit();
-
-            self::json(201, ['message' => 'Arbre planté. À demain pour le suivant !',
-                'planted' => ['ligne' => (int) $ligne, 'colonne' => (int) $colonne]] + $this->buildState($userId));
-        } catch (PDOException $e) {
-            if ($this->db->inTransaction()) {
-                $this->db->rollBack();
-            }
-            if ($e->getCode() === '23000') {
-                if (str_contains($e->getMessage(), 'uq_plantation_user_day')) {
-                    self::fail(409, self::REASONS['already_planted'], ['reason' => 'already_planted']);
-                }
-                self::fail(409, 'Cette case est déjà occupée.');
-            }
-            $this->serverError($e, 'Erreur lors de la plantation.');
-        }
+    if ($id !== '' && (!ctype_digit($id) || (int) $id < 1)) {
+        gardenFail(422, 'Arbre invalide.');
+    }
+    if (!preg_match('/^.{2,40}$/su', $nom)) {
+        gardenFail(422, 'Le nom doit contenir entre 2 et 40 caractères.');
+    }
+    if (!preg_match('/^.{1,8}$/su', $icone)) {
+        gardenFail(422, 'Choisissez une icône (un emoji, 8 caractères maximum).');
+    }
+    if (!preg_match('/^.{0,200}$/su', $description)) {
+        gardenFail(422, 'La description ne doit pas dépasser 200 caractères.');
     }
 
-    public function remove(): never
-    {
-        $userId = $this->userId();
-        $this->requirePost();
-        $idCase = $this->postId('id_case', 'Case invalide.');
-
-        try {
-            $statement = $this->db->prepare('DELETE FROM `map` WHERE id_case = :case AND id_user = :id');
-            $statement->execute([':case' => $idCase, ':id' => $userId]);
-            if ($statement->rowCount() === 0) {
-                self::fail(404, 'Aucun arbre à cet emplacement.');
+    try {
+        $pdo = getPDO();
+        if ($id === '') {
+            // le code (clé technique stockée dans les jardins) est déduit du nom, une seule fois
+            $code = substr(preg_replace('/[^a-z0-9]/', '', strtolower(strtr($nom, GARDEN_ACCENTS))), 0, 30);
+            if ($code === '') {
+                gardenFail(422, 'Le nom doit contenir des lettres.');
             }
-            self::json(200, ['message' => 'Arbre retiré. Votre arbre du jour reste compté.'] + $this->buildState($userId));
-        } catch (PDOException $e) {
-            $this->serverError($e, "Erreur lors du retrait de l'arbre.");
+            $pdo->prepare(
+                'INSERT INTO tree_type (code, nom, icone, description, actif) VALUES (:c, :n, :i, :d, :a)'
+            )->execute([':c' => $code, ':n' => $nom, ':i' => $icone, ':d' => $description === '' ? null : $description, ':a' => $actif]);
+            gardenJson(201, ['success' => true, 'message' => 'Arbre ajouté.']);
         }
+        $exists = $pdo->prepare('SELECT 1 FROM tree_type WHERE id_type = :id');
+        $exists->execute([':id' => (int) $id]);
+        if ($exists->fetchColumn() === false) {
+            gardenFail(404, 'Arbre introuvable.');
+        }
+        $pdo->prepare(
+            'UPDATE tree_type SET nom = :n, icone = :i, description = :d, actif = :a WHERE id_type = :id'
+        )->execute([':n' => $nom, ':i' => $icone, ':d' => $description === '' ? null : $description, ':a' => $actif, ':id' => (int) $id]);
+        gardenJson(200, ['success' => true, 'message' => 'Arbre modifié.']);
+    } catch (PDOException $e) {
+        if ($e->getCode() === '23000') {
+            gardenFail(409, 'Un arbre porte déjà ce nom.');
+        }
+        gardenServerError($e, "Erreur lors de l'enregistrement de l'arbre.");
+    }
+}
+
+/** Supprime un arbre. Refusé s'il a déjà été planté : on le désactive plutôt (l'historique reste lisible). */
+function controlTreeDelete(): never
+{
+    gardenRequireAdmin();
+    gardenRequirePost();
+
+    $id = gardenPost('id_type');
+    if (!ctype_digit($id) || (int) $id < 1) {
+        gardenFail(422, 'Arbre invalide.');
     }
 
-    /* ============================ actions : SUIVI PERSONNEL ============================ */
-
-    public function suiviList(): never
-    {
-        $userId = $this->userId();
-        try {
-            $statement = $this->db->prepare(
-                'SELECT s.*, m.arbre, m.ligne, m.colonne, COALESCE(t.nom, m.arbre) AS nom
-                 FROM suivi_perso s
-                 LEFT JOIN `map` m ON m.id_case = s.id_case AND m.id_user = s.id_user
-                 LEFT JOIN tree_type t ON t.id_type = m.id_type
-                 WHERE s.id_user = :id
-                 ORDER BY s.date_suivi DESC
-                 LIMIT 60'
-            );
-            $statement->execute([':id' => $userId]);
-            $entries = array_map(static function (array $row): array {
-                $s = suivi_perso::fromArray($row);
-                return [
-                    'id_suivi' => $s->getIdSuivi(),
-                    'date_suivi' => $s->getDateSuivi(),
-                    'humeur' => $s->getHumeur(),
-                    'heures_sommeil' => $s->getHeuresSommeil(),
-                    'eau_verres' => $s->getEauVerres(),
-                    'note' => $s->getNote(),
-                    'id_case' => $s->getIdCase(),
-                    'arbre' => $row['arbre'],
-                    'nom' => $row['nom'],
-                    'ligne' => $row['ligne'] === null ? null : (int) $row['ligne'],
-                    'colonne' => $row['colonne'] === null ? null : (int) $row['colonne'],
-                ];
-            }, $statement->fetchAll());
-
-            $map = $this->findActiveMap();
-            self::json(200, [
-                'success' => true,
-                'today' => self::today(),
-                'daily' => $this->dailyStatus($userId, self::today()),
-                'entries' => $entries,
-                'trees' => $map === null ? [] : $this->findTrees($userId, $map->getIdMap()),
-            ]);
-        } catch (PDOException $e) {
-            $this->serverError($e, 'Erreur lors du chargement du suivi.');
+    try {
+        $pdo = getPDO();
+        $used = $pdo->prepare(
+            'SELECT (SELECT COUNT(*) FROM plantation p WHERE p.arbre = t.code)
+                  + (SELECT COUNT(*) FROM `map` m WHERE m.arbre = t.code)
+             FROM tree_type t WHERE t.id_type = :id'
+        );
+        $used->execute([':id' => (int) $id]);
+        $count = $used->fetchColumn();
+        if ($count === false) {
+            gardenFail(404, 'Arbre introuvable.');
         }
+        if ((int) $count > 0) {
+            gardenFail(409, 'Cet arbre a déjà été planté : désactivez-le plutôt que de le supprimer.');
+        }
+        $pdo->prepare('DELETE FROM tree_type WHERE id_type = :id')->execute([':id' => (int) $id]);
+        gardenJson(200, ['success' => true, 'message' => 'Arbre supprimé.']);
+    } catch (PDOException $e) {
+        gardenServerError($e, "Erreur lors de la suppression de l'arbre.");
+    }
+}
+
+/** Modifie le texte d'une question du suivi (libellé du champ + texte d'aide). */
+function controlQuestionSave(): never
+{
+    gardenRequireAdmin();
+    gardenRequirePost();
+
+    $code = gardenPost('code');
+    $libelle = gardenPost('libelle');
+    $aide = gardenPost('aide');
+    if (!preg_match('/^.{3,80}$/su', $libelle)) {
+        gardenFail(422, 'Le libellé doit contenir entre 3 et 80 caractères.');
+    }
+    if (!preg_match('/^.{0,120}$/su', $aide)) {
+        gardenFail(422, "Le texte d'aide ne doit pas dépasser 120 caractères.");
     }
 
-    public function suiviSave(): never
-    {
-        $userId = $this->userId();
-        $this->requirePost();
+    try {
+        if (!array_key_exists($code, gardenQuestions())) {
+            gardenFail(404, 'Question introuvable.');
+        }
+        getPDO()->prepare('UPDATE suivi_question SET libelle = :l, aide = :a WHERE code = :c')
+            ->execute([':l' => $libelle, ':a' => $aide === '' ? null : $aide, ':c' => $code]);
+        gardenJson(200, ['success' => true, 'message' => 'Question modifiée.']);
+    } catch (PDOException $e) {
+        gardenServerError($e, 'Erreur lors de la modification de la question.');
+    }
+}
 
-        $today = self::today();
-        $date = $this->post('date_suivi');
-        $humeur = $this->post('humeur');
-        $sommeil = str_replace(',', '.', $this->post('heures_sommeil'));
-        $eau = $this->post('eau_verres');
-        $note = $this->post('note');
-        $idCase = $this->post('id_case');
-
-        $errors = [];
-        $parsedDate = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
-        if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $date) {
-            $errors[] = 'Date invalide.';
-        } elseif ($date > $today) {
-            $errors[] = 'La date ne peut pas être dans le futur.';
-        }
-        if (!preg_match('/^[1-5]$/', $humeur)) {
-            $errors[] = "L'humeur doit être comprise entre 1 et 5.";
-        }
-        if ($sommeil !== '' && (!preg_match('/^\d{1,2}(\.\d)?$/', $sommeil) || (float) $sommeil > 24)) {
-            $errors[] = 'Heures de sommeil invalides (0 à 24).';
-        }
-        if ($eau !== '' && (!ctype_digit($eau) || (int) $eau > 30)) {
-            $errors[] = "Nombre de verres d'eau invalide (0 à 30).";
-        }
-        if (!preg_match('/^.{0,500}$/su', $note)) {
-            $errors[] = 'La note ne doit pas dépasser 500 caractères.';
-        }
-        if ($idCase !== '' && (!ctype_digit($idCase) || (int) $idCase < 1)) {
-            $errors[] = 'Arbre invalide.';
-        }
-        if ($errors !== []) {
-            self::fail(422, implode(' ', $errors));
-        }
-
-        try {
-            if ($idCase !== '') {
-                $check = $this->db->prepare('SELECT 1 FROM `map` WHERE id_case = :case AND id_user = :id');
-                $check->execute([':case' => (int) $idCase, ':id' => $userId]);
-                if ($check->fetchColumn() === false) {
-                    self::fail(422, 'Cet arbre ne fait pas partie de votre jardin.');
-                }
-            }
-
-            $this->db->prepare(
-                'INSERT INTO suivi_perso (id_user, date_suivi, humeur, heures_sommeil, eau_verres, note, id_case)
-                 VALUES (:id, :date, :humeur, :sommeil, :eau, :note, :case)
-                 ON DUPLICATE KEY UPDATE humeur = VALUES(humeur), heures_sommeil = VALUES(heures_sommeil),
-                     eau_verres = VALUES(eau_verres), note = VALUES(note), id_case = VALUES(id_case)'
-            )->execute([
-                ':id' => $userId,
-                ':date' => $date,
-                ':humeur' => (int) $humeur,
-                ':sommeil' => $sommeil === '' ? null : $sommeil,
-                ':eau' => $eau === '' ? null : (int) $eau,
-                ':note' => $note === '' ? null : $note,
-                ':case' => $idCase === '' ? null : (int) $idCase,
-            ]);
-
-            $daily = $this->dailyStatus($userId, $today);
-            $message = 'Votre suivi du ' . $date . ' est enregistré.';
-            if ($date === $today) {
-                $message = match ($daily['reason']) {
-                    'ok' => 'Suivi complété : votre arbre du jour est débloqué !',
-                    'already_planted' => 'Suivi du jour enregistré.',
-                    default => 'Suivi enregistré. Ajoutez sommeil et eau pour débloquer l’arbre du jour.',
-                };
-            }
-            self::json(200, ['success' => true, 'message' => $message, 'daily' => $daily]);
-        } catch (PDOException $e) {
-            $this->serverError($e, "Erreur lors de l'enregistrement du suivi.");
-        }
+function dispatchGardenControl(): void
+{
+    $action = $_GET['action'] ?? '';
+    if (!is_string($action)) {
+        gardenFail(400, 'Action invalide.');
     }
 
-    public function suiviDelete(): never
-    {
-        $userId = $this->userId();
-        $this->requirePost();
-        $idSuivi = $this->postId('id_suivi', 'Entrée invalide.');
-
-        try {
-            $statement = $this->db->prepare('DELETE FROM suivi_perso WHERE id_suivi = :s AND id_user = :id');
-            $statement->execute([':s' => $idSuivi, ':id' => $userId]);
-            if ($statement->rowCount() === 0) {
-                self::fail(404, 'Entrée introuvable.');
-            }
-            self::json(200, ['success' => true, 'message' => 'Entrée supprimée.',
-                'daily' => $this->dailyStatus($userId, self::today())]);
-        } catch (PDOException $e) {
-            $this->serverError($e, "Erreur lors de la suppression de l'entrée.");
-        }
-    }
-
-    /* ============================ routage ============================ */
-
-    public function handle(string $action): never
-    {
-        switch ($action) {
-            case 'garden_state':
-            case 'map_list':     $this->state();
-            case 'map_plant':    $this->plant();
-            case 'map_remove':   $this->remove();
-            case 'suivi_list':   $this->suiviList();
-            case 'suivi_save':   $this->suiviSave();
-            case 'suivi_delete': $this->suiviDelete();
-            default:             self::fail(404, 'Action introuvable.');
-        }
+    switch ($action) {
+        case 'map_list':
+            controlMapList();
+        case 'map_plant':
+            controlMapPlant();
+        case 'map_remove':
+            controlMapRemove();
+        case 'suivi_list':
+            controlSuiviList();
+        case 'suivi_save':
+            controlSuiviSave();
+        case 'suivi_delete':
+            controlSuiviDelete();
+        case 'admin_list':
+            controlAdminList();
+        case 'admin_tree_save':
+            controlTreeSave();
+        case 'admin_tree_delete':
+            controlTreeDelete();
+        case 'admin_question_save':
+            controlQuestionSave();
+        default:
+            gardenFail(404, 'Action introuvable.');
     }
 }
 
 $requestedScript = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');
 if ($requestedScript !== false && $requestedScript === __FILE__) {
-    $requestedAction = $_GET['action'] ?? '';
-    if (!is_string($requestedAction)) {
-        GardenController::fail(400, 'Action invalide.');
-    }
-    try {
-        (new GardenController())->handle($requestedAction);
-    } catch (PDOException $e) {
-        error_log($e->getMessage());
-        GardenController::fail(500, 'Service indisponible.');
-    }
+    dispatchGardenControl();
 }

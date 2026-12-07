@@ -1,6 +1,7 @@
 -- Jardin (map) + suivi personnel (suivi_perso)
 -- Application : mysql -u root web_app < control/migrations/add_garden_tables.sql
 USE web_app;
+SET NAMES utf8mb4; -- indispensable pour les emojis et accents
 
 -- Jardin : plateau 8x8, une ligne par case OCCUPEE (une case vide n'a pas de ligne).
 CREATE TABLE IF NOT EXISTS `map` (
@@ -39,3 +40,58 @@ CREATE TABLE IF NOT EXISTS suivi_perso (
     CONSTRAINT fk_suivi_case FOREIGN KEY (id_case)
         REFERENCES `map` (id_case) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Journal des plantations : une ligne par arbre planté, jamais supprimée quand l'arbre est retiré.
+-- UNIQUE (id_user, date_plantation) = règle métier « 1 arbre par jour et par utilisateur » :
+-- même deux requêtes simultanées ne peuvent pas planter deux arbres le même jour.
+CREATE TABLE IF NOT EXISTS plantation (
+    id_plantation   INT AUTO_INCREMENT PRIMARY KEY,
+    id_user         INT              NOT NULL,
+    ligne           TINYINT UNSIGNED NOT NULL,
+    colonne         TINYINT UNSIGNED NOT NULL,
+    arbre           VARCHAR(30)      NOT NULL,
+    date_plantation DATE             NOT NULL,
+    CONSTRAINT uq_plantation_user_day UNIQUE (id_user, date_plantation),
+    CONSTRAINT fk_plantation_user FOREIGN KEY (id_user)
+        REFERENCES user (id_user) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Reprise de l'existant : au plus un arbre par utilisateur et par jour (le premier planté).
+INSERT IGNORE INTO plantation (id_user, ligne, colonne, arbre, date_plantation)
+SELECT id_user, ligne, colonne, arbre, date_plantation FROM `map` ORDER BY id_case;
+
+-- Types d'arbres gérés par l'administrateur (back-office). `code` est fixé à la création : c'est la valeur
+-- stockée dans map.arbre et plantation.arbre, donc renommer un arbre ne casse pas les jardins existants.
+CREATE TABLE IF NOT EXISTS tree_type (
+    id_type     INT AUTO_INCREMENT PRIMARY KEY,
+    code        VARCHAR(30)  NOT NULL,
+    nom         VARCHAR(40)  NOT NULL,
+    icone       VARCHAR(16)  NOT NULL DEFAULT '🌳',
+    description VARCHAR(200) NULL,
+    actif       TINYINT(1)   NOT NULL DEFAULT 1,
+    CONSTRAINT uq_tree_type_code UNIQUE (code),
+    CONSTRAINT uq_tree_type_nom  UNIQUE (nom)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT IGNORE INTO tree_type (code, nom, icone, description) VALUES
+    ('olivier',    'Olivier',    '🌳', 'Symbole de paix et de patience.'),
+    ('palmier',    'Palmier',    '🌴', 'Pour les journées pleines d''énergie.'),
+    ('oranger',    'Oranger',    '🍊', 'Un petit rayon de soleil quotidien.'),
+    ('citronnier', 'Citronnier', '🍋', 'Frais et tonique, comme un verre d''eau.'),
+    ('figuier',    'Figuier',    '🌿', 'Généreux, il récompense la régularité.'),
+    ('cypres',     'Cyprès',     '🌲', 'Droit et apaisant, pour les nuits calmes.'),
+    ('amandier',   'Amandier',   '🌸', 'Il fleurit en premier : un nouveau départ.'),
+    ('grenadier',  'Grenadier',  '🌺', 'Rare et précieux, pour les grandes étapes.');
+
+-- Questions du suivi personnel : l'administrateur modifie leur texte (libellé + aide), pas leur nombre.
+CREATE TABLE IF NOT EXISTS suivi_question (
+    code    VARCHAR(20)  PRIMARY KEY,
+    libelle VARCHAR(80)  NOT NULL,
+    aide    VARCHAR(120) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT IGNORE INTO suivi_question (code, libelle, aide) VALUES
+    ('humeur',  'Humeur',            'Comment vous sentez-vous aujourd’hui ?'),
+    ('sommeil', 'Heures de sommeil', 'ex. 7.5'),
+    ('eau',     'Verres d’eau',      'ex. 6'),
+    ('note',    'Note (facultatif)', 'Comment s’est passée votre journée ?');
