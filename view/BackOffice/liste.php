@@ -30,7 +30,7 @@ $csrfToken = app_csrf_token();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestion des utilisateurs</title>
     <link rel="stylesheet" href="../assets/css/navigation.css">
-    <link rel="stylesheet" href="../assets/css/liste.css?v=20261201-2">
+    <link rel="stylesheet" href="../assets/css/liste.css?v=20261206-1">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
     <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261130-1">
 </head>
@@ -54,11 +54,11 @@ $csrfToken = app_csrf_token();
             </svg>
             <span class="sidebar-link-label">Gestion des utilisateurs</span>
         </a>
-        <a href="pharmacies.php" aria-label="Validation des pharmacies" title="Validation des pharmacies">
+        <a href="pharmacies.php" aria-label="Liste des pharmacies" title="Liste des pharmacies">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 10h18M5 10v10h14V10M4 10l2-6h12l2 6M9 14h6M9 20v-4h6v4"></path>
             </svg>
-            <span class="sidebar-link-label">Validation des pharmacies</span>
+            <span class="sidebar-link-label">Liste des pharmacies</span>
         </a>
         <a href="../frontOffice/index.php" aria-label="Voir le site" title="Voir le site">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -98,75 +98,81 @@ $csrfToken = app_csrf_token();
             </button>
         </div>
 
-        <form class="advanced-filters" id="form-recherche" role="search" aria-label="Filtres utilisateurs">
-            <div class="filter-field">
-                <label for="filter-id">ID exact</label>
-                <input type="search" id="filter-id" inputmode="numeric" data-user-filter="id_user" data-filter-match="exact" placeholder="ID">
+        <form class="filters-form" id="form-recherche" role="search" aria-label="Filtres utilisateurs">
+            <div class="primary-filters">
+                <div class="filter-field">
+                    <label for="filter-id">ID exact</label>
+                    <input type="search" id="filter-id" inputmode="numeric" data-user-filter="id_user" data-filter-match="exact" placeholder="ID">
+                </div>
+                <div class="filter-field">
+                    <label for="filter-nom">Nom</label>
+                    <input type="search" id="filter-nom" data-user-filter="nom" placeholder="Commence par…">
+                </div>
+                <div class="filter-field">
+                    <label for="filter-prenom">Prénom</label>
+                    <input type="search" id="filter-prenom" data-user-filter="prenom" placeholder="Commence par…">
+                </div>
+                <div class="filter-field">
+                    <label for="filter-age">Âge</label>
+                    <input type="search" id="filter-age" inputmode="numeric" data-user-filter="age" placeholder="Commence par…">
+                </div>
+                <button type="button" class="secondary filter-toggle" id="btn-toggle-filtres"
+                    aria-controls="filtres-avances" aria-expanded="false">Autres paramètres</button>
             </div>
-            <div class="filter-field">
-                <label for="filter-nom">Nom</label>
-                <input type="search" id="filter-nom" data-user-filter="nom" placeholder="Commence par…">
+            <div class="advanced-filters" id="filtres-avances" hidden>
+                <div class="filter-field">
+                    <label for="filter-genre">Genre</label>
+                    <select id="filter-genre" data-user-filter="genre" data-filter-match="exact">
+                        <option value="">Tous</option>
+                        <option value="Homme">Homme</option>
+                        <option value="Femme">Femme</option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="filter-bloodtype">Groupe sanguin</label>
+                    <select id="filter-bloodtype" data-user-filter="bloodtype" data-filter-match="exact">
+                        <option value="">Tous</option>
+                        <option>A+</option><option>A-</option>
+                        <option>B+</option><option>B-</option>
+                        <option>AB+</option><option>AB-</option>
+                        <option>O+</option><option>O-</option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="filter-role">Rôle</label>
+                    <select id="filter-role" data-user-filter="role" data-filter-match="exact">
+                        <option value="">Tous</option>
+                        <option value="patient">Patient</option>
+                        <option value="pro">Professionnel</option>
+                        <option value="pharmacien">Pharmacien</option>
+                        <option value="admin">Administrateur</option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="filter-email">E-mail</label>
+                    <input type="search" id="filter-email" data-user-filter="email" placeholder="Commence par…">
+                </div>
+                <div class="filter-field">
+                    <label for="filter-pseudo">Pseudo</label>
+                    <input type="search" id="filter-pseudo" data-user-filter="pseudo" placeholder="Commence par…">
+                </div>
+                <div class="filter-field">
+                    <label for="filter-login">Identifiant</label>
+                    <input type="search" id="filter-login" data-user-filter="login" placeholder="Commence par…">
+                </div>
+                <div class="filter-field">
+                    <label for="filter-phone">Téléphone</label>
+                    <input type="search" id="filter-phone" inputmode="numeric" data-user-filter="num_telephone" placeholder="Commence par…">
+                </div>
+                <div class="filter-field">
+                    <label for="filter-date">Inscription</label>
+                    <input type="search" id="filter-date" data-user-filter="date_inscription" placeholder="AAAA-MM-JJ">
+                </div>
+                <div class="filter-actions">
+                    <button type="button" class="secondary" id="btn-reset">Effacer les filtres</button>
+                </div>
             </div>
-            <div class="filter-field">
-                <label for="filter-prenom">Prénom</label>
-                <input type="search" id="filter-prenom" data-user-filter="prenom" placeholder="Commence par…">
-            </div>
-            <div class="filter-field">
-                <label for="filter-age">Âge</label>
-                <input type="search" id="filter-age" inputmode="numeric" data-user-filter="age" placeholder="Commence par…">
-            </div>
-            <div class="filter-field">
-                <label for="filter-genre">Genre</label>
-                <select id="filter-genre" data-user-filter="genre" data-filter-match="exact">
-                    <option value="">Tous</option>
-                    <option value="Homme">Homme</option>
-                    <option value="Femme">Femme</option>
-                </select>
-            </div>
-            <div class="filter-field">
-                <label for="filter-bloodtype">Groupe sanguin</label>
-                <select id="filter-bloodtype" data-user-filter="bloodtype" data-filter-match="exact">
-                    <option value="">Tous</option>
-                    <option>A+</option><option>A-</option>
-                    <option>B+</option><option>B-</option>
-                    <option>AB+</option><option>AB-</option>
-                    <option>O+</option><option>O-</option>
-                </select>
-            </div>
-            <div class="filter-field">
-                <label for="filter-role">Rôle</label>
-                <select id="filter-role" data-user-filter="role" data-filter-match="exact">
-                    <option value="">Tous</option>
-                    <option value="patient">Patient</option>
-                    <option value="pro">Professionnel</option>
-                    <option value="pharmacien">Pharmacien</option>
-                    <option value="admin">Administrateur</option>
-                </select>
-            </div>
-            <div class="filter-field">
-                <label for="filter-email">E-mail</label>
-                <input type="search" id="filter-email" data-user-filter="email" placeholder="Commence par…">
-            </div>
-            <div class="filter-field">
-                <label for="filter-pseudo">Pseudo</label>
-                <input type="search" id="filter-pseudo" data-user-filter="pseudo" placeholder="Commence par…">
-            </div>
-            <div class="filter-field">
-                <label for="filter-login">Identifiant</label>
-                <input type="search" id="filter-login" data-user-filter="login" placeholder="Commence par…">
-            </div>
-            <div class="filter-field">
-                <label for="filter-phone">Téléphone</label>
-                <input type="search" id="filter-phone" inputmode="numeric" data-user-filter="num_telephone" placeholder="Commence par…">
-            </div>
-            <div class="filter-field">
-                <label for="filter-date">Inscription</label>
-                <input type="search" id="filter-date" data-user-filter="date_inscription" placeholder="AAAA-MM-JJ">
-            </div>
-            <div class="filter-actions">
-                <button type="button" class="secondary" id="btn-reset">Effacer les filtres</button>
-                <span class="count" id="compteur" aria-live="polite"></span>
-            </div>
+            <span class="count filter-count" id="compteur" aria-live="polite"></span>
         </form>
 
         <div class="wrap">
@@ -258,6 +264,36 @@ $csrfToken = app_csrf_token();
                 <input id="login" name="login" type="text" autocomplete="off">
                 <span class="error" data-for="login"></span>
             </div>
+            <div class="field full pharmacist-fields" id="fields-pharmacie" hidden>
+                <h3>Informations de la pharmacie</h3>
+                <div class="grid">
+                    <div class="field">
+                        <label for="pharmacie_nom">Nom de la pharmacie</label>
+                        <input id="pharmacie_nom" name="pharmacie_nom" type="text" maxlength="120">
+                        <span class="error" data-for="pharmacie_nom"></span>
+                    </div>
+                    <div class="field">
+                        <label for="pharmacie_telephone">Téléphone de la pharmacie</label>
+                        <input id="pharmacie_telephone" name="pharmacie_telephone" type="tel" maxlength="20">
+                        <span class="error" data-for="pharmacie_telephone"></span>
+                    </div>
+                    <div class="field full">
+                        <label for="pharmacie_adresse">Adresse complète</label>
+                        <input id="pharmacie_adresse" name="pharmacie_adresse" type="text" maxlength="255">
+                        <span class="error" data-for="pharmacie_adresse"></span>
+                    </div>
+                    <div class="field">
+                        <label for="pharmacie_latitude">Latitude (facultative)</label>
+                        <input id="pharmacie_latitude" name="pharmacie_latitude" type="number" step="any" min="-90" max="90">
+                        <span class="error" data-for="pharmacie_latitude"></span>
+                    </div>
+                    <div class="field">
+                        <label for="pharmacie_longitude">Longitude (facultative)</label>
+                        <input id="pharmacie_longitude" name="pharmacie_longitude" type="number" step="any" min="-180" max="180">
+                        <span class="error" data-for="pharmacie_longitude"></span>
+                    </div>
+                </div>
+            </div>
             <div class="field full" id="field-mdp">
                 <label for="mdp">Mot de passe (8 caractères minimum)</label>
                 <input id="mdp" name="mdp" type="password" autocomplete="new-password">
@@ -272,7 +308,16 @@ $csrfToken = app_csrf_token();
     </form>
 </dialog>
 
+<dialog id="action-confirm-dialog" class="action-confirm-dialog" aria-labelledby="action-confirm-title" aria-describedby="action-confirm-message">
+    <h2 id="action-confirm-title">Confirmer l’action</h2>
+    <p id="action-confirm-message"></p>
+    <form method="dialog" class="action-confirm-actions">
+        <button type="submit" value="cancel" class="action-confirm-button secondary">Annuler</button>
+        <button id="action-confirm-submit" type="submit" value="confirm" class="action-confirm-button">Confirmer</button>
+    </form>
+</dialog>
 <script src="../assets/js/profile-menu.js" defer></script>
-<script src="../assets/js/liste.js?v=20261201-1"></script>
+<script src="../assets/js/action-confirm.js?v=20261206-1"></script>
+<script src="../assets/js/liste.js?v=20261206-4"></script>
 </body>
 </html>

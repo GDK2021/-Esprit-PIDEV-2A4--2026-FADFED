@@ -3,7 +3,167 @@ const workspace = document.getElementById("stock-workspace");
 const stockRows = document.getElementById("stock-rows");
 const stockEmpty = document.getElementById("stock-empty");
 const stockMessage = document.getElementById("stock-message");
+const expirationAlert = document.getElementById("expiration-alert");
 const addForm = document.getElementById("stock-add-form");
+const addDialog = document.getElementById("stock-add-dialog");
+const addToggle = document.getElementById("stock-add-toggle");
+const addClose = document.getElementById("stock-add-close");
+const formSelect = document.getElementById("stock-forme-select");
+const customFormInput = document.getElementById("stock-forme-custom");
+const expirationInput = addForm.elements.date_peremption;
+
+function localDateString() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${now.getFullYear()}-${month}-${day}`;
+}
+
+expirationInput.min = localDateString();
+
+addToggle.addEventListener("click", () => {
+    addDialog.showModal();
+});
+addClose.addEventListener("click", () => addDialog.close());
+addDialog.addEventListener("click", event => {
+    if (event.target === addDialog) addDialog.close();
+});
+
+function isCustomFormSelected() {
+    return formSelect.selectedOptions[0]?.dataset.customForm === "true";
+}
+
+function updateFormChoice(clearCustomValue = false) {
+    const customSelected = isCustomFormSelected();
+    customFormInput.hidden = !customSelected;
+    customFormInput.required = customSelected;
+    if (customSelected) {
+        if (clearCustomValue) customFormInput.value = "";
+    } else {
+        customFormInput.value = formSelect.value;
+    }
+}
+
+function addCell(row, value, className = "") {
+    const cell = document.createElement("td");
+    cell.textContent = value;
+    if (className) cell.className = className;
+    row.appendChild(cell);
+    return cell;
+}
+
+function expiryDescription(arrival) {
+    if (arrival.date_peremption === null) return "Date inconnue";
+    const days = Number(arrival.jours_avant_peremption);
+    if (days < 0) return `Périmé depuis ${Math.abs(days)} jour(s)`;
+    if (days === 0) return "Périme aujourd’hui";
+    return `${days} jour(s)`;
+}
+
+function renderArrivalDetails(medicine) {
+    const detailRow = document.createElement("tr");
+    detailRow.id = `stock-details-${medicine.id_medicament}`;
+    detailRow.className = "stock-details-row";
+    detailRow.hidden = true;
+    const detailCell = document.createElement("td");
+    detailCell.colSpan = 6;
+
+    const heading = document.createElement("h3");
+    heading.textContent = `Arrivages — ${medicine.nom}${medicine.dosage ? ` (${medicine.dosage})` : ""}`;
+    detailCell.appendChild(heading);
+
+    const tableWrap = document.createElement("div");
+    tableWrap.className = "pharmacy-table-wrap";
+    const table = document.createElement("table");
+    table.className = "pharmacy-table stock-arrivals-table";
+    const thead = document.createElement("thead");
+    const headingRow = document.createElement("tr");
+    for (const title of [
+        "Médicament",
+        "Date de péremption",
+        "Jours avant péremption",
+        "Quantité de l’arrivage",
+        "Reclassification"
+    ]) {
+        const cell = document.createElement("th");
+        cell.textContent = title;
+        headingRow.appendChild(cell);
+    }
+    thead.appendChild(headingRow);
+    const tbody = document.createElement("tbody");
+
+    for (const arrival of medicine.arrivages) {
+        const row = document.createElement("tr");
+        addCell(row, medicine.nom);
+        const dateCell = addCell(row, arrival.date_peremption || "À renseigner");
+        const days = arrival.jours_avant_peremption;
+        const daysCell = addCell(row, expiryDescription(arrival));
+        if (arrival.date_peremption !== null && Number(days) < 0) {
+            daysCell.className = "stock-expiry-status expired";
+        } else if (arrival.date_peremption !== null && Number(days) <= 30) {
+            daysCell.className = "stock-expiry-status approaching";
+        } else if (arrival.date_peremption === null) {
+            dateCell.className = "stock-expiry-status unknown";
+        }
+        addCell(row, arrival.quantite);
+
+        const actionCell = addCell(row, "");
+        if (arrival.date_peremption === null && Number(arrival.quantite) > 0) {
+            const form = document.createElement("form");
+            form.className = "stock-reclassify-form";
+            const id = document.createElement("input");
+            id.type = "hidden";
+            id.name = "id_arrivage";
+            id.value = arrival.id_arrivage;
+            const csrf = document.createElement("input");
+            csrf.type = "hidden";
+            csrf.name = "csrf_token";
+            csrf.value = addForm.elements.csrf_token.value;
+            const quantityLabel = document.createElement("label");
+            quantityLabel.textContent = "Quantité à reclasser";
+            const quantity = document.createElement("input");
+            quantity.type = "number";
+            quantity.name = "quantite";
+            quantity.min = "1";
+            quantity.max = String(arrival.quantite);
+            quantity.value = String(arrival.quantite);
+            quantity.required = true;
+            quantityLabel.appendChild(quantity);
+            const expiryLabel = document.createElement("label");
+            expiryLabel.textContent = "Date";
+            const expiry = document.createElement("input");
+            expiry.type = "date";
+            expiry.name = "date_peremption";
+            expiry.min = localDateString();
+            expiry.required = true;
+            expiryLabel.appendChild(expiry);
+            const button = document.createElement("button");
+            button.type = "submit";
+            button.className = "pharmacy-button small";
+            button.textContent = "Attribuer la date";
+            form.append(id, csrf, quantityLabel, expiryLabel, button);
+            form.addEventListener("submit", event => reclassifyArrival(event, form));
+            actionCell.appendChild(form);
+        } else if (arrival.date_peremption === null) {
+            actionCell.textContent = "Stock reclassé";
+        } else {
+            actionCell.textContent = "—";
+        }
+        tbody.appendChild(row);
+    }
+
+    table.append(thead, tbody);
+    tableWrap.appendChild(table);
+    detailCell.appendChild(tableWrap);
+    if (medicine.arrivages.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "pharmacy-empty";
+        empty.textContent = "Aucun arrivage enregistré.";
+        detailCell.appendChild(empty);
+    }
+    detailRow.appendChild(detailCell);
+    return detailRow;
+}
 
 async function requestJson(url, options = {}) {
     const response = await fetch(url, { credentials: "same-origin", ...options });
@@ -26,21 +186,88 @@ function showStockMessage(message, success = false) {
 
 async function loadStock() {
     const data = await requestJson("../../control/pharmacyControl.php?action=stock");
+    const previousForm = formSelect.value;
+    const previouslyCustom = isCustomFormSelected();
+    formSelect.replaceChildren();
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Choisir une forme (facultatif)";
+    formSelect.appendChild(placeholder);
+
+    for (const form of data.formes) {
+        const option = document.createElement("option");
+        option.value = form;
+        option.textContent = form;
+        formSelect.appendChild(option);
+    }
+
+    const customOption = document.createElement("option");
+    customOption.value = "__custom_form__";
+    customOption.dataset.customForm = "true";
+    customOption.textContent = "Autre forme…";
+    formSelect.appendChild(customOption);
+
+    if (previouslyCustom) {
+        customOption.selected = true;
+    } else if (data.formes.includes(previousForm)) {
+        formSelect.value = previousForm;
+    }
+    updateFormChoice();
+
     stockRows.replaceChildren();
+    const expiringArrivals = [];
+    const expiredArrivals = [];
+    let unknownQuantity = 0;
     for (const medicine of data.stock) {
         const row = document.createElement("tr");
         const label = `${medicine.nom}${medicine.dosage ? ` — ${medicine.dosage}` : ""}`;
-        for (const value of [
-            medicine.nom,
-            medicine.dosage || "—",
-            medicine.forme || "—",
-            medicine.quantite,
-            medicine.derniere_maj
-        ]) {
-            const cell = document.createElement("td");
-            cell.textContent = value;
-            row.appendChild(cell);
+        const nameCell = addCell(row, "");
+        const name = document.createElement("strong");
+        name.textContent = medicine.nom;
+        const detailsButton = document.createElement("button");
+        detailsButton.type = "button";
+        detailsButton.className = "stock-details-toggle";
+        detailsButton.setAttribute("aria-controls", `stock-details-${medicine.id_medicament}`);
+        detailsButton.setAttribute("aria-expanded", "false");
+        detailsButton.setAttribute("aria-label", `Afficher les arrivages de ${label}`);
+        const arrow = document.createElement("span");
+        arrow.className = "stock-details-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "⌄";
+        const detailsText = document.createElement("span");
+        detailsText.textContent = "Détails";
+        detailsButton.append(arrow, detailsText);
+        nameCell.append(name, detailsButton);
+        detailsButton.addEventListener("click", () => {
+            const detailsRow = document.getElementById(`stock-details-${medicine.id_medicament}`);
+            const expanded = detailsButton.getAttribute("aria-expanded") !== "true";
+            detailsRow.hidden = !expanded;
+            detailsButton.setAttribute("aria-expanded", String(expanded));
+            detailsButton.setAttribute("aria-label", `${expanded ? "Masquer" : "Afficher"} les arrivages de ${label}`);
+        });
+
+        addCell(row, medicine.dosage || "—");
+        addCell(row, medicine.forme || "—");
+        const quantityCell = addCell(row, "");
+        const total = document.createElement("strong");
+        total.textContent = String(medicine.quantite);
+        const available = document.createElement("small");
+        available.textContent = `${medicine.quantite_disponible} disponible(s)`;
+        quantityCell.append(total, available);
+        if (Number(medicine.quantite_date_inconnue) > 0) {
+            const unknown = document.createElement("small");
+            unknown.textContent = `${medicine.quantite_date_inconnue} à reclasser`;
+            quantityCell.appendChild(unknown);
+            unknownQuantity += Number(medicine.quantite_date_inconnue);
         }
+        if (Number(medicine.quantite_perimee) > 0) {
+            const expired = document.createElement("small");
+            expired.className = "stock-expiry-status expired";
+            expired.textContent = `${medicine.quantite_perimee} périmé(s)`;
+            quantityCell.appendChild(expired);
+        }
+        addCell(row, medicine.derniere_maj);
 
         const actionCell = document.createElement("td");
         const form = document.createElement("form");
@@ -49,7 +276,7 @@ async function loadStock() {
         quantity.type = "number";
         quantity.name = "quantite";
         quantity.min = "0";
-        quantity.max = "1000000";
+        quantity.max = String(medicine.quantite);
         quantity.value = medicine.quantite;
         quantity.required = true;
         quantity.setAttribute("aria-label", `Nouvelle quantité de ${label}`);
@@ -70,9 +297,36 @@ async function loadStock() {
         actionCell.appendChild(form);
         row.appendChild(actionCell);
         stockRows.appendChild(row);
+
+        const detailsRow = renderArrivalDetails(medicine);
+        stockRows.appendChild(detailsRow);
+        for (const arrival of medicine.arrivages) {
+            if (Number(arrival.quantite) === 0 || arrival.jours_avant_peremption === null) continue;
+            if (Number(arrival.jours_avant_peremption) < 0) expiredArrivals.push(arrival);
+            else if (Number(arrival.jours_avant_peremption) <= 30) expiringArrivals.push(arrival);
+        }
     }
     stockEmpty.hidden = data.stock.length > 0;
+
+    const alerts = [];
+    if (expiredArrivals.length > 0) {
+        alerts.push(`${expiredArrivals.length} arrivage(s) périmé(s)`);
+    }
+    if (expiringArrivals.length > 0) {
+        alerts.push(`${expiringArrivals.length} arrivage(s) périment dans les 30 jours`);
+    }
+    if (unknownQuantity > 0) {
+        alerts.push(`${unknownQuantity} unité(s) à date inconnue, indisponibles avant reclassification`);
+    }
+    expirationAlert.textContent = alerts.length > 0 ? `Alerte stock : ${alerts.join(" ; ")}.` : "";
+    expirationAlert.hidden = alerts.length === 0;
 }
+
+formSelect.addEventListener("change", () => updateFormChoice(true));
+addForm.addEventListener("reset", () => {
+    customFormInput.hidden = true;
+    customFormInput.required = false;
+});
 
 async function updateStock(event, form) {
     event.preventDefault();
@@ -80,6 +334,24 @@ async function updateStock(event, form) {
     button.disabled = true;
     try {
         const data = await requestJson("../../control/pharmacyControl.php?action=stock-update", {
+            method: "POST",
+            body: new FormData(form)
+        });
+        showStockMessage(data.message, true);
+        await loadStock();
+    } catch (error) {
+        showStockMessage(error.message);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+async function reclassifyArrival(event, form) {
+    event.preventDefault();
+    const button = form.querySelector("button");
+    button.disabled = true;
+    try {
+        const data = await requestJson("../../control/pharmacyControl.php?action=stock-reclassify", {
             method: "POST",
             body: new FormData(form)
         });
@@ -103,6 +375,7 @@ addForm.addEventListener("submit", async event => {
             body: new FormData(addForm)
         });
         addForm.reset();
+        addDialog.close();
         showStockMessage(data.message, true);
         await loadStock();
     } catch (error) {

@@ -1,6 +1,11 @@
 <?php
 require_once __DIR__ . '/../../control/userControl.php';
 start_app_session();
+$authenticatedUser = current_authenticated_user();
+if ($authenticatedUser !== null) {
+    header('Location: ' . ($authenticatedUser['role'] === 'admin' ? '../BackOffice/liste.php' : 'index.php'));
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -20,7 +25,7 @@ start_app_session();
 
         <p id="error" class="error" role="alert" hidden></p>
 
-        <form id="login-form" data-login-area="frontoffice" novalidate>
+        <form id="login-form" novalidate>
             <label for="login">Name</label>
             <input type="text" id="login" name="login" autocomplete="username" autofocus>
 
@@ -33,7 +38,6 @@ start_app_session();
         </form>
 
         <p class="signup">No account yet? <a href="register.php">Sign up</a></p>
-        <p class="signup"><a href="../BackOffice/login.php">Connexion administrateur</a></p>
     </main>
 
     <script src="../assets/js/login.js"></script>

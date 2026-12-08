@@ -7,6 +7,7 @@ const compteur  = document.getElementById('compteur');
 const filterControls = [...document.querySelectorAll('[data-user-filter]')];
 const dlg       = document.getElementById('dlg-ajout');
 const formAjout = document.getElementById('form-ajout');
+const pharmacistFields = document.getElementById('fields-pharmacie');
 const msgAjout  = document.getElementById('msg-ajout');
 const titreFormulaire = document.getElementById('titre-ajout');
 const champMotDePasse = document.getElementById('field-mdp');
@@ -14,6 +15,8 @@ const boutonSoumission = document.getElementById('btn-ajout');
 const sidebarToggle = document.getElementById('btn-sidebar-toggle');
 const sidebarToggleIcon = sidebarToggle.querySelector('.sidebar-toggle-icon');
 const sidebarToggleLabel = sidebarToggle.querySelector('.sidebar-toggle-label');
+const advancedFilters = document.getElementById('filtres-avances');
+const filterToggle = document.getElementById('btn-toggle-filtres');
 
 let users = [];
 let editingUserId = null;
@@ -177,6 +180,13 @@ document.getElementById('form-recherche').addEventListener('submit', event => {
     event.preventDefault();
 });
 
+filterToggle.addEventListener('click', () => {
+    const expanded = filterToggle.getAttribute('aria-expanded') !== 'true';
+    advancedFilters.hidden = !expanded;
+    filterToggle.setAttribute('aria-expanded', String(expanded));
+    filterToggle.textContent = expanded ? 'Masquer les paramètres' : 'Autres paramètres';
+});
+
 filterControls.forEach(control => {
     const eventName = control.tagName === 'SELECT' ? 'change' : 'input';
     control.addEventListener(eventName, () => {
@@ -195,7 +205,11 @@ document.getElementById('btn-reset').addEventListener('click', () => {
 
 // ---------- suppression ----------
 async function supprimer(u, btn) {
-    if (!confirm(`Supprimer définitivement ${u.prenom} ${u.nom} (ID ${u.id_user}) ?`)) return;
+    if (!await window.confirmAction(`Supprimer définitivement ${u.prenom} ${u.nom} (ID ${u.id_user}) ?`, {
+        title: "Supprimer l’utilisateur",
+        confirmLabel: "Supprimer",
+        danger: true
+    })) return;
 
     btn.disabled = true;
     try {
@@ -235,6 +249,12 @@ const rules = {
     mdp:    v => v.length >= 8 || 'Mot de passe trop court (8 caractères minimum).',
 };
 
+const pharmacyRules = {
+    pharmacie_nom: v => (v !== '' && v.length <= 120) || 'Nom de pharmacie obligatoire (120 caractères maximum).',
+    pharmacie_adresse: v => (v !== '' && v.length <= 255) || 'Adresse de pharmacie obligatoire (255 caractères maximum).',
+    pharmacie_telephone: v => /^[0-9+(). -]{6,20}$/.test(v) || 'Téléphone de pharmacie invalide.',
+};
+
 function setError(name, message) {
     const input = formAjout.elements[name];
     const span  = formAjout.querySelector(`.error[data-for="${name}"]`);
@@ -251,6 +271,28 @@ function validateForm(isEditing) {
         setError(name, result === true ? '' : result);
         if (result !== true) valid = false;
     }
+    if (isEditing && formAjout.elements.role.value === 'pharmacien') {
+        for (const [name, rule] of Object.entries(pharmacyRules)) {
+            const result = rule(formAjout.elements[name].value.trim());
+            setError(name, result === true ? '' : result);
+            if (result !== true) valid = false;
+        }
+
+        const latitude = formAjout.elements.pharmacie_latitude.value.trim();
+        const longitude = formAjout.elements.pharmacie_longitude.value.trim();
+        const coordinatesValid = (latitude === '' && longitude === '')
+            || (latitude !== ''
+                && longitude !== ''
+                && Number.isFinite(Number(latitude))
+                && Number(latitude) >= -90
+                && Number(latitude) <= 90
+                && Number(longitude) >= -180
+                && Number(longitude) <= 180);
+        const coordinateError = coordinatesValid ? '' : 'Renseignez une latitude et une longitude valides.';
+        setError('pharmacie_latitude', coordinateError);
+        setError('pharmacie_longitude', coordinateError);
+        if (!coordinatesValid) valid = false;
+    }
     return valid;
 }
 
@@ -261,8 +303,11 @@ function fermerFenetre() {
     dlg.close();
     formAjout.reset();
     msgAjout.textContent = '';
-    for (const name of Object.keys(rules)) setError(name, '');
+    for (const name of [...Object.keys(rules), ...Object.keys(pharmacyRules), 'pharmacie_latitude', 'pharmacie_longitude']) {
+        setError(name, '');
+    }
     editingUserId = null;
+    pharmacistFields.hidden = true;
     champMotDePasse.hidden = false;
     titreFormulaire.textContent = 'Ajouter un utilisateur';
     boutonSoumission.textContent = "Ajouter l'utilisateur";
@@ -270,8 +315,11 @@ function fermerFenetre() {
 
 function ouvrirModification(user) {
     formAjout.reset();
-    for (const name of Object.keys(rules)) setError(name, '');
+    for (const name of [...Object.keys(rules), ...Object.keys(pharmacyRules), 'pharmacie_latitude', 'pharmacie_longitude']) {
+        setError(name, '');
+    }
     editingUserId = String(user.id_user);
+    pharmacistFields.hidden = user.role !== 'pharmacien';
     const pharmacistOption = [...formAjout.elements.role.options]
         .find(option => option.value === 'pharmacien');
     pharmacistOption.hidden = user.role !== 'pharmacien';
@@ -283,6 +331,11 @@ function ouvrirModification(user) {
                 : value;
         }
     }
+    if (user.role === 'pharmacien') {
+        for (const name of [...Object.keys(pharmacyRules), 'pharmacie_latitude', 'pharmacie_longitude']) {
+            formAjout.elements[name].value = String(user[name] ?? '');
+        }
+    }
     formAjout.elements.id_user.value = editingUserId;
     champMotDePasse.hidden = true;
     titreFormulaire.textContent = `Modifier ${user.prenom} ${user.nom}`;
@@ -291,8 +344,13 @@ function ouvrirModification(user) {
     dlg.showModal();
 }
 
+formAjout.elements.role.addEventListener('change', () => {
+    pharmacistFields.hidden = editingUserId === null || formAjout.elements.role.value !== 'pharmacien';
+});
+
 document.getElementById('btn-ouvrir').addEventListener('click', () => {
     editingUserId = null;
+    pharmacistFields.hidden = true;
     const pharmacistOption = [...formAjout.elements.role.options]
         .find(option => option.value === 'pharmacien');
     pharmacistOption.hidden = true;

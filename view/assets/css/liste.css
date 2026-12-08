@@ -35,15 +35,43 @@ h2 {
     margin-bottom: 22px;
 }
 
-.advanced-filters {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
+.filters-form {
     margin-bottom: 18px;
+}
+
+.primary-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    gap: 12px;
     padding: 18px;
     border: 1px solid rgba(61, 79, 102, .1);
     border-radius: 14px;
     background: var(--cream);
+}
+
+.advanced-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+    padding: 18px;
+    border: 1px solid rgba(61, 79, 102, .1);
+    border-radius: 14px;
+    background: var(--cream);
+}
+
+.advanced-filters[hidden] {
+    display: none;
+}
+
+.filter-toggle {
+    align-self: end;
+}
+
+.filter-count {
+    display: block;
+    margin-top: 8px;
+    text-align: right;
 }
 
 .filter-field {
@@ -358,6 +386,50 @@ dialog::backdrop {
     background: rgba(61, 79, 102, .45);
 }
 
+.action-confirm-dialog {
+    width: min(460px, calc(100% - 32px));
+    padding: 26px;
+}
+
+.action-confirm-dialog h2 {
+    margin: 0 0 12px;
+}
+
+.action-confirm-dialog p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.action-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.action-confirm-button {
+    min-height: 42px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.action-confirm-button.secondary {
+    border: 1px solid rgba(61, 79, 102, .2);
+    background: #fff;
+    color: var(--ink);
+}
+
+.action-confirm-button.danger {
+    background: #9a4939;
+}
+
 .grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -376,6 +448,11 @@ dialog::backdrop {
 
 .field.full {
     grid-column: 1 / -1;
+}
+
+.pharmacist-fields h3 {
+    margin: 0;
+    font-size: 1.05rem;
 }
 
 label {
@@ -408,9 +485,14 @@ select.invalid {
         flex-direction: column;
     }
 
+    .primary-filters,
     .advanced-filters {
         grid-template-columns: 1fr;
         padding: 14px;
+    }
+
+    .filter-toggle {
+        justify-self: start;
     }
 
     .filter-actions {

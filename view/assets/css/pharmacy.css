@@ -57,6 +57,7 @@
 }
 
 .pharmacy-form input,
+.pharmacy-form select,
 .stock-update-form input {
     min-height: 42px;
     width: 100%;
@@ -115,6 +116,123 @@
 .pharmacy-button.maps-button {
     margin-top: 14px;
     background: #386e50;
+}
+
+.pickup-disposition-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.pharmacy-stock-add-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 18px;
+}
+
+.stock-add-dialog {
+    width: min(680px, calc(100% - 32px));
+    max-height: min(90vh, 760px);
+    padding: 26px;
+    overflow-y: auto;
+    border: 1px solid rgba(61, 79, 102, .14);
+    border-radius: 20px;
+    background: var(--cream);
+    color: var(--ink);
+    box-shadow: 0 24px 80px rgba(27, 38, 51, .28);
+}
+
+.stock-add-dialog::backdrop {
+    background: rgba(25, 34, 45, .58);
+    backdrop-filter: blur(3px);
+}
+
+.action-confirm-dialog {
+    width: min(460px, calc(100% - 32px));
+    padding: 26px;
+    border: 1px solid rgba(61, 79, 102, .14);
+    border-radius: 20px;
+    background: var(--cream);
+    color: var(--ink);
+    box-shadow: 0 24px 80px rgba(27, 38, 51, .28);
+}
+
+.action-confirm-dialog::backdrop {
+    background: rgba(25, 34, 45, .58);
+    backdrop-filter: blur(3px);
+}
+
+.action-confirm-dialog h2 {
+    margin: 0 0 12px;
+}
+
+.action-confirm-dialog p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.action-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.action-confirm-button {
+    min-height: 42px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.action-confirm-button.secondary {
+    border: 1px solid rgba(61, 79, 102, .2);
+    background: #fff;
+    color: var(--ink);
+}
+
+.action-confirm-button.danger {
+    background: #9a4939;
+}
+
+.stock-add-dialog-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.stock-add-dialog-heading h2 {
+    margin: 0 0 6px;
+}
+
+.stock-add-dialog-heading p {
+    margin: 0;
+    color: rgba(61, 79, 102, .72);
+}
+
+.stock-add-dialog-close {
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(61, 79, 102, .18);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--ink);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.stock-add-dialog .pharmacy-form {
+    margin: 0;
 }
 
 .pharmacy-table-wrap {
@@ -701,6 +819,117 @@
     background: rgba(156, 197, 161, .12);
 }
 
+.pharmacy-expiration-alert {
+    padding: 12px 15px;
+    border: 1px solid rgba(215, 164, 64, .4);
+    border-radius: 11px;
+    background: rgba(242, 211, 136, .2);
+    color: #80621d;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.stock-details-toggle {
+    min-height: 30px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+    padding: 2px 8px;
+    border: 1px solid rgba(61, 79, 102, .16);
+    border-radius: 8px;
+    background: #fff;
+    color: #477f9d;
+    font: inherit;
+    font-size: .75rem;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.stock-details-toggle:hover {
+    background: rgba(127, 179, 213, .1);
+}
+
+.stock-details-arrow {
+    display: inline-block;
+    font-size: 1rem;
+    line-height: 1;
+    transition: transform 160ms ease;
+}
+
+.stock-details-toggle[aria-expanded="true"] .stock-details-arrow {
+    transform: rotate(180deg);
+}
+
+.stock-details-row > td {
+    padding: 16px !important;
+    background: rgba(232, 237, 240, .34);
+}
+
+.stock-details-row h3 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+}
+
+.stock-arrivals-table {
+    min-width: 780px;
+    background: #fff;
+}
+
+.stock-expiry-status {
+    display: inline-block;
+    font-size: .8rem;
+    font-weight: 800;
+}
+
+.stock-expiry-status.approaching {
+    color: #80621d;
+}
+
+.stock-expiry-status.expired {
+    color: #974d40;
+}
+
+.stock-expiry-status.unknown {
+    color: rgba(61, 79, 102, .68);
+}
+
+.stock-reclassify-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(110px, 1fr)) auto;
+    align-items: end;
+    gap: 6px;
+    min-width: 410px;
+}
+
+.stock-reclassify-form label {
+    display: grid;
+    gap: 3px;
+    font-size: .7rem;
+}
+
+.stock-reclassify-form input {
+    min-height: 36px;
+    width: 100%;
+    padding: 5px 7px;
+    border: 1px solid rgba(61, 79, 102, .2);
+    border-radius: 7px;
+    font: inherit;
+}
+
+.stock-page .pharmacy-table td > small {
+    display: block;
+    margin-top: 3px;
+    color: rgba(61, 79, 102, .7);
+    font-size: .74rem;
+    white-space: nowrap;
+}
+
+.stock-page .pharmacy-table td > small.stock-expiry-status {
+    color: #974d40;
+    font-weight: 800;
+}
+
 .pharmacy-admin-card {
     overflow: hidden;
 }
@@ -767,6 +996,36 @@
     margin-top: 4px;
     color: rgba(61, 79, 102, .7);
     font-size: .75rem;
+}
+
+.reservation-page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.reservation-page-header-copy {
+    min-width: 0;
+}
+
+.reservation-pending-toggle {
+    flex: 0 0 auto;
+    font: inherit;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.reservation-pending-toggle:hover {
+    box-shadow: 0 8px 20px rgba(61, 79, 102, .13);
+    transform: translateY(-1px);
+}
+
+.reservation-pending-toggle:focus-visible {
+    outline: 3px solid rgba(127, 179, 213, .75);
+    outline-offset: 3px;
 }
 
 .pharmacy-review-note {
@@ -948,6 +1207,214 @@
     overflow-wrap: normal;
 }
 
+.pharmacy-pending-link {
+    color: var(--ink);
+    text-decoration: none;
+    transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.pharmacy-pending-link:hover,
+.pharmacy-pending-link:focus-visible {
+    box-shadow: 0 8px 20px rgba(61, 79, 102, .13);
+    transform: translateY(-1px);
+}
+
+.pharmacy-status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(61, 79, 102, .08);
+    color: var(--ink);
+    font-size: .78rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.pharmacy-status-badge.approved {
+    background: rgba(156, 197, 161, .22);
+    color: #426d49;
+}
+
+.pharmacy-status-badge.pending {
+    background: rgba(242, 211, 136, .28);
+    color: #80621d;
+}
+
+.pharmacy-status-badge.rejected {
+    background: rgba(244, 184, 160, .25);
+    color: #974d40;
+}
+
+.pharmacy-admin-detail-link {
+    text-decoration: none;
+}
+
+.pharmacy-admin-detail-link:hover,
+.pharmacy-admin-detail-link:focus-visible {
+    color: #477f9d;
+    text-decoration: underline;
+}
+
+.pharmacy-detail-card > h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+}
+
+.pharmacy-detail-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0 30px;
+}
+
+.pharmacy-detail-summary > div {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid rgba(61, 79, 102, .1);
+    border-radius: 12px;
+    background: rgba(232, 237, 240, .32);
+}
+
+.pharmacy-detail-summary dt {
+    color: rgba(61, 79, 102, .68);
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.pharmacy-detail-summary dd {
+    margin: 5px 0 0;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+}
+
+.pharmacy-admin-section {
+    margin-top: 30px;
+}
+
+.pharmacy-admin-section h2 {
+    margin-bottom: 12px;
+}
+
+.pharmacy-admin-section .pharmacy-note {
+    margin: 0 0 12px;
+}
+
+.pharmacy-reservation-medicines {
+    min-width: 190px;
+    margin: 0;
+    padding-left: 18px;
+    font-size: .82rem;
+}
+
+.pharmacy-reservation-medicines li + li {
+    margin-top: 4px;
+}
+
+.admin-arrivals-table {
+    min-width: 720px;
+    margin-top: 8px;
+    border: 1px solid rgba(61, 79, 102, .1);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.admin-arrivals-table th,
+.admin-arrivals-table td {
+    padding: 10px 12px;
+}
+
+.admin-arrival-form,
+.admin-reservation-form {
+    display: inline-flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.admin-arrival-form label {
+    display: grid;
+    gap: 3px;
+    color: rgba(61, 79, 102, .72);
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.admin-arrival-form input,
+.admin-reservation-form input {
+    min-height: 36px;
+    width: 120px;
+    padding: 5px 8px;
+    border: 1px solid rgba(61, 79, 102, .2);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+}
+
+.admin-reservation-form {
+    margin-left: 4px;
+}
+
+.admin-reservation-form input {
+    width: 72px;
+}
+
+.pharmacy-button.danger {
+    background: #9a4939;
+}
+
+.pharmacy-button.danger:hover {
+    background: #813b2f;
+}
+
+.stock-details-toggle {
+    margin-left: 8px;
+    padding: 4px 9px;
+    border: 1px solid rgba(61, 79, 102, .18);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: .78rem;
+    cursor: pointer;
+}
+
+.stock-details-toggle:hover {
+    background: rgba(127, 179, 213, .1);
+}
+
+.admin-arrivals-empty {
+    color: rgba(61, 79, 102, .68);
+}
+
+.admin-mutation-message:not(:empty) {
+    position: sticky;
+    top: 10px;
+    z-index: 5;
+    padding: 10px 14px;
+    border: 1px solid rgba(61, 79, 102, .14);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 5px 16px rgba(61, 79, 102, .1);
+}
+
+.admin-mutation-message.ok {
+    color: #426d49;
+}
+
+.admin-mutation-message.ko {
+    color: #974d40;
+}
+
+.reservation-disposition-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
 @media (max-width: 900px) {
     .pharmacy-admin-dashboard {
         --admin-sidebar-width: 72px;
@@ -1000,6 +1467,10 @@
 }
 
 @media (max-width: 720px) {
+    .pharmacy-detail-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .order-page {
         margin-top: 18px;
     }
@@ -1093,6 +1564,14 @@
 }
 
 @media (max-width: 560px) {
+    .reservation-page-header {
+        flex-direction: column;
+    }
+
+    .reservation-pending-toggle {
+        min-width: 190px;
+    }
+
     .pharmacy-admin-dashboard {
         --admin-sidebar-width: auto;
         --admin-main-left: 16px;

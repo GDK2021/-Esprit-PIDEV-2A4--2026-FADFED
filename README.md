@@ -11,13 +11,15 @@ Projet réalisé dans le cadre du PIDEV 2A4 (Esprit, 2026).
 - Inscription d'un compte *patient*, *professionnel* ou *pharmacien*
 - Connexion et déconnexion
 - Page profil : modification des informations personnelles et de la photo de profil (JPEG, PNG ou WebP, 2 Mo maximum)
-- Espace pharmacien : création de la pharmacie et gestion du stock après approbation
+- Espace pharmacien : création de la pharmacie, gestion du stock par arrivages datés après approbation, alertes de péremption, acceptation ou refus des réservations en cours et traitement des réservations expirées
 - Recherche de médicaments, optimisation du nombre de pharmacies, réservation de 30 minutes et itinéraire Google Maps
 
 **Back-office (administrateurs)**
 - Connexion réservée aux comptes `admin`
 - Liste des utilisateurs
 - Ajout et suppression d'utilisateurs (un admin ne peut pas supprimer son propre compte)
+- Modification/suppression des réservations et des arrivages (quantité et péremption) depuis la fiche de chaque pharmacie
+- Suivi admin des récupérations après expiration des réservations, avec restitution du stock si le client n’est pas venu
 - Approbation ou refus des nouvelles pharmacies
 
 ## Technologies
@@ -85,7 +87,25 @@ Les vues incluent aussi `userControl.php` pour utiliser les fonctions de session
    C:\xampp\mysql\bin\mysql.exe -u root web_app < .\control\migrations\add_pharmacy_reservation.sql
    ```
 
-7. Créer un compte administrateur (le mot de passe est demandé puis haché) :
+7. Ajouter le suivi des arrivages et des dates de péremption. Le stock déjà présent sera marqué « date inconnue » et devra être reclassé depuis l’espace pharmacien avant de pouvoir être réservé :
+
+   ```powershell
+   C:\xampp\mysql\bin\mysql.exe -u root web_app < .\control\migrations\add_stock_arrivals.sql
+   ```
+
+8. Ajouter le suivi de récupération par pharmacie. Les anciennes réservations expirées seront marquées « non récupérées », car leur stock a déjà été restitué par l’ancien fonctionnement :
+
+   ```powershell
+   C:\xampp\mysql\bin\mysql.exe -u root web_app < .\control\migrations\add_reservation_pickup_status.sql
+   ```
+
+9. Ajouter les états d’acceptation et de refus des réservations par les pharmaciens :
+
+   ```powershell
+   C:\xampp\mysql\bin\mysql.exe -u root web_app < .\control\migrations\add_pharmacist_reservation_status.sql
+   ```
+
+10. Créer un compte administrateur (le mot de passe est demandé puis haché) :
 
    ```powershell
    C:\xampp\php\php.exe .\control\userControl.php create_admin admin
@@ -101,12 +121,11 @@ Les vues incluent aussi `userControl.php` pour utiliser les fonctions de session
 | Profil | http://localhost/FADFED/view/frontOffice/profile.php |
 | Recherche et réservation de médicaments | http://localhost/FADFED/view/frontOffice/commande.php |
 | Gestion du stock pharmacien | http://localhost/FADFED/view/frontOffice/pharmacien.php |
-| Connexion admin | http://localhost/FADFED/view/BackOffice/login.php |
 | Gestion des utilisateurs | http://localhost/FADFED/view/BackOffice/liste.php |
 | Validation des pharmacies | http://localhost/FADFED/view/BackOffice/pharmacies.php |
 
-Les administrateurs se connectent uniquement par le back-office, les autres utilisateurs par le front-office.
-Les pharmacies nouvellement inscrites ne sont visibles dans les recherches qu'après approbation par un administrateur. Une réservation bloque le stock pendant 30 minutes ; les quantités expirées sont remises à disposition à la prochaine recherche ou consultation du stock.
+Tous les utilisateurs se connectent depuis la même page. Après connexion, les comptes administrateur sont dirigés vers le back-office et les autres comptes vers le front-office.
+Les pharmacies nouvellement inscrites ne sont visibles dans les recherches qu'après approbation par un administrateur. Le pharmacien peut accepter une réservation en cours ou la refuser; un refus restitue immédiatement les quantités de sa pharmacie. Une réservation acceptée bloque le stock pendant 30 minutes. À son expiration, le stock reste bloqué jusqu’à la décision du pharmacien ou de l’administrateur sur la récupération, prise séparément pour chaque pharmacie : « récupérée » conserve le stock déduit, « non récupérée » le restitue.
 
 Le planificateur cherche exactement la plus petite combinaison de pharmacies pour les médicaments sélectionnés; la distance sert à départager/prioriser les pharmacies lorsque la position est autorisée.
 

@@ -198,15 +198,11 @@ function controlLogin(): never
 
     $login = $_POST['login'] ?? '';
     $password = $_POST['mdp'] ?? '';
-    $area = $_POST['area'] ?? 'frontoffice';
-    if (!is_string($login) || !is_string($password) || !is_string($area)) {
+    if (!is_string($login) || !is_string($password)) {
         jsonResponse(400, false, 'Données de connexion invalides.');
     }
 
     $login = trim($login);
-    if (!in_array($area, ['frontoffice', 'backoffice'], true)) {
-        jsonResponse(400, false, 'Type de connexion invalide.');
-    }
     if ($login === '' || $password === '') {
         jsonResponse(422, false, 'Veuillez saisir votre identifiant et votre mot de passe.');
     }
@@ -220,20 +216,10 @@ function controlLogin(): never
     if ($user === null) {
         jsonResponse(401, false, 'Identifiant ou mot de passe incorrect.');
     }
-    if (($area === 'backoffice') !== ($user['role'] === 'admin')) {
-        jsonResponse(
-            403,
-            false,
-            $area === 'backoffice'
-                ? "Ce compte n'est pas un compte administrateur."
-                : 'Les administrateurs doivent utiliser la connexion du back-office.'
-        );
-    }
-
     set_authenticated_user((int) $user['id_user'], (string) $user['role']);
     echo json_encode([
         'success' => true,
-        'redirect' => $area === 'backoffice' ? 'liste.php' : 'index.php',
+        'redirect' => $user['role'] === 'admin' ? '../BackOffice/liste.php' : 'index.php',
     ], JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -244,9 +230,15 @@ function controlListUsers(): never
 
     try {
         $users = getPDO()->query(
-            'SELECT id_user, nom, prenom, age, genre, bloodtype, role, email, pseudo, login,
-                    num_telephone, date_inscription
-             FROM user ORDER BY id_user DESC'
+            'SELECT u.id_user, u.nom, u.prenom, u.age, u.genre, u.bloodtype, u.role,
+                    u.email, u.pseudo, u.login, u.num_telephone, u.date_inscription,
+                    p.nom AS pharmacie_nom, p.adresse AS pharmacie_adresse,
+                    p.telephone AS pharmacie_telephone, p.latitude AS pharmacie_latitude,
+                    p.longitude AS pharmacie_longitude
+             FROM user u
+             LEFT JOIN pharmacien ph ON ph.id_user = u.id_user
+             LEFT JOIN pharmacie p ON p.id_pharmacie = ph.id_pharmacie
+             ORDER BY u.id_user DESC'
         )->fetchAll();
 
         header('Content-Type: application/json; charset=utf-8');
@@ -394,6 +386,11 @@ function controlUpdateUser(): never
     $telephone = $stringField('num_telephone');
     $pseudo = $stringField('pseudo');
     $login = $stringField('login');
+    $pharmacyName = $stringField('pharmacie_nom');
+    $pharmacyAddress = $stringField('pharmacie_adresse');
+    $pharmacyPhone = $stringField('pharmacie_telephone');
+    $pharmacyLatitude = $stringField('pharmacie_latitude');
+    $pharmacyLongitude = $stringField('pharmacie_longitude');
 
     $errors = [];
     if (!preg_match("/^[\p{L}' -]{2,50}$/u", $nom)) $errors[] = 'Nom invalide.';
@@ -406,6 +403,21 @@ function controlUpdateUser(): never
     if (!preg_match('/^\d{8}$/', $telephone)) $errors[] = 'Téléphone invalide (8 chiffres).';
     if (!preg_match('/^[\w.-]{3,30}$/', $pseudo)) $errors[] = 'Pseudo invalide (3 à 30 caractères).';
     if (!preg_match('/^[\w.-]{3,30}$/', $login)) $errors[] = 'Identifiant invalide (3 à 30 caractères).';
+    if ($role === 'pharmacien') {
+        if ($pharmacyName === '' || strlen($pharmacyName) > 120) $errors[] = 'Nom de pharmacie obligatoire (120 caractères maximum).';
+        if ($pharmacyAddress === '' || strlen($pharmacyAddress) > 255) $errors[] = 'Adresse de pharmacie obligatoire (255 caractères maximum).';
+        if (!preg_match('/^[0-9+(). -]{6,20}$/', $pharmacyPhone)) $errors[] = 'Téléphone de pharmacie invalide.';
+        $coordinatesProvided = $pharmacyLatitude !== '' || $pharmacyLongitude !== '';
+        if ($coordinatesProvided
+            && (!is_numeric($pharmacyLatitude)
+                || !is_numeric($pharmacyLongitude)
+                || (float) $pharmacyLatitude < -90
+                || (float) $pharmacyLatitude > 90
+                || (float) $pharmacyLongitude < -180
+                || (float) $pharmacyLongitude > 180)) {
+            $errors[] = 'Les coordonnées de la pharmacie sont invalides.';
+        }
+    }
     if ($errors !== []) {
         jsonResponse(422, false, implode(' ', $errors));
     }
@@ -422,14 +434,17 @@ function controlUpdateUser(): never
         if ($existsStatement->fetchColumn() === false) {
             jsonResponse(404, false, "Aucun utilisateur avec l'ID $id.");
         }
+        $pharmacyId = null;
         if ($role === 'pharmacien') {
-            $pharmacienStatement = $pdo->prepare('SELECT 1 FROM pharmacien WHERE id_user = :id');
+            $pharmacienStatement = $pdo->prepare('SELECT id_pharmacie FROM pharmacien WHERE id_user = :id');
             $pharmacienStatement->execute([':id' => $id]);
-            if ($pharmacienStatement->fetchColumn() === false) {
+            $pharmacyId = $pharmacienStatement->fetchColumn();
+            if ($pharmacyId === false) {
                 jsonResponse(422, false, 'Un compte pharmacien doit être créé avec les informations de sa pharmacie.');
             }
         }
 
+        $pdo->beginTransaction();
         $statement = $pdo->prepare(
             'UPDATE user
              SET nom = :nom, prenom = :prenom, age = :age, genre = :genre,
@@ -450,8 +465,28 @@ function controlUpdateUser(): never
             ':telephone' => $telephone,
             ':id' => $id,
         ]);
+        if ($role === 'pharmacien') {
+            $pharmacyStatement = $pdo->prepare(
+                'UPDATE pharmacie
+                 SET nom = :nom, adresse = :address, telephone = :telephone,
+                     latitude = :latitude, longitude = :longitude
+                 WHERE id_pharmacie = :id'
+            );
+            $pharmacyStatement->execute([
+                ':nom' => $pharmacyName,
+                ':address' => $pharmacyAddress,
+                ':telephone' => $pharmacyPhone,
+                ':latitude' => $pharmacyLatitude === '' ? null : (float) $pharmacyLatitude,
+                ':longitude' => $pharmacyLongitude === '' ? null : (float) $pharmacyLongitude,
+                ':id' => $pharmacyId,
+            ]);
+        }
+        $pdo->commit();
         jsonResponse(200, true, 'Les informations de l’utilisateur ont été mises à jour.');
     } catch (PDOException $e) {
+        if (isset($pdo) && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         if ($e->getCode() === '23000') {
             jsonResponse(409, false, 'Email, pseudo ou identifiant déjà utilisé.');
         }

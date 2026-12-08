@@ -52,7 +52,7 @@ $pharmacien = new Pharmacien($account, (int) $row['id_pharmacie'], $row['statut'
     <title>Espace pharmacien — FADFED</title>
     <link rel="stylesheet" href="../assets/css/navigation.css">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
-    <link rel="stylesheet" href="../assets/css/pharmacy.css?v=20261201-2">
+    <link rel="stylesheet" href="../assets/css/pharmacy.css?v=20261206-5">
 </head>
 <body>
     <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
@@ -64,31 +64,44 @@ $pharmacien = new Pharmacien($account, (int) $row['id_pharmacie'], $row['statut'
             Statut de la pharmacie : <?= htmlspecialchars($pharmacien->getStatutPharmacie(), ENT_QUOTES, 'UTF-8') ?>.
         </p>
         <section id="stock-workspace" hidden>
-            <div class="pharmacy-panel">
-                <div class="pharmacy-panel-heading">
-                    <span class="pharmacy-step-label">GESTION DU STOCK</span>
-                    <h2>Ajouter un médicament</h2>
-                    <p>Renseignez son nom, son dosage et la quantité disponible.</p>
+            <div class="pharmacy-stock-add-actions">
+                <button id="stock-add-toggle" class="pharmacy-button secondary" type="button"
+                    aria-controls="stock-add-dialog" aria-haspopup="dialog">Ajouter un arrivage</button>
+            </div>
+            <dialog id="stock-add-dialog" class="stock-add-dialog" aria-labelledby="stock-add-title" aria-describedby="stock-add-description">
+                <div class="stock-add-dialog-heading">
+                    <div>
+                        <h2 id="stock-add-title">Ajouter un arrivage</h2>
+                        <p id="stock-add-description">Ajoutez un médicament ou un nouvel arrivage daté à votre stock.</p>
+                    </div>
+                    <button id="stock-add-close" class="stock-add-dialog-close" type="button" aria-label="Fermer">×</button>
                 </div>
                 <form id="stock-add-form" class="pharmacy-form">
                     <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
-                    <label>Nom du médicament<input name="nom" maxlength="120" required></label>
+                    <label>Nom du médicament<input name="nom" maxlength="120" autocomplete="off" required autofocus></label>
                     <label>Dosage<input name="dosage" maxlength="60" placeholder="Ex. 500 mg"></label>
-                    <label>Forme<input name="forme" maxlength="60" placeholder="Ex. comprimé"></label>
-                    <label>Quantité à ajouter<input name="quantite" type="number" min="0" max="1000000" value="0" required></label>
+                    <label>Forme
+                        <select id="stock-forme-select" aria-label="Forme du médicament">
+                            <option value="">Choisir une forme (facultatif)</option>
+                        </select>
+                        <input id="stock-forme-custom" name="forme" maxlength="60" placeholder="Saisir une autre forme" hidden>
+                    </label>
+                    <label>Date de péremption<input name="date_peremption" type="date" required></label>
+                    <label>Quantité de l’arrivage<input name="quantite" type="number" min="1" max="1000000" value="1" required></label>
                     <button class="pharmacy-button" type="submit">Ajouter au stock</button>
                 </form>
-            </div>
+            </dialog>
             <div class="pharmacy-panel">
                 <div class="pharmacy-panel-heading">
                     <span class="pharmacy-step-label">VOTRE INVENTAIRE</span>
                     <h2>Stock de la pharmacie</h2>
                 </div>
-                <p class="pharmacy-note">Les quantités affichées sont les quantités disponibles; les réservations en cours sont déjà déduites.</p>
+                <p class="pharmacy-note">Le total inclut tous les arrivages. Seuls les arrivages datés et non périmés peuvent être réservés.</p>
+                <p id="expiration-alert" class="pharmacy-expiration-alert" role="alert" hidden></p>
                 <p id="stock-message" class="pharmacy-message" role="status" aria-live="polite"></p>
                 <div class="pharmacy-table-wrap">
                     <table class="pharmacy-table">
-                        <thead><tr><th>Médicament</th><th>Dosage</th><th>Forme</th><th>Quantité</th><th>Actualisé</th><th>Modifier</th></tr></thead>
+                        <thead><tr><th>Médicament</th><th>Dosage</th><th>Forme</th><th>Quantité totale</th><th>Actualisé</th><th>Modifier</th></tr></thead>
                         <tbody id="stock-rows"></tbody>
                     </table>
                 </div>
@@ -96,6 +109,15 @@ $pharmacien = new Pharmacien($account, (int) $row['id_pharmacie'], $row['statut'
             </div>
         </section>
     </main>
-    <script src="../assets/js/pharmacy-stock.js" defer></script>
+    <dialog id="action-confirm-dialog" class="action-confirm-dialog" aria-labelledby="action-confirm-title" aria-describedby="action-confirm-message">
+        <h2 id="action-confirm-title">Confirmer l’action</h2>
+        <p id="action-confirm-message"></p>
+        <form method="dialog" class="action-confirm-actions">
+            <button type="submit" value="cancel" class="action-confirm-button secondary">Annuler</button>
+            <button id="action-confirm-submit" type="submit" value="confirm" class="action-confirm-button">Confirmer</button>
+        </form>
+    </dialog>
+    <script src="../assets/js/action-confirm.js?v=20261206-1" defer></script>
+    <script src="../assets/js/pharmacy-stock.js?v=20261206-10" defer></script>
 </body>
 </html>
