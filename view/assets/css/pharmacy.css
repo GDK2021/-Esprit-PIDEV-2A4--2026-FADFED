@@ -56,6 +56,30 @@
     font-weight: 700;
 }
 
+.field-error {
+    display: block;
+    margin-top: 6px;
+    color: #a33b32;
+    font-size: .82rem;
+    font-weight: 600;
+}
+
+.field-error[hidden] {
+    display: none;
+}
+
+.pharmacy-form [aria-invalid="true"],
+.stock-update-form [aria-invalid="true"],
+.stock-reclassify-form [aria-invalid="true"],
+.admin-arrival-form [aria-invalid="true"],
+.admin-reservation-form [aria-invalid="true"] {
+    border-color: #a33b32;
+}
+
+.pharmacy-form .field-error {
+    margin-top: 0;
+}
+
 .pharmacy-form input,
 .pharmacy-form select,
 .stock-update-form input {
@@ -261,8 +285,13 @@
 
 .stock-update-form {
     display: flex;
+    flex-wrap: wrap;
     min-width: 190px;
     gap: 8px;
+}
+
+.stock-update-form .field-error {
+    flex-basis: 100%;
 }
 
 .stock-update-form input {
@@ -906,6 +935,14 @@
     display: grid;
     gap: 3px;
     font-size: .7rem;
+}
+
+.stock-reclassify-form .field-error,
+.admin-arrival-form .field-error,
+.admin-reservation-form .field-error {
+    width: 100%;
+    font-size: .68rem;
+    font-weight: 600;
 }
 
 .stock-reclassify-form input {

@@ -10,7 +10,7 @@ start_app_session();
     <title>Inscription — FADFED</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/navigation.css">
-    <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
+    <link rel="stylesheet" href="../assets/css/profile.css?v=20261208-1">
 </head>
 <body class="registration-page">
     <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
@@ -27,19 +27,19 @@ start_app_session();
                 <div class="registration-fields">
                     <div class="registration-field">
                         <label for="nom">Nom</label>
-                        <input id="nom" name="nom" type="text" autocomplete="family-name" minlength="2" maxlength="50" required>
+                        <input id="nom" name="nom" type="text" autocomplete="family-name" minlength="2" maxlength="50">
                     </div>
                     <div class="registration-field">
                         <label for="prenom">Prénom</label>
-                        <input id="prenom" name="prenom" type="text" autocomplete="given-name" minlength="2" maxlength="50" required>
+                        <input id="prenom" name="prenom" type="text" autocomplete="given-name" minlength="2" maxlength="50">
                     </div>
                     <div class="registration-field">
                         <label for="age">Âge</label>
-                        <input id="age" name="age" type="number" min="0" max="120" required>
+                        <input id="age" name="age" type="number" min="0" max="120">
                     </div>
                     <div class="registration-field">
                         <label for="genre">Genre</label>
-                        <select id="genre" name="genre" required>
+                        <select id="genre" name="genre">
                             <option value="">Choisir une option</option>
                             <option value="Femme">Femme</option>
                             <option value="Homme">Homme</option>
@@ -47,7 +47,7 @@ start_app_session();
                     </div>
                     <div class="registration-field">
                         <label for="bloodtype">Groupe sanguin</label>
-                        <select id="bloodtype" name="bloodtype" required>
+                        <select id="bloodtype" name="bloodtype">
                             <option value="">Choisir une option</option>
                             <option value="A+">A+</option>
                             <option value="A-">A-</option>
@@ -61,7 +61,7 @@ start_app_session();
                     </div>
                     <div class="registration-field">
                         <label for="role">Type de compte</label>
-                        <select id="role" name="role" required>
+                        <select id="role" name="role">
                             <option value="patient">Patient</option>
                             <option value="pro">Professionnel</option>
                             <option value="pharmacien">Pharmacien</option>
@@ -69,27 +69,27 @@ start_app_session();
                     </div>
                     <div class="registration-field">
                         <label for="email">Adresse e-mail</label>
-                        <input id="email" name="email" type="email" autocomplete="email" maxlength="100" required>
+                        <input id="email" name="email" type="email" autocomplete="email" maxlength="100">
                     </div>
                     <div class="registration-field">
                         <label for="num_telephone">Téléphone (8 chiffres)</label>
-                        <input id="num_telephone" name="num_telephone" type="tel" inputmode="numeric" autocomplete="tel" pattern="[0-9]{8}" maxlength="8" required>
+                        <input id="num_telephone" name="num_telephone" type="tel" inputmode="numeric" autocomplete="tel" pattern="[0-9]{8}" maxlength="8">
                     </div>
                     <div class="registration-field">
                         <label for="pseudo">Pseudo</label>
-                        <input id="pseudo" name="pseudo" type="text" autocomplete="nickname" minlength="3" maxlength="30" pattern="[\w.-]{3,30}" required>
+                        <input id="pseudo" name="pseudo" type="text" autocomplete="nickname" minlength="3" maxlength="30" pattern="[\w.-]{3,30}">
                     </div>
                     <div class="registration-field">
                         <label for="login">Identifiant de connexion</label>
-                        <input id="login" name="login" type="text" autocomplete="username" minlength="3" maxlength="30" pattern="[\w.-]{3,30}" required>
+                        <input id="login" name="login" type="text" autocomplete="username" minlength="3" maxlength="30" pattern="[\w.-]{3,30}">
                     </div>
                     <div class="registration-field">
                         <label for="mdp">Mot de passe</label>
-                        <input id="mdp" name="mdp" type="password" autocomplete="new-password" minlength="8" required>
+                        <input id="mdp" name="mdp" type="password" autocomplete="new-password" minlength="8">
                     </div>
                     <div class="registration-field">
                         <label for="mdp_confirmation">Confirmer le mot de passe</label>
-                        <input id="mdp_confirmation" name="mdp_confirmation" type="password" autocomplete="new-password" minlength="8" required>
+                        <input id="mdp_confirmation" name="mdp_confirmation" type="password" autocomplete="new-password" minlength="8">
                     </div>
                 </div>
                 <fieldset id="pharmacien-fields" class="registration-pharmacy-fields" hidden>
@@ -124,6 +124,6 @@ start_app_session();
             <p class="registration-login">Déjà inscrit ? <a href="login.php">Se connecter</a></p>
         </section>
     </main>
-    <script src="../assets/js/register.js"></script>
+    <script src="../assets/js/register.js?v=20261208-1"></script>
 </body>
 </html>

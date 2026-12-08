@@ -4,6 +4,7 @@ const actionMessage = document.getElementById("pharmacy-action-message");
 const sidebarToggle = document.getElementById("btn-sidebar-toggle");
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 const pharmacyId = new URLSearchParams(window.location.search).get("id_pharmacie");
+let fieldErrorSequence = 0;
 
 sidebarToggle.addEventListener("click", () => {
     const collapsed = document.body.classList.toggle("sidebar-collapsed");
@@ -49,8 +50,64 @@ function createInput(type, name, value, min = null, max = null) {
     input.value = String(value ?? "");
     if (min !== null) input.min = String(min);
     if (max !== null) input.max = String(max);
-    input.required = type !== "date" || value !== null;
     return input;
+}
+
+function setFieldError(field, message) {
+    let error = field.nextElementSibling;
+    if (!error || !error.classList.contains("field-error")) {
+        error = document.createElement("small");
+        error.id = `admin-field-error-${++fieldErrorSequence}`;
+        error.className = "field-error";
+        error.setAttribute("aria-live", "polite");
+        field.insertAdjacentElement("afterend", error);
+    }
+    error.textContent = message;
+    error.hidden = message === "";
+    if (message) {
+        field.setAttribute("aria-invalid", "true");
+        field.setAttribute("aria-describedby", error.id);
+    } else {
+        field.removeAttribute("aria-invalid");
+        field.removeAttribute("aria-describedby");
+    }
+}
+
+function validateQuantity(field, minimum, maximum) {
+    const value = field.value.trim();
+    const quantity = Number(value);
+    const message = value === "" || !Number.isInteger(quantity)
+        ? "Saisissez une quantité entière."
+        : quantity < minimum || quantity > maximum
+            ? `La quantité doit être comprise entre ${minimum} et ${maximum}.`
+            : "";
+    setFieldError(field, message);
+    return message === "";
+}
+
+function validateAdminForm(form) {
+    const quantity = form.elements.quantite;
+    if (!validateQuantity(quantity, Number(quantity.min), Number(quantity.max))) {
+        quantity.focus();
+        return false;
+    }
+    const expiry = form.elements.date_peremption;
+    if (expiry && expiry.dataset.mustStaySet === "true" && expiry.value === "") {
+        setFieldError(expiry, "La date de péremption est obligatoire.");
+        expiry.focus();
+        return false;
+    }
+    if (expiry) setFieldError(expiry, "");
+    return true;
+}
+
+function watchQuantity(field) {
+    const validate = () => validateQuantity(field, Number(field.min), Number(field.max));
+    field.addEventListener("blur", validate);
+    field.addEventListener("input", () => {
+        if (field.hasAttribute("aria-invalid")) validate();
+    });
+    field.addEventListener("change", validate);
 }
 
 function renderStock(stock, currentPharmacyId) {
@@ -114,10 +171,13 @@ function renderStock(stock, currentPharmacyId) {
             quantityLabel.textContent = "Quantité";
             const quantity = createInput("number", "quantite", arrival.quantite, 0, 1000000);
             quantityLabel.appendChild(quantity);
+            watchQuantity(quantity);
             const dateLabel = document.createElement("label");
             dateLabel.textContent = "Péremption";
             const expiryDate = createInput("date", "date_peremption", arrival.date_peremption);
+            expiryDate.dataset.mustStaySet = String(arrival.date_peremption !== null);
             dateLabel.appendChild(expiryDate);
+            form.noValidate = true;
             form.append(quantityLabel, dateLabel, createButton("Enregistrer"));
             const deleteButton = document.createElement("button");
             deleteButton.type = "button";
@@ -193,6 +253,8 @@ function renderReservations(reservations, currentPharmacyId) {
                     form.dataset.medicineId = medicine.id_medicament;
                     const quantity = createInput("number", "quantite", medicine.quantite, 1, 99);
                     quantity.setAttribute("aria-label", `Quantité réservée pour ${description}`);
+                    form.noValidate = true;
+                    watchQuantity(quantity);
                     form.append(quantity, createButton("Modifier"));
                     item.appendChild(form);
                 } else {
@@ -332,6 +394,7 @@ document.getElementById("active-reservation-rows").addEventListener("submit", ev
     const form = event.target.closest(".admin-reservation-form");
     if (!form) return;
     event.preventDefault();
+    if (!validateAdminForm(form)) return;
     submitAdminAction("admin-reservation-update", {
         id_reservation: form.dataset.reservationId,
         id_pharmacie: form.dataset.pharmacyId,
@@ -344,6 +407,7 @@ document.getElementById("stock-rows").addEventListener("submit", event => {
     const form = event.target.closest(".admin-arrival-form");
     if (!form) return;
     event.preventDefault();
+    if (!validateAdminForm(form)) return;
     submitAdminAction("admin-stock-arrival-update", {
         id_arrivage: form.dataset.arrivalId,
         id_pharmacie: form.dataset.pharmacyId,

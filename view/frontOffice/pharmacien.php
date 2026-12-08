@@ -51,8 +51,8 @@ $pharmacien = new Pharmacien($account, (int) $row['id_pharmacie'], $row['statut'
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Espace pharmacien — FADFED</title>
     <link rel="stylesheet" href="../assets/css/navigation.css">
-    <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
-    <link rel="stylesheet" href="../assets/css/pharmacy.css?v=20261206-5">
+    <link rel="stylesheet" href="../assets/css/profile.css?v=20261208-1">
+    <link rel="stylesheet" href="../assets/css/pharmacy.css?v=20261208-1">
 </head>
 <body>
     <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
@@ -76,9 +76,9 @@ $pharmacien = new Pharmacien($account, (int) $row['id_pharmacie'], $row['statut'
                     </div>
                     <button id="stock-add-close" class="stock-add-dialog-close" type="button" aria-label="Fermer">×</button>
                 </div>
-                <form id="stock-add-form" class="pharmacy-form">
+                <form id="stock-add-form" class="pharmacy-form" novalidate>
                     <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
-                    <label>Nom du médicament<input name="nom" maxlength="120" autocomplete="off" required autofocus></label>
+                    <label>Nom du médicament<input name="nom" maxlength="120" autocomplete="off" autofocus></label>
                     <label>Dosage<input name="dosage" maxlength="60" placeholder="Ex. 500 mg"></label>
                     <label>Forme
                         <select id="stock-forme-select" aria-label="Forme du médicament">
@@ -86,8 +86,8 @@ $pharmacien = new Pharmacien($account, (int) $row['id_pharmacie'], $row['statut'
                         </select>
                         <input id="stock-forme-custom" name="forme" maxlength="60" placeholder="Saisir une autre forme" hidden>
                     </label>
-                    <label>Date de péremption<input name="date_peremption" type="date" required></label>
-                    <label>Quantité de l’arrivage<input name="quantite" type="number" min="1" max="1000000" value="1" required></label>
+                    <label>Date de péremption<input name="date_peremption" type="date"></label>
+                    <label>Quantité de l’arrivage<input name="quantite" type="number" min="1" max="1000000" value="1"></label>
                     <button class="pharmacy-button" type="submit">Ajouter au stock</button>
                 </form>
             </dialog>
@@ -118,6 +118,6 @@ $pharmacien = new Pharmacien($account, (int) $row['id_pharmacie'], $row['statut'
         </form>
     </dialog>
     <script src="../assets/js/action-confirm.js?v=20261206-1" defer></script>
-    <script src="../assets/js/pharmacy-stock.js?v=20261206-10" defer></script>
+    <script src="../assets/js/pharmacy-stock.js?v=20261208-1" defer></script>
 </body>
 </html>

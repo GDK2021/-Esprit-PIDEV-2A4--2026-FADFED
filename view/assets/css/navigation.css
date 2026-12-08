@@ -184,6 +184,28 @@ a {
     outline-offset: 2px;
 }
 
+.field-error {
+    display: block;
+    margin-top: 6px;
+    color: #a33b32;
+    font-size: .82rem;
+    font-weight: 600;
+}
+
+.field-error[hidden] {
+    display: none;
+}
+
+.registration-field [aria-invalid="true"],
+.profile-field [aria-invalid="true"],
+.pharmacy-form [aria-invalid="true"],
+.stock-reclassify-form [aria-invalid="true"],
+.stock-update-form [aria-invalid="true"],
+.admin-arrival-form [aria-invalid="true"],
+.admin-reservation-form [aria-invalid="true"] {
+    border-color: #a33b32;
+}
+
 .registration-submit {
     width: 100%;
     min-height: 50px;

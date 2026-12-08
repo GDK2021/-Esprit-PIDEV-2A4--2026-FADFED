@@ -28,9 +28,9 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
     <title>Détail de la pharmacie — FADFED</title>
     <link rel="stylesheet" href="../assets/css/navigation.css">
     <link rel="stylesheet" href="../assets/css/liste.css?v=20261202-1">
-    <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
+    <link rel="stylesheet" href="../assets/css/profile.css?v=20261208-1">
     <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261201-2">
-    <link rel="stylesheet" href="../assets/css/pharmacy.css?v=20261206-3">
+    <link rel="stylesheet" href="../assets/css/pharmacy.css?v=20261208-1">
 </head>
 <body class="admin-dashboard pharmacy-admin-dashboard">
 <aside class="admin-sidebar" id="admin-sidebar" aria-label="Navigation du back-office">
@@ -155,6 +155,6 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
 </dialog>
 <script src="../assets/js/profile-menu.js" defer></script>
 <script src="../assets/js/action-confirm.js?v=20261206-1" defer></script>
-<script src="../assets/js/pharmacy-admin-detail.js?v=20261206-5" defer></script>
+<script src="../assets/js/pharmacy-admin-detail.js?v=20261208-1" defer></script>
 </body>
 </html>

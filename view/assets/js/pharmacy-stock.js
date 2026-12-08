@@ -11,6 +11,7 @@ const addClose = document.getElementById("stock-add-close");
 const formSelect = document.getElementById("stock-forme-select");
 const customFormInput = document.getElementById("stock-forme-custom");
 const expirationInput = addForm.elements.date_peremption;
+let fieldErrorSequence = 0;
 
 function localDateString() {
     const now = new Date();
@@ -36,13 +37,99 @@ function isCustomFormSelected() {
 function updateFormChoice(clearCustomValue = false) {
     const customSelected = isCustomFormSelected();
     customFormInput.hidden = !customSelected;
-    customFormInput.required = customSelected;
     if (customSelected) {
         if (clearCustomValue) customFormInput.value = "";
     } else {
         customFormInput.value = formSelect.value;
+        setFieldError(customFormInput, "");
     }
 }
+
+function setFieldError(field, message) {
+    let error = field.nextElementSibling;
+    if (!error || !error.classList.contains("field-error")) {
+        error = document.createElement("small");
+        error.id = `stock-field-error-${++fieldErrorSequence}`;
+        error.className = "field-error";
+        error.setAttribute("aria-live", "polite");
+        field.insertAdjacentElement("afterend", error);
+    }
+    error.textContent = message;
+    error.hidden = message === "";
+    if (message) {
+        field.setAttribute("aria-invalid", "true");
+        field.setAttribute("aria-describedby", error.id);
+    } else {
+        field.removeAttribute("aria-invalid");
+        field.removeAttribute("aria-describedby");
+    }
+}
+
+function watchField(field, validator) {
+    const validate = () => validator(field);
+    field.addEventListener("blur", validate);
+    field.addEventListener("input", () => {
+        if (field.hasAttribute("aria-invalid")) validate();
+    });
+    field.addEventListener("change", validate);
+}
+
+function validateText(field, label, maxLength) {
+    const value = field.value.trim();
+    const message = value === ""
+        ? `${label} est obligatoire.`
+        : value.length > maxLength
+            ? `${label} ne peut pas dépasser ${maxLength} caractères.`
+            : "";
+    setFieldError(field, message);
+    return message === "";
+}
+
+function validateNumber(field, minimum, maximum, label) {
+    const value = field.value.trim();
+    const number = Number(value);
+    const message = value === "" || !Number.isInteger(number)
+        ? `Saisissez ${label} sous forme de nombre entier.`
+        : number < minimum || number > maximum
+            ? `${label} doit être compris entre ${minimum} et ${maximum}.`
+            : "";
+    setFieldError(field, message);
+    return message === "";
+}
+
+function validateDate(field, isMandatory) {
+    const value = field.value;
+    const message = isMandatory && value === ""
+        ? "La date de péremption est obligatoire."
+        : value !== "" && value < localDateString()
+            ? "La date de péremption ne peut pas être passée."
+            : "";
+    setFieldError(field, message);
+    return message === "";
+}
+
+function validateFields(validations) {
+    let firstInvalidField = null;
+    for (const [field, validator] of validations) {
+        if (!validator(field) && firstInvalidField === null) firstInvalidField = field;
+    }
+    if (firstInvalidField) firstInvalidField.focus();
+    return firstInvalidField === null;
+}
+
+const addNameInput = addForm.elements.nom;
+const addQuantityInput = addForm.elements.quantite;
+const addCustomFormValidator = field => {
+    if (!isCustomFormSelected()) {
+        setFieldError(field, "");
+        return true;
+    }
+    return validateText(field, "La forme", 60);
+};
+watchField(addNameInput, field => validateText(field, "Le nom du médicament", 120));
+watchField(expirationInput, field => validateDate(field, true));
+watchField(addQuantityInput, field => validateNumber(field, 1, 1000000, "La quantité"));
+watchField(customFormInput, addCustomFormValidator);
 
 function addCell(row, value, className = "") {
     const cell = document.createElement("td");
@@ -127,7 +214,6 @@ function renderArrivalDetails(medicine) {
             quantity.min = "1";
             quantity.max = String(arrival.quantite);
             quantity.value = String(arrival.quantite);
-            quantity.required = true;
             quantityLabel.appendChild(quantity);
             const expiryLabel = document.createElement("label");
             expiryLabel.textContent = "Date";
@@ -135,8 +221,10 @@ function renderArrivalDetails(medicine) {
             expiry.type = "date";
             expiry.name = "date_peremption";
             expiry.min = localDateString();
-            expiry.required = true;
             expiryLabel.appendChild(expiry);
+            form.noValidate = true;
+            watchField(quantity, field => validateNumber(field, 1, Number(field.max), "La quantité"));
+            watchField(expiry, field => validateDate(field, true));
             const button = document.createElement("button");
             button.type = "submit";
             button.className = "pharmacy-button small";
@@ -278,8 +366,9 @@ async function loadStock() {
         quantity.min = "0";
         quantity.max = String(medicine.quantite);
         quantity.value = medicine.quantite;
-        quantity.required = true;
         quantity.setAttribute("aria-label", `Nouvelle quantité de ${label}`);
+        form.noValidate = true;
+        watchField(quantity, field => validateNumber(field, 0, Number(field.max), "La quantité"));
         const medicineId = document.createElement("input");
         medicineId.type = "hidden";
         medicineId.name = "id_medicament";
@@ -325,11 +414,15 @@ async function loadStock() {
 formSelect.addEventListener("change", () => updateFormChoice(true));
 addForm.addEventListener("reset", () => {
     customFormInput.hidden = true;
-    customFormInput.required = false;
+    for (const field of [addNameInput, expirationInput, addQuantityInput, customFormInput]) {
+        setFieldError(field, "");
+    }
 });
 
 async function updateStock(event, form) {
     event.preventDefault();
+    const quantity = form.elements.quantite;
+    if (!validateFields([[quantity, field => validateNumber(field, 0, Number(field.max), "La quantité")]])) return;
     const button = form.querySelector("button");
     button.disabled = true;
     try {
@@ -348,6 +441,12 @@ async function updateStock(event, form) {
 
 async function reclassifyArrival(event, form) {
     event.preventDefault();
+    const quantity = form.elements.quantite;
+    const expiry = form.elements.date_peremption;
+    if (!validateFields([
+        [quantity, field => validateNumber(field, 1, Number(field.max), "La quantité")],
+        [expiry, field => validateDate(field, true)]
+    ])) return;
     const button = form.querySelector("button");
     button.disabled = true;
     try {
@@ -366,6 +465,13 @@ async function reclassifyArrival(event, form) {
 
 addForm.addEventListener("submit", async event => {
     event.preventDefault();
+    const validations = [
+        [addNameInput, field => validateText(field, "Le nom du médicament", 120)],
+        [expirationInput, field => validateDate(field, true)],
+        [addQuantityInput, field => validateNumber(field, 1, 1000000, "La quantité")]
+    ];
+    if (isCustomFormSelected()) validations.push([customFormInput, addCustomFormValidator]);
+    if (!validateFields(validations)) return;
     const button = addForm.querySelector("button[type=submit]");
     button.disabled = true;
     showStockMessage("");
