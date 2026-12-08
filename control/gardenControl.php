@@ -1,26 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Contrôleur du jardin (table map), du journal (table plantation) et du suivi personnel (table suivi_perso).
- * Actions (paramètre ?action=) :
- *   map_list, map_plant (POST), map_remove (POST)
- *   suivi_list, suivi_save (POST), suivi_delete (POST)
- * Toutes exigent un utilisateur connecté ; les POST exigent le jeton CSRF.
- * Chaque requête est limitée aux données de l'utilisateur connecté.
- *
- * Actions du BACK-OFFICE (réservées au rôle admin, POST + CSRF pour les écritures) :
- *   admin_list                       arbres (tous) + questions du suivi
- *   admin_tree_save (POST)           ajouter (sans id_type) ou modifier un arbre
- *   admin_tree_delete (POST)         supprimer un arbre jamais planté
- *   admin_question_save (POST)       modifier le texte d'une question du suivi
- *
- * RÈGLE MÉTIER (vérifiée ici, côté serveur, jamais seulement dans le navigateur) :
- *   un arbre ne peut être planté que si le suivi DU JOUR est complet (humeur + sommeil + eau)
- *   et qu'aucun arbre n'a déjà été planté aujourd'hui (1 arbre par jour).
- *   Retirer un arbre du jardin ne rend pas l'arbre du jour : le journal `plantation` est conservé.
- */
-
 require_once __DIR__ . '/userControl.php';
 require_once __DIR__ . '/../model/map.php';
 require_once __DIR__ . '/../model/suivi_perso.php';

@@ -19,9 +19,6 @@ CREATE TABLE IF NOT EXISTS user (
     photo_profil     VARCHAR(255) NULL
 );
 
--- Jardin (map) + suivi personnel (suivi_perso)
-
--- Jardin : plateau 8x8, une ligne par case OCCUPEE (une case vide n'a pas de ligne).
 CREATE TABLE IF NOT EXISTS `map` (
     id_case         INT AUTO_INCREMENT PRIMARY KEY,
     id_user         INT              NOT NULL,
@@ -31,14 +28,12 @@ CREATE TABLE IF NOT EXISTS `map` (
     date_plantation DATE             NOT NULL,
     CONSTRAINT chk_map_ligne   CHECK (ligne   BETWEEN 1 AND 8),
     CONSTRAINT chk_map_colonne CHECK (colonne BETWEEN 1 AND 8),
-    -- chaque utilisateur a son jardin : (1,1) peut exister pour plusieurs users,
-    -- mais une seule fois par utilisateur
+
     CONSTRAINT uq_map_user_cell UNIQUE (id_user, ligne, colonne),
     CONSTRAINT fk_map_user FOREIGN KEY (id_user)
         REFERENCES user (id_user) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Suivi personnel : une entrée par utilisateur et par jour.
 CREATE TABLE IF NOT EXISTS suivi_perso (
     id_suivi       INT AUTO_INCREMENT PRIMARY KEY,
     id_user        INT          NOT NULL,
@@ -54,14 +49,11 @@ CREATE TABLE IF NOT EXISTS suivi_perso (
     CONSTRAINT uq_suivi_user_day UNIQUE (id_user, date_suivi),
     CONSTRAINT fk_suivi_user FOREIGN KEY (id_user)
         REFERENCES user (id_user) ON DELETE CASCADE,
-    -- si l'arbre est retiré, l'entrée du suivi est conservée (lien mis à NULL)
+
     CONSTRAINT fk_suivi_case FOREIGN KEY (id_case)
         REFERENCES `map` (id_case) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Journal des plantations : une ligne par arbre planté, jamais supprimée quand l'arbre est retiré.
--- UNIQUE (id_user, date_plantation) = règle métier « 1 arbre par jour et par utilisateur » :
--- même deux requêtes simultanées ne peuvent pas planter deux arbres le même jour.
 CREATE TABLE IF NOT EXISTS plantation (
     id_plantation   INT AUTO_INCREMENT PRIMARY KEY,
     id_user         INT              NOT NULL,
@@ -74,8 +66,6 @@ CREATE TABLE IF NOT EXISTS plantation (
         REFERENCES user (id_user) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Types d'arbres gérés par l'administrateur (back-office). `code` est fixé à la création : c'est la valeur
--- stockée dans map.arbre et plantation.arbre, donc renommer un arbre ne casse pas les jardins existants.
 CREATE TABLE IF NOT EXISTS tree_type (
     id_type     INT AUTO_INCREMENT PRIMARY KEY,
     code        VARCHAR(30)  NOT NULL,
@@ -97,7 +87,6 @@ INSERT IGNORE INTO tree_type (code, nom, icone, description) VALUES
     ('amandier',   'Amandier',   '🌸', 'Il fleurit en premier : un nouveau départ.'),
     ('grenadier',  'Grenadier',  '🌺', 'Rare et précieux, pour les grandes étapes.');
 
--- Questions du suivi personnel : l'administrateur modifie leur texte (libellé + aide), pas leur nombre.
 CREATE TABLE IF NOT EXISTS suivi_question (
     code    VARCHAR(20)  PRIMARY KEY,
     libelle VARCHAR(80)  NOT NULL,
