@@ -49,6 +49,12 @@ try {
             <?php if ($adminNbSignalees > 0): ?>
             <span class="sidebar-badge" title="<?= $adminNbSignalees ?> élément(s) à vérifier"><?= $adminNbSignalees ?><span class="sidebar-badge-sr"> élément(s) à vérifier</span></span>
             <?php endif; ?>
+        </a>     
+           <a href="pharmacies.php"<?= $activeAdminPage === 'pharmacies' ? ' aria-current="page"' : '' ?> aria-label="Liste des pharmacies" title="Liste des pharmacies">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10h18M5 10v10h14V10M4 10l2-6h12l2 6M9 14h6M9 20v-4h6v4"></path>
+            </svg>
+            <span class="sidebar-link-label">Liste des pharmacies</span>
         </a>
         <a href="../frontOffice/index.php" aria-label="Voir le site" title="Voir le site">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS user (
     pseudo           VARCHAR(50)  NOT NULL UNIQUE,
     login            VARCHAR(50)  NOT NULL UNIQUE,
     mdp              VARCHAR(255) NOT NULL,
-    num_telephone    INT          NOT NULL,
+    num_telephone    VARCHAR(8)  NOT NULL,
     date_inscription DATE         NOT NULL,
     photo_profil     VARCHAR(255) NULL
 );

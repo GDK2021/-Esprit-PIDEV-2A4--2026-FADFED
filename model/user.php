@@ -9,7 +9,7 @@ class user{
     private string $email;
     private string $login;
     private string $mdp;
-    private int $num_telephone;
+    private string $num_telephone;
     private string $pseudo;
     private string $bloodtype;
     private string $role;
@@ -29,7 +29,7 @@ class user{
                                     string $pseudo ,
                                     string $login ,
                                     string $mdp ,
-                                    int $num_telephone ,
+                                    string $num_telephone ,
                                     string $date_inscription 
                                     )
     {
@@ -78,7 +78,7 @@ class admin extends user{
                                     string $pseudo ,
                                     string $login ,
                                     string $mdp ,
-                                    int $num_telephone ,
+                                    string $num_telephone ,
                                     string $date_inscription ,
                                     int $id_admin ,
                                     string  $niveau_acces
@@ -92,4 +92,43 @@ class admin extends user{
 
 }
 
+class Pharmacien extends user
+{
+    private int $id_pharmacie;
+    private string $statut_pharmacie;
+
+    public function __construct(
+        user $utilisateur,
+        int $id_pharmacie,
+        string $statut_pharmacie
+    ) {
+        parent::__construct(
+            $utilisateur->id_user,
+            $utilisateur->nom,
+            $utilisateur->prenom,
+            $utilisateur->age,
+            $utilisateur->genre,
+            $utilisateur->bloodtype,
+            $utilisateur->role,
+            $utilisateur->email,
+            $utilisateur->pseudo,
+            $utilisateur->login,
+            $utilisateur->mdp,
+            $utilisateur->num_telephone,
+            $utilisateur->date_inscription
+        );
+        $this->id_pharmacie = $id_pharmacie;
+        $this->statut_pharmacie = $statut_pharmacie;
+    }
+
+    public function getIdPharmacie(): int
+    {
+        return $this->id_pharmacie;
+    }
+
+    public function getStatutPharmacie(): string
+    {
+        return $this->statut_pharmacie;
+    }
+}
 
