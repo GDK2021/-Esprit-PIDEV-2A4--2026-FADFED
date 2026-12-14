@@ -9,21 +9,16 @@ require_once __DIR__ . '/talkjs_config.php';
 // Appel de l'API REST TalkJS (renvoie la réponse JSON décodée, ou null si erreur)
 function talkjs(string $methode, string $chemin, ?array $corps = null): ?array
 {
-    $ch = curl_init('https://api.talkjs.com/v1/' . TALKJS_APP_ID . $chemin);
-    curl_setopt_array($ch, [
-        CURLOPT_CUSTOMREQUEST  => $methode,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => 10,
-        CURLOPT_HTTPHEADER     => ['Authorization: Bearer ' . TALKJS_SECRET, 'Content-Type: application/json'],
-    ]);
-    if ($corps !== null) {
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($corps));
-    }
-    $reponse = curl_exec($ch);
-    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-    if ($reponse === false || $code >= 400) {
-        error_log("TalkJS $methode $chemin : HTTP $code");
+    $options = ['http' => [
+        'method'  => $methode,
+        'header'  => "Authorization: Bearer " . TALKJS_SECRET . "\r\nContent-Type: application/json",
+        'content' => $corps !== null ? json_encode($corps) : '',
+        'timeout' => 10,
+    ]];
+    // renvoie false si le serveur ne répond pas ou si TalkJS répond une erreur (code HTTP >= 400)
+    $reponse = @file_get_contents('https://api.talkjs.com/v1/' . TALKJS_APP_ID . $chemin, false, stream_context_create($options));
+    if ($reponse === false) {
+        error_log("TalkJS $methode $chemin : échec");
         return null;
     }
     return json_decode($reponse, true) ?? [];

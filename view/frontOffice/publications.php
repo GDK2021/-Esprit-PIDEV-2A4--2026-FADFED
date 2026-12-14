@@ -8,7 +8,7 @@ $canPublish = $currentUser !== null && in_array($currentUser['role'], ['pro', 'a
 $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
 ob_start();
 ?>
-<link rel="stylesheet" href="../assets/css/publications.css?v=20261204-2">
+<link rel="stylesheet" href="../assets/css/publications.css?v=20261214-2">
 
 <section class="pub-page" id="pub-page"
          data-csrf="<?= $csrfToken ?>"
@@ -65,6 +65,13 @@ ob_start();
         <?php foreach (publication::CATEGORIES as $cle => $libelle): ?>
         <button type="button" class="pub-filter pub-cat-<?= $cle ?>" data-categorie="<?= $cle ?>" aria-pressed="false"><?= htmlspecialchars($libelle, ENT_QUOTES, 'UTF-8') ?></button>
         <?php endforeach; ?>
+        <?php if ($currentUser !== null): ?>
+        <!-- les publications que l'utilisateur connecté a aimées -->
+        <button type="button" class="pub-filter pub-filter-aimees" data-categorie="aimees" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+            Aimées
+        </button>
+        <?php endif; ?>
     </div>
 
     <div id="pub-list" class="pub-list pub-masonry" aria-live="polite">
@@ -80,7 +87,7 @@ ob_start();
     </dialog>
 </section>
 <?php require __DIR__ . '/../includes/messagerie-widget.php'; ?>
-<script src="../assets/js/publications.js?v=20261204-3" defer></script>
+<script src="../assets/js/publications.js?v=20261214-2" defer></script>
 <?php
 $pageContent = ob_get_clean();
 require __DIR__ . '/../layout.php';

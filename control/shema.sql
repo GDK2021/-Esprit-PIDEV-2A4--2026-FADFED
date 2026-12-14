@@ -51,3 +51,14 @@ CREATE TABLE IF NOT EXISTS mot_interdit (
     mot    VARCHAR(50) NOT NULL,
     CONSTRAINT uq_mot_interdit UNIQUE (mot)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS aime (
+    id_user        INT      NOT NULL,
+    id_publication INT      NOT NULL,
+    date_aime      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id_user, id_publication),
+    CONSTRAINT fk_aime_user
+        FOREIGN KEY (id_user) REFERENCES user(id_user) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_aime_publication
+        FOREIGN KEY (id_publication) REFERENCES publication(id_publication) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

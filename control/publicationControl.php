@@ -4,6 +4,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/userControl.php';
 require_once __DIR__ . '/../model/publication.php';
 require_once __DIR__ . '/../model/commentaire.php';
+require_once __DIR__ . '/commentaireControl.php';
+require_once __DIR__ . '/aimeControl.php';
+require_once __DIR__ . '/motInterditControl.php';
 
 
 
@@ -120,16 +123,19 @@ class PublicationC
         }
     }
 
-    // toutes les publications, même celles qui n'ont encore aucun commentaire
-
-    public function displayPublicationsRJ(): array
+    // toutes les publications, même celles qui n'ont encore aucun commentaire.
+    // nb_aime et aime_par_moi sont des sous-requêtes (un 2e JOIN fausserait le COUNT des commentaires)
+    public function displayPublicationsRJ(int $idUser = 0): array
     {
         try {
             $query = getPDO()->prepare(
                 'SELECT p.id_publication, p.id_user, p.titre, p.contenu, p.categorie,
                         p.date_publication, p.date_modification, p.epingle, p.signale,
                         u.nom, u.prenom, u.role, u.photo_profil,
-                        COUNT(c.id_commentaire) AS nb_commentaires
+                        COUNT(c.id_commentaire) AS nb_commentaires,
+                        (SELECT COUNT(*) FROM aime a WHERE a.id_publication = p.id_publication) AS nb_aime,
+                        EXISTS (SELECT 1 FROM aime a WHERE a.id_publication = p.id_publication
+                                                      AND a.id_user = :moi) AS aime_par_moi
                  FROM commentaire c
                  RIGHT JOIN publication p ON c.id_publication = p.id_publication
                  INNER JOIN user u ON p.id_user = u.id_user
@@ -138,7 +144,7 @@ class PublicationC
                           u.nom, u.prenom, u.role, u.photo_profil
                  ORDER BY p.epingle DESC, p.date_publication DESC'
             );
-            $query->execute();
+            $query->execute([':moi' => $idUser]);
             return $query->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
             error_log('displayPublicationsRJ : ' . $e->getMessage());
@@ -189,235 +195,6 @@ class PublicationC
         }
     }
 }
-
-// Mots interdits : liste gérée par l'admin, détection et masquage
-class MotInterditC
-{
-    private ?string $pattern = null;
-
-    public function displayMots(): array
-    {
-        try {
-            return getPDO()->query('SELECT id_mot, mot FROM mot_interdit ORDER BY mot')->fetchAll(PDO::FETCH_ASSOC);
-        } catch (PDOException $e) {
-            error_log('displayMots : ' . $e->getMessage());
-            return [];
-        }
-    }
-
-    public function motExiste(string $mot): bool
-    {
-        $query = getPDO()->prepare('SELECT COUNT(*) FROM mot_interdit WHERE mot = :mot');
-        $query->execute([':mot' => $mot]);
-        return (int) $query->fetchColumn() > 0;
-    }
-
-    public function addMot(string $mot): bool
-    {
-        try {
-            $query = getPDO()->prepare('INSERT INTO mot_interdit (mot) VALUES (:mot)');
-            $this->pattern = null;
-            return $query->execute([':mot' => $mot]);
-        } catch (PDOException $e) {
-            error_log('addMot : ' . $e->getMessage());
-            return false;
-        }
-    }
-
-    public function deleteMot(int $id): bool
-    {
-        try {
-            $query = getPDO()->prepare('DELETE FROM mot_interdit WHERE id_mot = :id');
-            $this->pattern = null;
-            return $query->execute([':id' => $id]) && $query->rowCount() > 0;
-        } catch (PDOException $e) {
-            error_log('deleteMot : ' . $e->getMessage());
-            return false;
-        }
-    }
-
-    // Expression régulière : mot entier, sans tenir compte des majuscules,
-    // avec les pluriels / féminins simples (idiot, idiots, idiote, idiotes)
-    private function pattern(): ?string
-    {
-        if ($this->pattern === null) {
-            $mots = array_column($this->displayMots(), 'mot');
-            if ($mots === []) {
-                return null;
-            }
-            usort($mots, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
-            $alternatives = implode('|', array_map(fn ($m) => preg_quote($m, '/'), $mots));
-            $this->pattern = '/(?<![\p{L}\p{N}])(?:' . $alternatives . ')(?:e|s|es|x)?(?![\p{L}\p{N}])/iu';
-        }
-        return $this->pattern;
-    }
-
-    // Liste des mots interdits trouvés dans le texte (sans doublons)
-    public function detecter(string $texte): array
-    {
-        $pattern = $this->pattern();
-        if ($pattern === null || !preg_match_all($pattern, $texte, $matches)) {
-            return [];
-        }
-        return array_values(array_unique(array_map('mb_strtolower', $matches[0])));
-    }
-
-    // Remplace chaque mot interdit par autant d'étoiles que de lettres
-    public function masquer(string $texte): string
-    {
-        $pattern = $this->pattern();
-        if ($pattern === null) {
-            return $texte;
-        }
-        return preg_replace_callback($pattern, fn ($m) => str_repeat('*', mb_strlen($m[0])), $texte) ?? $texte;
-    }
-}
-
-// CRUD commentaire
-class CommentaireC
-{
-    public function addCommentaire(commentaire $commentaire): bool
-    {
-        try {
-            $query = getPDO()->prepare(
-                'INSERT INTO commentaire (id_publication, id_user, contenu, signale)
-                 VALUES (:id_publication, :id_user, :contenu, :signale)'
-            );
-            return $query->execute([
-                ':id_publication' => $commentaire->id_publication,
-                ':id_user'        => $commentaire->id_user,
-                ':contenu'        => $commentaire->contenu,
-                ':signale'        => $commentaire->signale,
-            ]);
-        } catch (PDOException $e) {
-            error_log('addCommentaire : ' . $e->getMessage());
-            return false;
-        }
-    }
-
-    public function getCommentaire(int $id): ?array
-    {
-        try {
-            $query = getPDO()->prepare('SELECT * FROM commentaire WHERE id_commentaire = :id');
-            $query->execute([':id' => $id]);
-            $commentaire = $query->fetch(PDO::FETCH_ASSOC);
-            return $commentaire ?: null;
-        } catch (PDOException $e) {
-            error_log('getCommentaire : ' . $e->getMessage());
-            return null;
-        }
-    }
-
-    public function updateCommentaire(commentaire $commentaire): bool
-    {
-        try {
-            $query = getPDO()->prepare('UPDATE commentaire SET contenu = :contenu, signale = :signale WHERE id_commentaire = :id');
-            return $query->execute([
-                ':contenu' => $commentaire->contenu,
-                ':signale' => $commentaire->signale,
-                ':id'      => $commentaire->id_commentaire,
-            ]);
-        } catch (PDOException $e) {
-            error_log('updateCommentaire : ' . $e->getMessage());
-            return false;
-        }
-    }
-
-    public function deleteCommentaire(int $id): bool
-    {
-        try {
-            $query = getPDO()->prepare('DELETE FROM commentaire WHERE id_commentaire = :id');
-            return $query->execute([':id' => $id]);
-        } catch (PDOException $e) {
-            error_log('deleteCommentaire : ' . $e->getMessage());
-            return false;
-        }
-    }
-
-    public function togglePinCommentaire(int $id): bool
-    {
-        try {
-            $query = getPDO()->prepare('UPDATE commentaire SET epingle = 1 - epingle WHERE id_commentaire = :id');
-            return $query->execute([':id' => $id]);
-        } catch (PDOException $e) {
-            error_log('togglePinCommentaire : ' . $e->getMessage());
-            return false;
-        }
-    }
-
-    public function setSignale(int $id, int $signale): bool
-    {
-        try {
-            $query = getPDO()->prepare('UPDATE commentaire SET signale = :signale WHERE id_commentaire = :id');
-            return $query->execute([':signale' => $signale, ':id' => $id]);
-        } catch (PDOException $e) {
-            error_log('setSignale (commentaire) : ' . $e->getMessage());
-            return false;
-        }
-    }
-
-    // INNER JOIN : commentaires en attente de modération (texte original) + titre de la publication
-    public function displaySignales(): array
-    {
-        try {
-            $query = getPDO()->prepare(
-                'SELECT c.id_commentaire, c.id_publication, c.id_user, c.contenu, c.date_commentaire,
-                        p.titre, p.signale AS publication_signale, u.nom, u.prenom, u.role
-                 FROM commentaire c
-                 INNER JOIN publication p ON c.id_publication = p.id_publication
-                 INNER JOIN user u ON c.id_user = u.id_user
-                 WHERE c.signale = 1
-                 ORDER BY c.date_commentaire ASC'
-            );
-            $query->execute();
-            return $query->fetchAll(PDO::FETCH_ASSOC);
-        } catch (PDOException $e) {
-            error_log('displaySignales : ' . $e->getMessage());
-            return [];
-        }
-    }
-
-    public function displayCommentaires(int $idPublication): array
-    {
-        try {
-            $query = getPDO()->prepare(
-                'SELECT c.id_commentaire, c.id_publication, c.id_user, c.contenu, c.date_commentaire, c.epingle, c.signale,
-                        p.titre, u.nom, u.prenom, u.role, u.photo_profil
-                 FROM commentaire c
-                 INNER JOIN publication p ON c.id_publication = p.id_publication
-                 INNER JOIN user u ON c.id_user = u.id_user
-                 WHERE p.id_publication = :id
-                 ORDER BY c.epingle DESC, c.date_commentaire ASC'
-            );
-            $query->execute([':id' => $idPublication]);
-            return $query->fetchAll(PDO::FETCH_ASSOC);
-        } catch (PDOException $e) {
-            error_log('displayCommentaires : ' . $e->getMessage());
-            return [];
-        }
-    }
-
-    // LEFT JOIN : tous les commentaires, même ceux dont la publication n'existe plus
-    // (found_publication_id = NULL => commentaire orphelin)
-    public function displayCommentairesLJ(): array
-    {
-        try {
-            $query = getPDO()->prepare(
-                'SELECT c.id_commentaire, c.contenu, c.date_commentaire, c.id_publication,
-                        p.id_publication AS found_publication_id, p.titre
-                 FROM commentaire c
-                 LEFT JOIN publication p ON c.id_publication = p.id_publication
-                 ORDER BY c.date_commentaire DESC'
-            );
-            $query->execute();
-            return $query->fetchAll(PDO::FETCH_ASSOC);
-        } catch (PDOException $e) {
-            error_log('displayCommentairesLJ : ' . $e->getMessage());
-            return [];
-        }
-    }
-}
-
 
 function sendJson(array $data, int $status = 200): never
 {
@@ -497,8 +274,13 @@ if ($requestedScript !== false && $requestedScript === __FILE__) {
             $userId = $user['id'] ?? 0;
             $isAdmin = ($user['role'] ?? '') === 'admin';
 
-            $publications = $publicationC->displayPublicationsRJ();
+            $publications = $publicationC->displayPublicationsRJ($userId);
             foreach ($publications as &$p) {
+                $p['nb_aime'] = (int) $p['nb_aime'];
+                $p['aime_par_moi'] = (int) $p['aime_par_moi'] === 1;
+                // on ne peut pas aimer sa propre publication ; l'auteur (et l'admin) voit qui l'a aimée
+                $p['can_like'] = $userId !== 0 && (int) $p['id_user'] !== $userId;
+                $p['can_see_likes'] = $userId !== 0 && ((int) $p['id_user'] === $userId || $isAdmin);
                 $p['can_edit'] = (int) $p['id_user'] === $userId;
                 $p['can_delete'] = (int) $p['id_user'] === $userId || $isAdmin;
                 $p['can_pin'] = $isAdmin;
@@ -612,6 +394,40 @@ if ($requestedScript !== false && $requestedScript === __FILE__) {
             $publicationC->togglePinPublication($id)
                 ? jsonResponse(200, true, $pinned ? 'Publication épinglée.' : 'Publication désépinglée.')
                 : jsonResponse(500, false, "Erreur lors de l'épinglage de la publication.");
+
+        // aimer / ne plus aimer une publication : tout utilisateur connecté (patient ou médecin),
+        // sauf l'auteur de la publication
+        case 'like':
+            $user = checkPost();
+            $id = postInt('id_publication');
+            $publication = $publicationC->getPublication($id);
+            if ($publication === null) {
+                jsonResponse(404, false, 'Publication introuvable.');
+            }
+            if ((int) $publication['id_user'] === $user['id']) {
+                jsonResponse(403, false, 'Vous ne pouvez pas aimer votre propre publication.');
+            }
+            $aimeC = new AimeC();
+            $aime = !$aimeC->aimeExiste($user['id'], $id);
+            $ok = $aime ? $aimeC->addAime($user['id'], $id) : $aimeC->deleteAime($user['id'], $id);
+            $ok ? sendJson(['success' => true, 'aime' => $aime, 'nb_aime' => $aimeC->countAime($id)])
+                : jsonResponse(500, false, "Erreur lors de l'enregistrement du j'aime.");
+
+        // « Aimé par… » : visible seulement par l'auteur de la publication et l'admin
+        case 'likes_list':
+            $user = current_authenticated_user();
+            if ($user === null) {
+                jsonResponse(401, false, 'Connectez-vous pour effectuer cette action.');
+            }
+            $id = (int) ($_GET['id_publication'] ?? 0);
+            $publication = $publicationC->getPublication($id);
+            if ($publication === null) {
+                jsonResponse(404, false, 'Publication introuvable.');
+            }
+            if ((int) $publication['id_user'] !== $user['id'] && $user['role'] !== 'admin') {
+                jsonResponse(403, false, "Seul l'auteur de la publication peut voir qui l'a aimée.");
+            }
+            sendJson(['success' => true, 'aimes' => (new AimeC())->displayAimes($id)]);
 
         case 'comment_add':
             $user = checkPost();

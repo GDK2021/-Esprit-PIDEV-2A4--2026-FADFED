@@ -187,14 +187,18 @@ async function loadPublications() {
 
 // Mosaïque : une petite carte pastel par publication (filtrée par catégorie)
 function renderPublications() {
-    const publications = currentFilter === 'tous'
-        ? allPublications
-        : allPublications.filter((p) => p.categorie === currentFilter);
+    let publications = allPublications;
+    if (currentFilter === 'aimees') {
+        publications = allPublications.filter((p) => p.aime_par_moi);
+    } else if (currentFilter !== 'tous') {
+        publications = allPublications.filter((p) => p.categorie === currentFilter);
+    }
     list.replaceChildren();
     if (publications.length === 0) {
-        list.appendChild(el('p', 'pub-empty', currentFilter === 'tous'
-            ? 'Aucune publication pour le moment.'
-            : 'Aucune publication dans cette catégorie.'));
+        let vide = 'Aucune publication dans cette catégorie.';
+        if (currentFilter === 'tous') vide = 'Aucune publication pour le moment.';
+        if (currentFilter === 'aimees') vide = 'Vous n’avez encore aimé aucune publication. Cliquez sur le cœur d’une publication pour la retrouver ici.';
+        list.appendChild(el('p', 'pub-empty', vide));
         return;
     }
     for (const publication of publications) {
@@ -254,14 +258,113 @@ function renderTile(p) {
         '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"'
         + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
         + '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>');
-    foot.appendChild(comments);
+    const counters = el('span', 'pub-tile-counters');
+    counters.append(likeButton(p), comments);
+    foot.appendChild(counters);
     tile.appendChild(foot);
 
-    // toute la carte est cliquable (sauf si on sélectionne du texte)
+    // toute la carte est cliquable (sauf le cœur, et sauf si on sélectionne du texte)
     tile.addEventListener('click', (event) => {
+        if (event.target.closest('.pub-like')) return;
         if (event.target !== open && window.getSelection().toString() === '') openPublication(p);
     });
     return tile;
+}
+
+// ---------- j'aime ----------
+
+const HEART_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2"'
+    + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+    + '<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+
+// Cœur + nombre de j'aime. Bouton (plein si déjà aimé) si on peut aimer ;
+// simple compteur pour un visiteur non connecté ou pour l'auteur de la publication.
+function likeButton(p) {
+    const button = el(p.can_like ? 'button' : 'span', 'pub-like');
+    button.dataset.id = p.id_publication;
+    button.insertAdjacentHTML('afterbegin', HEART_SVG);
+    button.appendChild(el('span', 'pub-like-count'));
+    if (p.can_like) {
+        button.type = 'button';
+        button.addEventListener('click', (event) => {
+            event.stopPropagation(); // ne pas ouvrir la publication
+            toggleLike(p);
+        });
+    }
+    updateLikeButton(button, p);
+    return button;
+}
+
+function updateLikeButton(button, p) {
+    button.classList.toggle('is-liked', p.aime_par_moi);
+    button.querySelector('.pub-like-count').textContent = String(p.nb_aime);
+    const label = `${p.nb_aime} j’aime`;
+    if (button.tagName === 'BUTTON') {
+        button.setAttribute('aria-pressed', p.aime_par_moi ? 'true' : 'false');
+        button.setAttribute('aria-label', (p.aime_par_moi ? 'Ne plus aimer' : 'Aimer') + ` la publication (${label})`);
+    } else {
+        button.setAttribute('aria-label', label);
+    }
+}
+
+async function toggleLike(p) {
+    const buttons = document.querySelectorAll(`.pub-like[data-id="${p.id_publication}"]`);
+    buttons.forEach((b) => { b.disabled = true; });
+    const data = await sendAction('like', { id_publication: p.id_publication });
+    buttons.forEach((b) => { b.disabled = false; });
+    if (!data.success) {
+        showError(data.message);
+        return;
+    }
+    p.aime_par_moi = data.aime;
+    p.nb_aime = data.nb_aime;
+    // met à jour le cœur sur la carte ET dans la fenêtre ouverte (sans tout recharger)
+    document.querySelectorAll(`.pub-like[data-id="${p.id_publication}"]`).forEach((b) => updateLikeButton(b, p));
+    // dans le filtre « Aimées », une publication qu'on n'aime plus disparaît de la liste
+    if (currentFilter === 'aimees') renderPublications();
+}
+
+// « Aimé par… » : l'auteur (ou l'admin) clique pour voir la liste des personnes
+function likesSection(p) {
+    const section = el('div', 'pub-likes');
+    if (p.nb_aime === 0) {
+        section.appendChild(el('p', 'pub-likes-empty', 'Personne n’a encore aimé cette publication.'));
+        return section;
+    }
+    const people = el('ul', 'pub-likes-list');
+    people.hidden = true;
+    const toggle = smallButton(`Voir qui a aimé (${p.nb_aime})`, 'pub-link', async () => {
+        if (!people.hidden) {
+            people.hidden = true;
+            toggle.textContent = `Voir qui a aimé (${p.nb_aime})`;
+            toggle.setAttribute('aria-expanded', 'false');
+            return;
+        }
+        toggle.disabled = true;
+        let data;
+        try {
+            const response = await fetch(`${API}?action=likes_list&id_publication=${p.id_publication}`, { credentials: 'same-origin' });
+            data = await response.json();
+        } catch (error) {
+            data = { success: false, message: 'Impossible de contacter le serveur.' };
+        }
+        toggle.disabled = false;
+        if (!data.success) {
+            showError(data.message);
+            return;
+        }
+        people.replaceChildren(...data.aimes.map((u) => {
+            const li = el('li', 'pub-likes-item');
+            li.append(avatar(u), el('strong', '', authorName(u)), el('span', '', formatDate(u.date_aime)));
+            return li;
+        }));
+        people.hidden = false;
+        toggle.textContent = 'Masquer la liste';
+        toggle.setAttribute('aria-expanded', 'true');
+    });
+    toggle.setAttribute('aria-expanded', 'false');
+    section.append(toggle, people);
+    return section;
 }
 
 function openPublication(p) {
@@ -320,6 +423,8 @@ function renderPublication(p) {
     card.appendChild(title);
     card.appendChild(categoryBadge(p));
     card.appendChild(el('p', 'pub-content', p.contenu));
+    card.appendChild(likeButton(p));
+    if (p.can_see_likes) card.appendChild(likesSection(p));
 
     // actions sur la publication
     if (p.can_edit || p.can_delete || p.can_pin) {

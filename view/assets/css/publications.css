@@ -813,3 +813,130 @@
     margin-top: 14px;
     text-decoration: none;
 }
+
+/* ---------- j'aime ---------- */
+
+/* cœur + commentaires côte à côte dans le pied de carte */
+.pub-tile-counters {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pub-like {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border: 1.5px solid color-mix(in srgb, var(--coral) 45%, transparent);
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.pub-like svg {
+    fill: none;
+    color: var(--coral);
+    transition: transform 150ms ease;
+}
+
+button.pub-like {
+    cursor: pointer;
+    transition: background 150ms ease, transform 150ms ease;
+}
+
+button.pub-like:hover {
+    background: color-mix(in srgb, var(--coral) 15%, var(--white));
+    transform: translateY(-1px);
+}
+
+button.pub-like:focus-visible {
+    outline: 3px solid rgba(127, 179, 213, .7);
+    outline-offset: 2px;
+}
+
+button.pub-like:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+/* déjà aimé : cœur plein */
+.pub-like.is-liked {
+    border-color: var(--coral);
+    background: color-mix(in srgb, var(--coral) 18%, var(--white));
+}
+
+.pub-like.is-liked svg {
+    fill: currentColor;
+    transform: scale(1.1);
+}
+
+/* dans la fenêtre d'une publication */
+.pub-item > .pub-like {
+    margin: 4px 0 12px;
+    font-size: .88rem;
+}
+
+/* filtre « Aimées » */
+.pub-filter-aimees {
+    --cat: var(--coral);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pub-filter-aimees svg {
+    color: var(--coral);
+}
+
+.pub-filter-aimees.is-active {
+    color: var(--white);
+}
+
+.pub-filter-aimees.is-active svg {
+    color: var(--white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pub-like svg,
+    button.pub-like {
+        transition: none;
+    }
+}
+
+/* « Aimé par… » (visible par l'auteur de la publication) */
+.pub-likes {
+    margin: 0 0 14px;
+}
+
+.pub-likes-empty {
+    margin: 0;
+    color: rgba(61, 79, 102, .65);
+    font-size: .85rem;
+}
+
+.pub-likes-list {
+    display: grid;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 12px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--coral) 10%, var(--white));
+    list-style: none;
+}
+
+.pub-likes-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: .88rem;
+}
+
+.pub-likes-item span:last-child {
+    margin-left: auto;
+    color: rgba(61, 79, 102, .6);
+    font-size: .78rem;
+}
