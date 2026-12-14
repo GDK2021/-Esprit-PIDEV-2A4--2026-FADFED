@@ -1,5 +1,4 @@
 <?php
-declare(strict_types=1);
 
 require_once __DIR__ . '/userControl.php';
 require_once __DIR__ . '/../model/publication.php';

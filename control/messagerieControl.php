@@ -1,5 +1,4 @@
 <?php
-declare(strict_types=1);
 
 // Messagerie privée patient <-> médecin, via l'API externe TalkJS.
 // Le navigateur appelle CE fichier avec fetch ; seul le PHP connaît la clé secrète.
