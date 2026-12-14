@@ -1,0 +1,294 @@
+/* ---------- messagerie flottante (bas à droite, style Instagram PC) ---------- */
+
+.msgw {
+    position: fixed;
+    right: 24px;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+/* barre fermée */
+.msgw-barre {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 220px;
+    padding: 13px 20px;
+    border: 1px solid rgba(61, 79, 102, .12);
+    border-bottom: 0;
+    border-radius: 18px 18px 0 0;
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 800;
+    box-shadow: 0 -6px 24px rgba(61, 79, 102, .12);
+    cursor: pointer;
+}
+
+.msgw-barre:hover {
+    background: var(--cream);
+}
+
+/* pastille rouge : nombre de messages non lus */
+.msgw-pastille {
+    min-width: 22px;
+    margin-left: auto;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--coral);
+    color: var(--white);
+    font-size: .75rem;
+    text-align: center;
+}
+
+/* panneau ouvert */
+.msgw-panneau {
+    display: flex;
+    flex-direction: column;
+    width: 360px;
+    height: min(500px, calc(100vh - 100px));
+    overflow: hidden;
+    border: 1px solid rgba(61, 79, 102, .12);
+    border-bottom: 0;
+    border-radius: 18px 18px 0 0;
+    background: var(--white);
+    box-shadow: 0 -8px 40px rgba(61, 79, 102, .18);
+}
+
+.msgw-panneau[hidden],
+.msgw-barre[hidden],
+.msgw-fil[hidden],
+.msgw-liste[hidden],
+.msgw-form[hidden],
+.msgw-icone[hidden],
+.msgw-erreur[hidden],
+.msgw-pastille[hidden] {
+    display: none;
+}
+
+.msgw-entete {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 12px 12px 18px;
+    border-bottom: 1px solid rgba(61, 79, 102, .1);
+}
+
+.msgw-entete h2 {
+    flex: 1;
+    overflow: hidden;
+    margin: 0;
+    font-size: 1rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.msgw-icone {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.msgw-icone:hover {
+    background: var(--mist);
+}
+
+.msgw-erreur {
+    margin: 10px 12px 0;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(244, 184, 160, .25);
+    color: #854b41;
+    font-size: .85rem;
+}
+
+/* vue 1 : liste des conversations */
+.msgw-liste {
+    flex: 1;
+    overflow-y: auto;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+}
+
+.msgw-conv {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.msgw-conv:hover {
+    background: var(--cream);
+}
+
+.msgw-avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--blue);
+    font-weight: 800;
+}
+
+.msgw-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.msgw-conv-texte {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.msgw-conv-texte span {
+    overflow: hidden;
+    color: rgba(61, 79, 102, .65);
+    font-size: .85rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* conversation avec des messages non lus : texte en gras + point bleu */
+.msgw-conv.non-lu .msgw-conv-texte span {
+    color: var(--ink);
+    font-weight: 800;
+}
+
+.msgw-conv.non-lu::after {
+    content: "";
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--blue);
+}
+
+.msgw-vide {
+    padding: 24px 16px;
+    color: rgba(61, 79, 102, .6);
+    font-size: .88rem;
+    text-align: center;
+}
+
+/* vue 2 : le fil de messages */
+.msgw-fil {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    padding: 14px;
+}
+
+/* bulles : l'autre à gauche (gris), moi à droite (bleu) */
+.msgw-bulle {
+    align-self: flex-start;
+    max-width: 78%;
+    margin: 0;
+    padding: 8px 13px;
+    border-radius: 18px 18px 18px 5px;
+    background: var(--mist);
+    color: var(--ink);
+    font-size: .92rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.msgw-bulle.moi {
+    align-self: flex-end;
+    border-radius: 18px 18px 5px 18px;
+    background: var(--blue);
+}
+
+.msgw-bulle small {
+    display: block;
+    margin-top: 2px;
+    opacity: .6;
+    font-size: .7rem;
+}
+
+.msgw-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid rgba(61, 79, 102, .1);
+}
+
+.msgw-form input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 14px;
+    border: 1px solid rgba(61, 79, 102, .17);
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--ink);
+    font: inherit;
+    font-size: .92rem;
+}
+
+.msgw-form input[type="text"]:focus-visible,
+.msgw-barre:focus-visible,
+.msgw-icone:focus-visible,
+.msgw-conv:focus-visible,
+.msgw-envoyer:focus-visible {
+    outline: 3px solid rgba(127, 179, 213, .7);
+    outline-offset: 1px;
+}
+
+.msgw-envoyer {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--white);
+    cursor: pointer;
+}
+
+.msgw-envoyer:hover {
+    background: #2f4055;
+}
+
+/* téléphone : le panneau prend toute la largeur */
+@media (max-width: 560px) {
+    .msgw {
+        right: 0;
+        left: 0;
+        align-items: stretch;
+    }
+
+    .msgw-panneau {
+        width: 100%;
+        height: calc(100vh - 70px);
+    }
+}
