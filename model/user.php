@@ -85,9 +85,9 @@ class admin extends user{
 )
     {
 
+        parent::__construct($id_user, $nom, $prenom, $age, $genre, $bloodtype, $role, $email, $pseudo, $login, $mdp, $num_telephone, $date_inscription);
         $this->niveau_acces = $niveau_acces;
         $this->id_admin = $id_admin;
-        parent::__construct($id_user , $nom  , $prenom , $age , $genre , $bloodtype , $role , $email , $pseudo );
     }
 
 }

@@ -1,1 +1,13 @@
+# Configuration locale (cles API, identifiants)
 control/talkjs_config.php
+
+# Photos de profil envoyees par les utilisateurs
+view/assets/uploads/profiles/*
+!view/assets/uploads/profiles/.gitkeep
+
+# Fichiers d'editeur et de systeme
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
