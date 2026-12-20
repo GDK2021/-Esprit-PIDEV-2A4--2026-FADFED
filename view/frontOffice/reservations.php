@@ -99,6 +99,6 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
         </form>
     </dialog>
     <script src="../assets/js/action-confirm.js?v=20261206-1" defer></script>
-    <script src="../assets/js/pharmacy-reservations.js?v=20261208-3" defer></script>
+    <script src="../assets/js/pharmacy-reservations.js?v=20261208-4" defer></script>
 </body>
 </html>

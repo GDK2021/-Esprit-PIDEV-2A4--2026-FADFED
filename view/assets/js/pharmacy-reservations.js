@@ -180,13 +180,16 @@ async function loadReservations(clearMessage = true) {
 }
 
 pendingReservationsToggle.addEventListener("click", () => {
-    const expanded = pendingReservationsToggle.getAttribute("aria-expanded") !== "true";
+    const expanded = pendingReservationsPanel.hidden;
     pendingReservationsPanel.hidden = !expanded;
     pendingReservationsToggle.setAttribute("aria-expanded", String(expanded));
     pendingReservationsToggle.setAttribute(
         "aria-label",
         `${expanded ? "Masquer" : "Afficher"} les réservations expirées à traiter`
     );
+    if (expanded) {
+        pendingReservationsPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
 });
 
 activeReservationRows.addEventListener("click", async event => {
