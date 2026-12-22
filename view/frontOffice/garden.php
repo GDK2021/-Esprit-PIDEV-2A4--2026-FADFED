@@ -20,6 +20,15 @@ ob_start();
 
     <section id="daily-card" class="daily-card" aria-label="Progression du jour" aria-live="polite"></section>
 
+    <section id="daily-card" class="daily-card" aria-label="Progression du jour" aria-live="polite">
+        <ol class="daily-steps">
+            <li id="daily-step-suivi" data-n="1"><span class="daily-dot" aria-hidden="true"></span>Suivi du jour</li>
+            <li id="daily-step-arbre" data-n="2"><span class="daily-dot" aria-hidden="true"></span>Arbre du jour</li>
+        </ol>
+        <p id="daily-text" class="daily-text"></p>
+        <a id="daily-link" class="garden-button" href="suivi.php" hidden>Remplir mon suivi →</a>
+    </section>
+
     <div class="garden-layout">
         <div class="garden-board-card">
             <div class="garden-board-head">

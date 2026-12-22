@@ -28,7 +28,8 @@ ob_start();
             </div>
 
             <fieldset class="garden-field suivi-mood">
-                <legend>Humeur</legend>
+                <legend data-q="humeur">Humeur</legend>
+                <small class="garden-question-hint" data-q-aide="humeur"></small>
                 <div class="suivi-mood-options">
                     <label><input type="radio" name="humeur" value="1" required><span aria-hidden="true">😞</span><small>Très bas</small></label>
                     <label><input type="radio" name="humeur" value="2"><span aria-hidden="true">🙁</span><small>Bas</small></label>
@@ -40,12 +41,12 @@ ob_start();
 
             <div class="garden-field-row">
                 <div class="garden-field">
-                    <label for="heures_sommeil">Heures de sommeil</label>
-                    <input id="heures_sommeil" name="heures_sommeil" type="number" min="0" max="24" step="0.5" placeholder="ex. 7.5">
+                    <label for="heures_sommeil" data-q="sommeil">Heures de sommeil</label>
+                    <input id="heures_sommeil" name="heures_sommeil" type="number" min="0" max="24" step="0.5" placeholder="ex. 7.5" data-q-aide="sommeil">
                 </div>
                 <div class="garden-field">
-                    <label for="eau_verres">Verres d’eau</label>
-                    <input id="eau_verres" name="eau_verres" type="number" min="0" max="30" step="1" placeholder="ex. 6">
+                    <label for="eau_verres" data-q="eau">Verres d’eau</label>
+                    <input id="eau_verres" name="eau_verres" type="number" min="0" max="30" step="1" placeholder="ex. 6" data-q-aide="eau">
                 </div>
             </div>
 
@@ -59,9 +60,11 @@ ob_start();
             </div>
 
             <div class="garden-field">
-                <label for="note">Note (facultatif)</label>
-                <textarea id="note" name="note" rows="3" maxlength="500" placeholder="Comment s’est passée votre journée ?"></textarea>
+                <label for="note" data-q="note">Note (facultatif)</label>
+                <textarea id="note" name="note" rows="3" maxlength="500" placeholder="Comment s’est passée votre journée ?" data-q-aide="note"></textarea>
             </div>
+
+            <p class="garden-hint">Pour débloquer l’arbre du jour : humeur, sommeil et verres d’eau d’aujourd’hui sont requis.</p>
 
             <button type="submit" id="suivi-save" class="garden-button">Enregistrer</button>
         </form>

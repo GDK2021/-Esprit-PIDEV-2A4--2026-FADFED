@@ -104,7 +104,6 @@ CREATE TABLE IF NOT EXISTS `map` (
     CONSTRAINT fk_map_type   FOREIGN KEY (id_type) REFERENCES tree_type (id_type)  ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Suivi personnel : une entrée par utilisateur et par jour.
 CREATE TABLE IF NOT EXISTS suivi_perso (
     id_suivi       INT AUTO_INCREMENT PRIMARY KEY,
     id_user        INT          NOT NULL,
@@ -120,7 +119,7 @@ CREATE TABLE IF NOT EXISTS suivi_perso (
     CONSTRAINT uq_suivi_user_day UNIQUE (id_user, date_suivi),
     CONSTRAINT fk_suivi_user FOREIGN KEY (id_user)
         REFERENCES user (id_user) ON DELETE CASCADE,
-    -- si l'arbre est retiré, l'entrée du suivi est conservée (lien mis à NULL)
+
     CONSTRAINT fk_suivi_case FOREIGN KEY (id_case)
         REFERENCES `map` (id_case) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
