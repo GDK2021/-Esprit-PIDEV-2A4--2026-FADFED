@@ -584,7 +584,9 @@ function startEditPublication(p) {
 }
 
 async function deletePublication(p) {
-    if (!confirm(`Supprimer la publication « ${p.titre} » et tous ses commentaires ?`)) return;
+    if (!await window.confirmAction(`Supprimer la publication « ${p.titre} » et tous ses commentaires ?`, {
+        title: 'Supprimer la publication', confirmLabel: 'Supprimer', danger: true,
+    })) return;
     const data = await sendAction('delete', { id_publication: p.id_publication });
     if (data.success) {
         showToast('Publication supprimée.');
@@ -633,7 +635,9 @@ function startEditCommentaire(c, body, text, actions) {
 }
 
 async function deleteCommentaire(c) {
-    if (!confirm('Supprimer ce commentaire ?')) return;
+    if (!await window.confirmAction('Supprimer ce commentaire ?', {
+        title: 'Supprimer le commentaire', confirmLabel: 'Supprimer', danger: true,
+    })) return;
     const data = await sendAction('comment_delete', { id_commentaire: c.id_commentaire });
     if (data.success) {
         showToast('Commentaire supprimé.');

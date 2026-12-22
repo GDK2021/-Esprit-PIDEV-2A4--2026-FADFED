@@ -275,7 +275,9 @@ function ligneCommentaires(p) {
 async function supprimerPublication(p, btn) {
     const nb = Number(p.nb_commentaires);
     const suite = nb > 0 ? ` et ses ${nb} commentaire(s)` : '';
-    if (!confirm(`Supprimer définitivement « ${p.titre} »${suite} ?`)) return;
+    if (!await window.confirmAction(`Supprimer définitivement « ${p.titre} »${suite} ?`, {
+        title: 'Supprimer la publication', confirmLabel: 'Supprimer', danger: true,
+    })) return;
     btn.disabled = true;
     const data = await sendAction('delete', { id_publication: p.id_publication });
     if (data.success) {
@@ -291,7 +293,9 @@ async function supprimerPublication(p, btn) {
 }
 
 async function supprimerCommentaire(c, btn) {
-    if (!confirm(`Supprimer le commentaire de ${authorName(c)} ?`)) return;
+    if (!await window.confirmAction(`Supprimer le commentaire de ${authorName(c)} ?`, {
+        title: 'Supprimer le commentaire', confirmLabel: 'Supprimer', danger: true,
+    })) return;
     btn.disabled = true;
     const data = await sendAction('comment_delete', { id_commentaire: c.id_commentaire });
     if (data.success) {
@@ -477,7 +481,9 @@ motsForm.addEventListener('submit', async (e) => {
 });
 
 async function retirerMot(m, btn) {
-    if (!confirm(`Retirer « ${m.mot} » des mots interdits ?`)) return;
+    if (!await window.confirmAction(`Retirer « ${m.mot} » des mots interdits ?`, {
+        title: 'Retirer le mot interdit', confirmLabel: 'Retirer', danger: true,
+    })) return;
     btn.disabled = true;
     const data = await sendAction('mot_delete', { id_mot: m.id_mot });
     if (data.success) {
