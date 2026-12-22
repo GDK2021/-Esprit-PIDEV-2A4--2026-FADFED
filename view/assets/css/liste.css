@@ -35,17 +35,56 @@ h2 {
     margin-bottom: 22px;
 }
 
+<<<<<<< HEAD
 .advanced-filters {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
     margin-bottom: 18px;
+=======
+.filters-form {
+    margin-bottom: 18px;
+}
+
+.primary-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    gap: 12px;
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     padding: 18px;
     border: 1px solid rgba(61, 79, 102, .1);
     border-radius: 14px;
     background: var(--cream);
 }
 
+<<<<<<< HEAD
+=======
+.advanced-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+    padding: 18px;
+    border: 1px solid rgba(61, 79, 102, .1);
+    border-radius: 14px;
+    background: var(--cream);
+}
+
+.advanced-filters[hidden] {
+    display: none;
+}
+
+.filter-toggle {
+    align-self: end;
+}
+
+.filter-count {
+    display: block;
+    margin-top: 8px;
+    text-align: right;
+}
+
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 .filter-field {
     min-width: 0;
     display: flex;
@@ -171,6 +210,35 @@ button.del {
     transition: background 200ms ease, color 200ms ease;
 }
 
+<<<<<<< HEAD
+=======
+.row-actions {
+    display: flex;
+    gap: 8px;
+}
+
+button.edit {
+    width: 40px;
+    height: 40px;
+    min-height: 0;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    border: 1px solid #477f9d;
+    border-radius: 12px;
+    background: var(--white);
+    color: #477f9d;
+    transition: background 200ms ease, color 200ms ease;
+}
+
+button.edit:hover,
+button.edit:focus-visible {
+    background: #477f9d;
+    color: var(--white);
+    transform: none;
+}
+
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 button.del svg .del-lid {
     transform-origin: 4px 7px;
     transition: transform 250ms cubic-bezier(.3, 1.6, .6, 1);
@@ -249,6 +317,24 @@ th {
     color: rgba(61, 79, 102, .68);
 }
 
+<<<<<<< HEAD
+=======
+.role-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: .76rem;
+    font-weight: 800;
+}
+
+.role-pharmacien {
+    border: 1px solid rgba(81, 135, 93, .2);
+    background: rgba(156, 197, 161, .18);
+    color: #426d49;
+}
+
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 .msg {
     margin-top: 14px;
     font-weight: 600;
@@ -317,6 +403,53 @@ dialog::backdrop {
     background: rgba(61, 79, 102, .45);
 }
 
+<<<<<<< HEAD
+=======
+.action-confirm-dialog {
+    width: min(460px, calc(100% - 32px));
+    padding: 26px;
+}
+
+.action-confirm-dialog h2 {
+    margin: 0 0 12px;
+}
+
+.action-confirm-dialog p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.action-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.action-confirm-button {
+    min-height: 42px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.action-confirm-button.secondary {
+    border: 1px solid rgba(61, 79, 102, .2);
+    background: #fff;
+    color: var(--ink);
+}
+
+.action-confirm-button.danger {
+    background: #9a4939;
+}
+
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 .grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -329,10 +462,25 @@ dialog::backdrop {
     gap: 4px;
 }
 
+<<<<<<< HEAD
+=======
+.field[hidden] {
+    display: none;
+}
+
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 .field.full {
     grid-column: 1 / -1;
 }
 
+<<<<<<< HEAD
+=======
+.pharmacist-fields h3 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 label {
     color: var(--ink);
     font-weight: 700;
@@ -363,11 +511,22 @@ select.invalid {
         flex-direction: column;
     }
 
+<<<<<<< HEAD
+=======
+    .primary-filters,
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     .advanced-filters {
         grid-template-columns: 1fr;
         padding: 14px;
     }
 
+<<<<<<< HEAD
+=======
+    .filter-toggle {
+        justify-self: start;
+    }
+
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     .filter-actions {
         align-items: stretch;
         flex-direction: column;

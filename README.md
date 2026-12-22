@@ -8,18 +8,32 @@ Projet réalisé dans le cadre du PIDEV 2A4 (Esprit, 2026).
 
 **Front-office (utilisateurs)**
 - Page d'accueil avec présentation et ressources
+<<<<<<< HEAD
 - Inscription d'un compte *patient* ou *professionnel*
 - Connexion et déconnexion
 - Page profil : modification des informations personnelles et de la photo de profil (JPEG, PNG ou WebP, 2 Mo maximum)
 - Mon jardin : plateau 8×8 sur lequel planter des arbres
 - Mon suivi : humeur, sommeil et hydratation au quotidien
 - Exercices (lien « Exercices » dans la barre de navigation, à côté de « Mon suivi ») : catalogue filtrable par catégorie d'exercices guidés, séance avec minuteur (la série ne se termine que lorsque le temps est écoulé), historique des séances réalisées ; les administrateurs et professionnels créent et gèrent les exercices
+=======
+- Inscription d'un compte *patient*, *professionnel* ou *pharmacien*
+- Connexion et déconnexion
+- Page profil : modification des informations personnelles et de la photo de profil (JPEG, PNG ou WebP, 2 Mo maximum)
+- Espace pharmacien : création de la pharmacie, gestion du stock par arrivages datés après approbation, alertes de péremption, acceptation ou refus des réservations en cours et traitement des réservations expirées
+- Recherche de médicaments, optimisation du nombre de pharmacies, réservation de 30 minutes et itinéraire Google Maps
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 
 **Back-office (administrateurs)**
 - Connexion réservée aux comptes `admin`
 - Liste des utilisateurs
 - Ajout et suppression d'utilisateurs (un admin ne peut pas supprimer son propre compte)
+<<<<<<< HEAD
 - Gestion exercices (menu latéral, sous « Gestion des publications ») : CRUD des exercices et des catégories ; une catégorie qui contient des exercices ne peut pas être supprimée
+=======
+- Modification/suppression des réservations et des arrivages (quantité et péremption) depuis la fiche de chaque pharmacie
+- Suivi admin des récupérations après expiration des réservations, avec restitution du stock si le client n’est pas venu
+- Approbation ou refus des nouvelles pharmacies
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 
 ## Technologies
 
@@ -33,19 +47,32 @@ Projet réalisé dans le cadre du PIDEV 2A4 (Esprit, 2026).
 FADFED/
 ├── control/                 Contrôleur et logique serveur
 │   ├── userControl.php      Contrôleur unique : session, connexion PDO, actions HTTP
+<<<<<<< HEAD
 │   ├── gardenControl.php    Jardin (table map) et suivi personnel (table suivi_perso)
 │   ├── categorieControl.php Catégories (table categorie) : CRUD admin, nom unique
 │   ├── exerciceControl.php  Exercices (table exercice) et séances (table seance_realisee), minuteur côté serveur
+=======
+│   ├── pharmacyControl.php  Pharmacies, stock, recherche et réservations
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 │   ├── shema.sql            Schéma de la base de données
 │   ├── migrations/          Migrations SQL
 │   └── README.md            Détail du contrôleur et des sessions
 ├── model/
+<<<<<<< HEAD
 │   └── user.php             Classes user et admin
 └── view/
     ├── layout.php           Gabarit commun des pages
     ├── includes/            En-tête, barre de navigation, pied de page
     ├── frontOffice/         Accueil, connexion, inscription, profil
     ├── BackOffice/          Connexion admin et gestion des utilisateurs
+=======
+│   └── user.php             Classes user, admin et Pharmacien
+└── view/
+    ├── layout.php           Gabarit commun des pages
+    ├── includes/            En-tête, barre de navigation, pied de page
+    ├── frontOffice/         Accueil, connexion, inscription, profil, stock et recherche
+    ├── BackOffice/          Connexion admin, gestion des utilisateurs et validation des pharmacies
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     └── assets/              CSS, JavaScript, images et photos de profil
 ```
 
@@ -82,6 +109,7 @@ Les vues incluent aussi `userControl.php` pour utiliser les fonctions de session
    C:\xampp\mysql\bin\mysql.exe -u root web_app < .\control\migrations\add_photo_profil.sql
    ```
 
+<<<<<<< HEAD
 6. Base déjà créée avec l'ancienne table `exercice` (colonne `type_exercice`) : appliquer une fois la migration catégories :
 
    ```powershell
@@ -89,6 +117,33 @@ Les vues incluent aussi `userControl.php` pour utiliser les fonctions de session
    ```
 
 7. Créer un compte administrateur (le mot de passe est demandé puis haché) :
+=======
+6. Installer les tables de pharmacies, médicaments, stocks et réservations :
+
+   ```powershell
+   C:\xampp\mysql\bin\mysql.exe -u root web_app < .\control\migrations\add_pharmacy_reservation.sql
+   ```
+
+7. Ajouter le suivi des arrivages et des dates de péremption. Le stock déjà présent sera marqué « date inconnue » et devra être reclassé depuis l’espace pharmacien avant de pouvoir être réservé :
+
+   ```powershell
+   C:\xampp\mysql\bin\mysql.exe -u root web_app < .\control\migrations\add_stock_arrivals.sql
+   ```
+
+8. Ajouter le suivi de récupération par pharmacie. Les anciennes réservations expirées seront marquées « non récupérées », car leur stock a déjà été restitué par l’ancien fonctionnement :
+
+   ```powershell
+   C:\xampp\mysql\bin\mysql.exe -u root web_app < .\control\migrations\add_reservation_pickup_status.sql
+   ```
+
+9. Ajouter les états d’acceptation et de refus des réservations par les pharmaciens :
+
+   ```powershell
+   C:\xampp\mysql\bin\mysql.exe -u root web_app < .\control\migrations\add_pharmacist_reservation_status.sql
+   ```
+
+10. Créer un compte administrateur (le mot de passe est demandé puis haché) :
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 
    ```powershell
    C:\xampp\php\php.exe .\control\userControl.php create_admin admin
@@ -102,6 +157,7 @@ Les vues incluent aussi `userControl.php` pour utiliser les fonctions de session
 | Inscription | http://localhost/FADFED/view/frontOffice/register.php |
 | Connexion | http://localhost/FADFED/view/frontOffice/login.php |
 | Profil | http://localhost/FADFED/view/frontOffice/profile.php |
+<<<<<<< HEAD
 | Mon jardin | http://localhost/FADFED/view/frontOffice/garden.php |
 | Mon suivi | http://localhost/FADFED/view/frontOffice/suivi.php |
 | Connexion admin | http://localhost/FADFED/view/BackOffice/login.php |
@@ -124,6 +180,17 @@ Pour une base existante, appliquer une fois la migration :
 ```powershell
 C:\xampp\mysql\bin\mysql.exe -u root web_app < .\control\migrations\add_garden_tables.sql
 ```
+=======
+| Recherche et réservation de médicaments | http://localhost/FADFED/view/frontOffice/commande.php |
+| Gestion du stock pharmacien | http://localhost/FADFED/view/frontOffice/pharmacien.php |
+| Gestion des utilisateurs | http://localhost/FADFED/view/BackOffice/liste.php |
+| Validation des pharmacies | http://localhost/FADFED/view/BackOffice/pharmacies.php |
+
+Tous les utilisateurs se connectent depuis la même page. Après connexion, les comptes administrateur sont dirigés vers le back-office et les autres comptes vers le front-office.
+Les pharmacies nouvellement inscrites ne sont visibles dans les recherches qu'après approbation par un administrateur. Le pharmacien peut accepter une réservation en cours ou la refuser; un refus restitue immédiatement les quantités de sa pharmacie. Une réservation acceptée bloque le stock pendant 30 minutes. À son expiration, le stock reste bloqué jusqu’à la décision du pharmacien ou de l’administrateur sur la récupération, prise séparément pour chaque pharmacie : « récupérée » conserve le stock déduit, « non récupérée » le restitue.
+
+Le planificateur cherche exactement la plus petite combinaison de pharmacies pour les médicaments sélectionnés; la distance sert à départager/prioriser les pharmacies lorsque la position est autorisée.
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 
 ## Sécurité
 
@@ -131,6 +198,7 @@ C:\xampp\mysql\bin\mysql.exe -u root web_app < .\control\migrations\add_garden_t
 - Requêtes préparées PDO contre les injections SQL
 - Validation des données côté serveur (et pas seulement en JavaScript)
 - Cookie de session `HttpOnly` et `SameSite=Lax`, identifiant de session renouvelé à la connexion
+<<<<<<< HEAD
 - Jeton CSRF pour la mise à jour du profil
 - Opérations de gestion des utilisateurs réservées aux administrateurs
 
@@ -202,3 +270,9 @@ Si le projet est placé dans `C:\\xampp\\htdocs\\FADFED_projet_corrige_rendez_vo
 - `http://localhost/FADFED_projet_corrige_rendez_vous/yes/view/frontOffice/rendezVousPro.php`
 
 Le nom du dossier parent peut être différent : les chemins des scripts et des contrôleurs sont calculés automatiquement depuis la page ouverte.
+=======
+- Jeton CSRF pour l'inscription, le profil, le stock et les réservations
+- Opérations de gestion des utilisateurs réservées aux administrateurs
+
+Plus de détails sur le contrôleur, les sessions et le compte de test : [control/README.md](control/README.md).
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967

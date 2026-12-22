@@ -11,6 +11,70 @@ function showProfileMessage(message, success) {
     profileMessage.hidden = false;
 }
 
+<<<<<<< HEAD
+=======
+function setProfileFieldError(field, message) {
+    let error = document.getElementById(`${field.id}-error`);
+    if (!error) {
+        error = document.createElement("small");
+        error.id = `${field.id}-error`;
+        error.className = "field-error";
+        error.setAttribute("aria-live", "polite");
+        field.insertAdjacentElement("afterend", error);
+    }
+    error.textContent = message;
+    error.hidden = message === "";
+    if (message) {
+        field.setAttribute("aria-invalid", "true");
+        field.setAttribute("aria-describedby", error.id);
+    } else {
+        field.removeAttribute("aria-invalid");
+        field.removeAttribute("aria-describedby");
+    }
+}
+
+function validateProfileField(field) {
+    const value = field.value.trim();
+    let message = "";
+    switch (field.name) {
+        case "nom":
+        case "prenom":
+            if (!/^[\p{L}' -]{2,50}$/u.test(value)) message = "Saisissez entre 2 et 50 lettres.";
+            break;
+        case "age":
+            if (!/^\d+$/.test(value) || Number(value) > 120) {
+                message = "Saisissez un âge entier entre 0 et 120.";
+            }
+            break;
+        case "genre":
+            if (!["Homme", "Femme"].includes(value)) message = "Choisissez un genre.";
+            break;
+        case "bloodtype":
+            if (!["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].includes(value)) {
+                message = "Choisissez un groupe sanguin.";
+            }
+            break;
+        case "email":
+            if (value.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                message = "Saisissez une adresse e-mail valide.";
+            }
+            break;
+        case "num_telephone":
+            if (!/^\d{8}$/.test(value)) message = "Le téléphone doit contenir exactement 8 chiffres.";
+            break;
+        case "pseudo":
+        case "login":
+            if (!/^[\w.-]{3,30}$/.test(value)) {
+                message = "Utilisez 3 à 30 caractères : lettres, chiffres, point ou tiret.";
+            }
+            break;
+    }
+
+    setProfileFieldError(field, message);
+    return message === "";
+}
+
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 function renderPhoto(photoPath, pseudo) {
     const initial = pseudo.trim().charAt(0).toUpperCase() || "?";
     const imageUrl = selectedPhotoPreviewUrl || (photoPath ? `../${photoPath}` : null);
@@ -86,10 +150,32 @@ photoInput.addEventListener("change", () => {
     renderPhoto(null, profileForm.elements.pseudo.value);
 });
 
+<<<<<<< HEAD
 profileForm.addEventListener("submit", async event => {
     event.preventDefault();
     profileMessage.hidden = true;
     if (!profileForm.reportValidity()) return;
+=======
+profileForm.querySelectorAll(".profile-fields input, .profile-fields select").forEach(field => {
+    field.addEventListener("blur", () => validateProfileField(field));
+    field.addEventListener("input", () => {
+        if (field.hasAttribute("aria-invalid")) validateProfileField(field);
+    });
+    field.addEventListener("change", () => validateProfileField(field));
+});
+
+profileForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    profileMessage.hidden = true;
+    let firstInvalidField = null;
+    for (const field of profileForm.querySelectorAll(".profile-fields input, .profile-fields select")) {
+        if (!validateProfileField(field) && firstInvalidField === null) firstInvalidField = field;
+    }
+    if (firstInvalidField) {
+        firstInvalidField.focus();
+        return;
+    }
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 
     const saveButton = document.getElementById("profile-save");
     saveButton.disabled = true;
