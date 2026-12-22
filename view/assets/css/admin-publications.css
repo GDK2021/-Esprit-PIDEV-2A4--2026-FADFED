@@ -359,6 +359,17 @@ button.danger:hover {
     color: var(--white);
 }
 
+/* bouton rouge du popup de confirmation : texte blanc, toujours lisible */
+.action-confirm-button.danger,
+.action-confirm-button.danger:hover {
+    border: 0;
+    color: var(--white);
+}
+
+.action-confirm-button.danger:hover {
+    background: #7f3a2d;
+}
+
 .check-badge {
     display: inline-block;
     margin-right: 8px;

@@ -1,6 +1,5 @@
 <?php
 
-
 $adminProfileStatement = getPDO()->prepare('SELECT pseudo, photo_profil FROM user WHERE id_user = :id');
 $adminProfileStatement->execute([':id' => $authenticatedUser['id']]);
 $adminProfile = $adminProfileStatement->fetch() ?: null;
