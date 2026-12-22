@@ -233,7 +233,8 @@ function ligneCommentaires(p) {
 async function supprimerPublication(p, btn) {
     const nb = Number(p.nb_commentaires);
     const suite = nb > 0 ? ` et ses ${nb} commentaire(s)` : '';
-    if (!confirm(`Supprimer définitivement « ${p.titre} »${suite} ?`)) return;
+    const ok = await Ui.confirm(`Supprimer définitivement « ${p.titre} »${suite} ?`, { anchor: btn, confirmLabel: 'Supprimer', danger: true });
+    if (!ok) return;
     btn.disabled = true;
     const data = await sendAction('delete', { id_publication: p.id_publication });
     if (data.success) {
@@ -249,7 +250,8 @@ async function supprimerPublication(p, btn) {
 }
 
 async function supprimerCommentaire(c, btn) {
-    if (!confirm(`Supprimer le commentaire de ${authorName(c)} ?`)) return;
+    const ok = await Ui.confirm(`Supprimer le commentaire de ${authorName(c)} ?`, { anchor: btn, confirmLabel: 'Supprimer', danger: true });
+    if (!ok) return;
     btn.disabled = true;
     const data = await sendAction('comment_delete', { id_commentaire: c.id_commentaire });
     if (data.success) {

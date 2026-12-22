@@ -5,5 +5,8 @@
     <title>FADFED — Ta santé mentale compte</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
-    <link rel="stylesheet" href="../assets/css/garden.css?v=20261201-1">
+    <link rel="stylesheet" href="../assets/css/garden.css?v=20261203-1">
+    <link rel="stylesheet" href="../assets/css/terrain.css?v=20261203-1">
+    <link rel="stylesheet" href="../assets/css/ui-feedback.css?v=20261203-1">
+    <script src="../assets/js/ui-feedback.js?v=20261203-1" defer></script>
 </head>
