@@ -7,7 +7,7 @@ if (current_authenticated_user() === null) {
 }
 $msgCsrf = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
 ?>
-<link rel="stylesheet" href="../assets/css/messagerie.css?v=20261204-3">
+<link rel="stylesheet" href="../assets/css/messagerie.css?v=20261222-1">
 
 <div class="msgw" id="msgw" data-csrf="<?= $msgCsrf ?>">
     <!-- barre fermée : « Messages » + pastille de messages non lus -->
