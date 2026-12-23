@@ -6,6 +6,11 @@ const isConnected = page.dataset.connected === '1';
 const list = document.getElementById('pub-list');
 const message = document.getElementById('pub-message');
 const pubForm = document.getElementById('pub-form'); // null si l'utilisateur ne peut pas publier
+<<<<<<< HEAD
+
+
+function showError(text) {
+=======
 const filters = document.getElementById('pub-filters');
 let categories = {};          // clé => libellé (envoyé par le serveur)
 let currentFilter = 'tous';   // catégorie affichée
@@ -18,6 +23,7 @@ function showError(text) {
         showToast(text);
         return;
     }
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     message.textContent = text;
     message.hidden = false;
     message.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -35,9 +41,14 @@ function showToast(text) {
         toastEl = document.createElement('div');
         toastEl.className = 'pub-toast';
         toastEl.setAttribute('role', 'status');
+<<<<<<< HEAD
+        document.body.appendChild(toastEl);
+    }
+=======
     }
     // dans la fenêtre si elle est ouverte, sinon elle serait cachée derrière
     (dialog.open ? dialog : document.body).appendChild(toastEl);
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     toastEl.textContent = text;
     clearTimeout(toastTimer);
     toastEl.classList.add('show');
@@ -111,6 +122,8 @@ function sendButton(text) {
     return button;
 }
 
+<<<<<<< HEAD
+=======
 // Petit badge « Épinglé » avec une punaise
 function pinBadge() {
     const badge = el('span', 'pub-badge-pin', 'Épinglé');
@@ -122,12 +135,22 @@ function pinBadge() {
     return badge;
 }
 
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 // ---------- contrôle de saisie ----------
 
 function setFieldError(form, name, text) {
     const span = form.querySelector(`.pub-error[data-for="${name}"]`);
     const field = form.elements[name];
     if (span) span.textContent = text;
+<<<<<<< HEAD
+    if (field) field.classList.toggle('pub-invalid', text !== '');
+}
+
+function validatePublication(titre, contenu) {
+    let ok = true;
+    setFieldError(pubForm, 'titre', '');
+    setFieldError(pubForm, 'contenu', '');
+=======
     // (les boutons radio de la catégorie forment une liste, sans classList)
     if (field && field.classList) field.classList.toggle('pub-invalid', text !== '');
 }
@@ -141,6 +164,7 @@ function validatePublication(titre, contenu, categorie) {
         setFieldError(pubForm, 'categorie', 'Choisissez une catégorie.');
         ok = false;
     }
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     if (titre.length < 3 || titre.length > 150) {
         setFieldError(pubForm, 'titre', 'Le titre doit contenir entre 3 et 150 caractères.');
         ok = false;
@@ -163,11 +187,14 @@ function validateCommentaire(contenu, errorSpan) {
 
 // ---------- affichage ----------
 
+<<<<<<< HEAD
+=======
 // Fenêtre qui affiche une publication en entier avec ses commentaires
 const dialog = document.getElementById('pub-dialog');
 const dialogBody = document.getElementById('pub-dialog-body');
 let openId = null; // id de la publication ouverte dans la fenêtre
 
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 async function loadPublications() {
     try {
         const response = await fetch(`${API}?action=list`, { credentials: 'same-origin' });
@@ -176,15 +203,34 @@ async function loadPublications() {
             showError(data.message || 'Impossible de charger les publications.');
             return;
         }
+<<<<<<< HEAD
+        renderPublications(data.publications);
+=======
         categories = data.categories || {};
         allPublications = data.publications;
         renderPublications();
         refreshDialog(data.publications);
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     } catch (error) {
         showError('Impossible de contacter le serveur.');
     }
 }
 
+<<<<<<< HEAD
+function renderPublications(publications) {
+    list.replaceChildren();
+    if (publications.length === 0) {
+        list.appendChild(el('p', 'pub-empty', 'Aucune publication pour le moment.'));
+        return;
+    }
+    for (const publication of publications) {
+        list.appendChild(renderPublication(publication));
+    }
+}
+
+function renderPublication(p) {
+    const card = el('article', 'pub-card pub-item');
+=======
 // Mosaïque : une petite carte pastel par publication (filtrée par catégorie)
 function renderPublications() {
     let publications = allPublications;
@@ -398,6 +444,7 @@ dialog.addEventListener('click', (event) => {
 
 function renderPublication(p) {
     const card = el('article', `pub-card pub-item pub-tone-${p.id_publication % 4}`);
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 
     // en-tête : auteur + date
     const head = el('header', 'pub-head');
@@ -408,6 +455,16 @@ function renderPublication(p) {
     if (p.date_modification) dateText += ' · modifié';
     meta.appendChild(el('span', '', dateText));
     head.appendChild(meta);
+<<<<<<< HEAD
+    card.appendChild(head);
+
+    card.appendChild(el('h2', 'pub-title', p.titre));
+    card.appendChild(el('p', 'pub-content', p.contenu));
+
+    // actions sur la publication
+    if (p.can_edit || p.can_delete) {
+        const actions = el('div', 'pub-actions');
+=======
     if (p.epingle) head.appendChild(pinBadge());
     card.appendChild(head);
 
@@ -430,11 +487,14 @@ function renderPublication(p) {
     if (p.can_edit || p.can_delete || p.can_pin) {
         const actions = el('div', 'pub-actions');
         if (p.can_pin) actions.appendChild(smallButton(p.epingle ? 'Désépingler' : 'Épingler', 'pub-link', () => togglePinPublication(p)));
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
         if (p.can_edit) actions.appendChild(smallButton('Modifier', 'pub-link', () => startEditPublication(p)));
         if (p.can_delete) actions.appendChild(smallButton('Supprimer', 'pub-link pub-danger', () => deletePublication(p)));
         card.appendChild(actions);
     }
 
+<<<<<<< HEAD
+=======
     // publication d'un médecin : un utilisateur connecté (autre que l'auteur) peut lui écrire en privé
     if (isConnected && p.role === 'pro' && !p.can_edit) {
         // ferme la publication et ouvre la conversation dans la messagerie en bas à droite
@@ -444,32 +504,50 @@ function renderPublication(p) {
         }));
     }
 
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     // commentaires (nb_commentaires vient du RIGHT JOIN, la liste de l'INNER JOIN)
     const section = el('section', 'pub-comments');
     const count = Number(p.nb_commentaires);
     section.appendChild(el('h3', '', count === 0 ? 'Aucun commentaire' : `${count} commentaire${count > 1 ? 's' : ''}`));
     for (const c of p.commentaires) {
+<<<<<<< HEAD
+        section.appendChild(renderCommentaire(c));
+=======
         section.appendChild(renderCommentaire(c, p));
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     }
     section.appendChild(renderCommentForm(p));
     card.appendChild(section);
     return card;
 }
 
+<<<<<<< HEAD
+function renderCommentaire(c) {
+    const item = el('div', 'pub-comment');
+=======
 function renderCommentaire(c, p) {
     // la réponse de l'auteur de la publication est mise en valeur (vert sauge)
     const isAuthor = Number(c.id_user) === Number(p.id_user);
     const item = el('div', (isAuthor ? 'pub-comment pub-comment-author' : 'pub-comment') + (c.epingle ? ' pub-comment-pinned' : ''));
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     item.appendChild(avatar(c));
     const body = el('div', 'pub-comment-body');
     const meta = el('div', 'pub-comment-meta');
     meta.appendChild(el('strong', '', authorName(c)));
+<<<<<<< HEAD
+=======
     if (isAuthor) meta.appendChild(el('span', 'pub-badge-author', 'Auteur'));
     if (c.epingle) meta.appendChild(pinBadge());
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     meta.appendChild(el('span', '', formatDate(c.date_commentaire)));
     body.appendChild(meta);
     const text = el('p', 'pub-comment-text', c.contenu);
     body.appendChild(text);
+<<<<<<< HEAD
+
+    if (c.can_edit || c.can_delete) {
+        const actions = el('div', 'pub-actions');
+=======
     if (c.signale) {
         body.appendChild(el('p', 'pub-comment-moderation', 'Mots masqués en attendant la vérification d’un administrateur.'));
     }
@@ -477,6 +555,7 @@ function renderCommentaire(c, p) {
     if (c.can_edit || c.can_delete || c.can_pin) {
         const actions = el('div', 'pub-actions');
         if (c.can_pin) actions.appendChild(smallButton(c.epingle ? 'Désépingler' : 'Épingler', 'pub-link', () => togglePinCommentaire(c)));
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
         if (c.can_edit) actions.appendChild(smallButton('Modifier', 'pub-link', () => startEditCommentaire(c, body, text, actions)));
         if (c.can_delete) actions.appendChild(smallButton('Supprimer', 'pub-link pub-danger', () => deleteCommentaire(c)));
         body.appendChild(actions);
@@ -531,7 +610,10 @@ function resetPublicationForm() {
     document.getElementById('pub-cancel').hidden = true;
     setFieldError(pubForm, 'titre', '');
     setFieldError(pubForm, 'contenu', '');
+<<<<<<< HEAD
+=======
     setFieldError(pubForm, 'categorie', '');
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 }
 
 if (pubForm) {
@@ -549,6 +631,14 @@ if (pubForm) {
         const id = pubForm.elements.id_publication.value;
         const titre = pubForm.elements.titre.value.trim();
         const contenu = pubForm.elements.contenu.value.trim();
+<<<<<<< HEAD
+        if (!validatePublication(titre, contenu)) return;
+
+        submitButton.disabled = true;
+        const data = id === ''
+            ? await sendAction('add', { titre, contenu })
+            : await sendAction('edit', { id_publication: id, titre, contenu });
+=======
         const categorie = pubForm.elements.categorie.value; // bouton radio coché ('' si aucun)
         if (!validatePublication(titre, contenu, categorie)) return;
 
@@ -556,6 +646,7 @@ if (pubForm) {
         const data = id === ''
             ? await sendAction('add', { titre, contenu, categorie })
             : await sendAction('edit', { id_publication: id, titre, contenu, categorie });
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
         submitButton.disabled = false;
 
         if (data.success) {
@@ -570,12 +661,18 @@ if (pubForm) {
 
 function startEditPublication(p) {
     if (!pubForm) return;
+<<<<<<< HEAD
+    pubForm.elements.id_publication.value = p.id_publication;
+    pubForm.elements.titre.value = p.titre;
+    pubForm.elements.contenu.value = p.contenu;
+=======
     closePublication();
     pubForm.elements.id_publication.value = p.id_publication;
     // texte d'origine (sans étoiles) si la publication est en vérification
     pubForm.elements.titre.value = p.titre_original ?? p.titre;
     pubForm.elements.contenu.value = p.contenu_original ?? p.contenu;
     pubForm.elements.categorie.value = p.categorie;
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     document.getElementById('pub-form-title').textContent = 'Modifier la publication';
     document.querySelector('#pub-submit .pub-btn-label').textContent = 'Enregistrer';
     document.getElementById('pub-cancel').hidden = false;
@@ -584,7 +681,13 @@ function startEditPublication(p) {
 }
 
 async function deletePublication(p) {
+<<<<<<< HEAD
     if (!confirm(`Supprimer la publication « ${p.titre} » et tous ses commentaires ?`)) return;
+=======
+    if (!await window.confirmAction(`Supprimer la publication « ${p.titre} » et tous ses commentaires ?`, {
+        title: 'Supprimer la publication', confirmLabel: 'Supprimer', danger: true,
+    })) return;
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     const data = await sendAction('delete', { id_publication: p.id_publication });
     if (data.success) {
         showToast('Publication supprimée.');
@@ -601,7 +704,11 @@ function startEditCommentaire(c, body, text, actions) {
     form.noValidate = true;
     const textarea = el('textarea');
     textarea.rows = 2;
+<<<<<<< HEAD
+    textarea.value = c.contenu;
+=======
     textarea.value = c.contenu_original ?? c.contenu; // texte d'origine, sans étoiles
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     textarea.setAttribute('aria-label', 'Modifier le commentaire');
     const save = el('button', 'pub-btn pub-btn-small', 'Enregistrer');
     save.type = 'submit';
@@ -633,7 +740,13 @@ function startEditCommentaire(c, body, text, actions) {
 }
 
 async function deleteCommentaire(c) {
+<<<<<<< HEAD
     if (!confirm('Supprimer ce commentaire ?')) return;
+=======
+    if (!await window.confirmAction('Supprimer ce commentaire ?', {
+        title: 'Supprimer le commentaire', confirmLabel: 'Supprimer', danger: true,
+    })) return;
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     const data = await sendAction('comment_delete', { id_commentaire: c.id_commentaire });
     if (data.success) {
         showToast('Commentaire supprimé.');
@@ -643,6 +756,8 @@ async function deleteCommentaire(c) {
     }
 }
 
+<<<<<<< HEAD
+=======
 // ---------- épingler / désépingler ----------
 
 async function togglePin(action, fields) {
@@ -663,4 +778,5 @@ function togglePinCommentaire(c) {
     togglePin('comment_pin', { id_commentaire: c.id_commentaire });
 }
 
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 loadPublications();

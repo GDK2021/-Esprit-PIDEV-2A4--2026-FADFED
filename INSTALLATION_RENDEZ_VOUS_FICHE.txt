@@ -1,0 +1,56 @@
+FADFED - MODULES RENDEZ-VOUS ET FICHE DE CONSULTATION
+Organisation MVC et correction des chemins
+
+1. STRUCTURE MVC
+- yes/control/rendezVousControl.php : traitement des actions de rendez-vous.
+- yes/control/ficheControl.php : traitement des actions de fiche.
+- yes/model/rendez_vous.php : modèle et requêtes SQL des rendez-vous.
+- yes/model/fiche.php : modèle et requêtes SQL des fiches.
+- yes/view/frontOffice/rendezVous.php : formulaire et liste côté patient.
+- yes/view/frontOffice/rendezVousPro.php : liste et gestion côté professionnel.
+- yes/view/frontOffice/fiche.php : affichage et saisie de la fiche médicale.
+- yes/view/assets/js/ : scripts JavaScript des trois vues.
+- yes/view/assets/css/rendez-vous-fiche.css : style commun des deux tâches.
+- yes/control/migrations/add_rendez_vous_fiche.sql : création des tables nécessaires.
+
+2. INSTALLATION
+- Sauvegardez d'abord votre base de données.
+- Placez le dossier yes dans votre dossier XAMPP htdocs, en conservant les autres dossiers du projet.
+- Démarrez Apache et MySQL.
+- Dans phpMyAdmin, sélectionnez la base web_app.
+- Importez yes/control/migrations/add_rendez_vous_fiche.sql une seule fois.
+- Vérifiez que les comptes professionnels existent dans la table user avec role='pro'.
+
+3. URLS (ADAPTEZ LE NOM DU DOSSIER PARENT SI NECESSAIRE)
+Si le dossier est :
+C:\xampp\htdocs\FADFED_projet_corrige_rendez_vous\yes
+
+Patient :
+http://localhost/FADFED_projet_corrige_rendez_vous/yes/view/frontOffice/rendezVous.php
+
+Professionnel :
+http://localhost/FADFED_projet_corrige_rendez_vous/yes/view/frontOffice/rendezVousPro.php
+
+Fiche (remplacer 1 par l'identifiant du rendez-vous) :
+http://localhost/FADFED_projet_corrige_rendez_vous/yes/view/frontOffice/fiche.php?id=1
+
+4. FONCTIONNEMENT
+- Le patient choisit un professionnel, un motif, une date et envoie sa demande.
+- Le professionnel connecté consulte uniquement les demandes qui lui sont destinées.
+- Il peut confirmer ou refuser une demande.
+- Après la consultation, il remplit les médicaments, les conseils et le compte rendu.
+- Le patient associé peut consulter la fiche enregistrée, sans la modifier.
+
+5. CHEMINS ET MVC
+Les vues construisent les chemins vers les ressources et les contrôleurs à partir du chemin réel de la page. Les scripts JavaScript lisent l'URL du contrôleur depuis l'attribut data-api. Il n'est donc pas nécessaire de remplacer manuellement les chemins lorsque le nom du dossier parent change.
+
+Les vues sont dans view/, les contrôleurs dans control/ et les modèles dans model/. Les requêtes SQL sont conservées dans les modèles. Les contrôleurs vérifient la session, le rôle, le jeton CSRF et l'appartenance du rendez-vous.
+
+6. VERIFICATION
+- Se connecter comme patient et ouvrir la page rendezVous.php.
+- Créer une demande avec un professionnel ayant role='pro'.
+- Se déconnecter puis se connecter comme ce professionnel.
+- Ouvrir rendezVousPro.php, confirmer la demande puis cliquer sur Remplir la fiche.
+- Enregistrer la fiche et revenir au compte patient pour la consulter.
+
+La migration SQL suppose que la table user de la base web_app existe déjà avec id_user, nom, prenom, email et role.

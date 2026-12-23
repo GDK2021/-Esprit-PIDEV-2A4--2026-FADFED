@@ -35,6 +35,13 @@ h2 {
     margin-bottom: 22px;
 }
 
+<<<<<<< HEAD
+.advanced-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+=======
 .filters-form {
     margin-bottom: 18px;
 }
@@ -43,12 +50,15 @@ h2 {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
     gap: 12px;
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     padding: 18px;
     border: 1px solid rgba(61, 79, 102, .1);
     border-radius: 14px;
     background: var(--cream);
 }
 
+<<<<<<< HEAD
+=======
 .advanced-filters {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -74,6 +84,7 @@ h2 {
     text-align: right;
 }
 
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 .filter-field {
     min-width: 0;
     display: flex;
@@ -199,6 +210,8 @@ button.del {
     transition: background 200ms ease, color 200ms ease;
 }
 
+<<<<<<< HEAD
+=======
 .row-actions {
     display: flex;
     gap: 8px;
@@ -225,6 +238,7 @@ button.edit:focus-visible {
     transform: none;
 }
 
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 button.del svg .del-lid {
     transform-origin: 4px 7px;
     transition: transform 250ms cubic-bezier(.3, 1.6, .6, 1);
@@ -303,6 +317,8 @@ th {
     color: rgba(61, 79, 102, .68);
 }
 
+<<<<<<< HEAD
+=======
 .role-badge {
     display: inline-flex;
     align-items: center;
@@ -318,6 +334,7 @@ th {
     color: #426d49;
 }
 
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 .msg {
     margin-top: 14px;
     font-weight: 600;
@@ -386,6 +403,8 @@ dialog::backdrop {
     background: rgba(61, 79, 102, .45);
 }
 
+<<<<<<< HEAD
+=======
 .action-confirm-dialog {
     width: min(460px, calc(100% - 32px));
     padding: 26px;
@@ -430,6 +449,7 @@ dialog::backdrop {
     background: #9a4939;
 }
 
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 .grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -442,19 +462,25 @@ dialog::backdrop {
     gap: 4px;
 }
 
+<<<<<<< HEAD
+=======
 .field[hidden] {
     display: none;
 }
 
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 .field.full {
     grid-column: 1 / -1;
 }
 
+<<<<<<< HEAD
+=======
 .pharmacist-fields h3 {
     margin: 0;
     font-size: 1.05rem;
 }
 
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 label {
     color: var(--ink);
     font-weight: 700;
@@ -485,16 +511,22 @@ select.invalid {
         flex-direction: column;
     }
 
+<<<<<<< HEAD
+=======
     .primary-filters,
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     .advanced-filters {
         grid-template-columns: 1fr;
         padding: 14px;
     }
 
+<<<<<<< HEAD
+=======
     .filter-toggle {
         justify-self: start;
     }
 
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     .filter-actions {
         align-items: stretch;
         flex-direction: column;

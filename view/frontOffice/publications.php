@@ -8,7 +8,7 @@ $canPublish = $currentUser !== null && in_array($currentUser['role'], ['pro', 'a
 $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
 ob_start();
 ?>
-<link rel="stylesheet" href="../assets/css/publications.css?v=20261214-2">
+<link rel="stylesheet" href="../assets/css/publications.css?v=20261222-1">
 
 <section class="pub-page" id="pub-page"
          data-csrf="<?= $csrfToken ?>"
@@ -87,7 +87,17 @@ ob_start();
     </dialog>
 </section>
 <?php require __DIR__ . '/../includes/messagerie-widget.php'; ?>
-<script src="../assets/js/publications.js?v=20261214-2" defer></script>
+<!-- popup de confirmation (action-confirm.js) -->
+<dialog id="action-confirm-dialog" class="action-confirm-dialog" aria-labelledby="action-confirm-title" aria-describedby="action-confirm-message">
+    <h2 id="action-confirm-title">Confirmer l’action</h2>
+    <p id="action-confirm-message"></p>
+    <form method="dialog" class="action-confirm-actions">
+        <button type="submit" value="cancel" class="action-confirm-button secondary">Annuler</button>
+        <button id="action-confirm-submit" type="submit" value="confirm" class="action-confirm-button">Confirmer</button>
+    </form>
+</dialog>
+<script src="../assets/js/action-confirm.js?v=20261206-1" defer></script>
+<script src="../assets/js/publications.js?v=20261222-1" defer></script>
 <?php
 $pageContent = ob_get_clean();
 require __DIR__ . '/../layout.php';

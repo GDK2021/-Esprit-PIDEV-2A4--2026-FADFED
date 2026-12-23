@@ -138,6 +138,8 @@
     outline-offset: 2px;
 }
 
+<<<<<<< HEAD
+=======
 .profile-field [aria-invalid="true"] {
     border-color: #a33b32;
 }
@@ -154,6 +156,7 @@
     display: none;
 }
 
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 .profile-readonly output {
     border-color: transparent;
     background: var(--mist);

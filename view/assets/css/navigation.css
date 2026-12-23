@@ -184,6 +184,8 @@ a {
     outline-offset: 2px;
 }
 
+<<<<<<< HEAD
+=======
 .field-error {
     display: block;
     margin-top: 6px;
@@ -206,6 +208,7 @@ a {
     border-color: #a33b32;
 }
 
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 .registration-submit {
     width: 100%;
     min-height: 50px;

@@ -9,6 +9,8 @@ const filtreTitre = document.getElementById('filter-titre');
 const filtreAuteur = document.getElementById('filter-auteur');
 const filtreDate = document.getElementById('filter-date');
 
+<<<<<<< HEAD
+=======
 const moderation = document.getElementById('moderation');
 const moderationListe = document.getElementById('moderation-list');
 const motsListe = document.getElementById('mots-liste');
@@ -16,6 +18,7 @@ const motsForm = document.getElementById('mots-form');
 const motInput = document.getElementById('mot-input');
 const motErreur = document.getElementById('mot-erreur');
 
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 let publications = [];
 const ouvertes = new Set(); // publications dont les commentaires sont dépliés
 
@@ -99,6 +102,8 @@ function trashButton(label, onClick) {
     return btn;
 }
 
+<<<<<<< HEAD
+=======
 // bouton punaise : épingler / désépingler
 const PIN_SVG = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor"'
     + ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
@@ -121,10 +126,19 @@ function pinBadge() {
     return el('span', 'pin-badge', 'Épinglé');
 }
 
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 // ---------- chargement ----------
 
 async function charger() {
     try {
+<<<<<<< HEAD
+        const [resList, resStats] = await Promise.all([
+            fetch(`${API}?action=list`, { credentials: 'same-origin' }),
+            fetch(`${API}?action=stats`, { credentials: 'same-origin' }),
+        ]);
+        const list = await resList.json();
+        const stats = await resStats.json();
+=======
         const [resList, resStats, resModeration, resMots] = await Promise.all([
             fetch(`${API}?action=list`, { credentials: 'same-origin' }),
             fetch(`${API}?action=stats`, { credentials: 'same-origin' }),
@@ -135,13 +149,17 @@ async function charger() {
         const stats = await resStats.json();
         const mod = await resModeration.json();
         const mots = await resMots.json();
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
         if (!list.success) { showError(list.message); return; }
         publications = list.publications;
         remplirAuteurs();
         render();
         if (stats.success) afficherStats(stats.stats);
+<<<<<<< HEAD
+=======
         if (mod.success) afficherModeration(mod.publications, mod.commentaires);
         if (mots.success) afficherMots(mots.mots);
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     } catch (err) {
         showError('Impossible de contacter le serveur.');
     }
@@ -210,6 +228,13 @@ function render() {
 }
 
 function ligne(p) {
+<<<<<<< HEAD
+    const tr = el('tr');
+    tr.appendChild(el('td', '', p.id_publication));
+
+    const tdTitre = el('td', 'col-titre');
+    tdTitre.appendChild(el('strong', '', p.titre));
+=======
     const tr = el('tr', p.epingle ? 'pinned' : '');
     tr.appendChild(el('td', '', p.id_publication));
 
@@ -218,6 +243,7 @@ function ligne(p) {
     if (p.epingle) titre.prepend(pinBadge());
     if (p.signale) titre.prepend(el('span', 'check-badge', 'À vérifier'));
     tdTitre.appendChild(titre);
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     tdTitre.appendChild(el('span', 'apercu', p.contenu));
     tr.appendChild(tdTitre);
 
@@ -239,8 +265,12 @@ function ligne(p) {
     tdCom.appendChild(toggle);
     tr.appendChild(tdCom);
 
+<<<<<<< HEAD
+    const tdAction = el('td');
+=======
     const tdAction = el('td', 'actions');
     tdAction.appendChild(pinButton(p.epingle, `la publication « ${p.titre} »`, btn => basculerPublication(p, btn)));
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     tdAction.appendChild(trashButton(`Supprimer la publication « ${p.titre} »`, btn => supprimerPublication(p, btn)));
     tr.appendChild(tdAction);
     return tr;
@@ -252,17 +282,26 @@ function ligneCommentaires(p) {
     td.colSpan = 6;
     const liste = el('ul', 'com-list');
     for (const c of p.commentaires) {
+<<<<<<< HEAD
+        const li = el('li', 'com-item');
+        const texte = el('div', 'com-text');
+        const meta = el('div', 'com-meta');
+=======
         const li = el('li', 'com-item' + (c.epingle ? ' pinned' : ''));
         const texte = el('div', 'com-text');
         const meta = el('div', 'com-meta');
         if (c.epingle) meta.appendChild(pinBadge());
         if (c.signale) meta.appendChild(el('span', 'check-badge', 'À vérifier'));
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
         meta.appendChild(el('strong', '', authorName(c)));
         meta.appendChild(el('span', '', formatDate(c.date_commentaire)));
         texte.appendChild(meta);
         texte.appendChild(el('p', '', c.contenu));
         li.appendChild(texte);
+<<<<<<< HEAD
+=======
         li.appendChild(pinButton(c.epingle, 'ce commentaire', btn => basculerCommentaire(c, btn)));
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
         li.appendChild(trashButton('Supprimer ce commentaire', btn => supprimerCommentaire(c, btn)));
         liste.appendChild(li);
     }
@@ -275,7 +314,13 @@ function ligneCommentaires(p) {
 async function supprimerPublication(p, btn) {
     const nb = Number(p.nb_commentaires);
     const suite = nb > 0 ? ` et ses ${nb} commentaire(s)` : '';
+<<<<<<< HEAD
     if (!confirm(`Supprimer définitivement « ${p.titre} »${suite} ?`)) return;
+=======
+    if (!await window.confirmAction(`Supprimer définitivement « ${p.titre} »${suite} ?`, {
+        title: 'Supprimer la publication', confirmLabel: 'Supprimer', danger: true,
+    })) return;
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     btn.disabled = true;
     const data = await sendAction('delete', { id_publication: p.id_publication });
     if (data.success) {
@@ -291,7 +336,13 @@ async function supprimerPublication(p, btn) {
 }
 
 async function supprimerCommentaire(c, btn) {
+<<<<<<< HEAD
     if (!confirm(`Supprimer le commentaire de ${authorName(c)} ?`)) return;
+=======
+    if (!await window.confirmAction(`Supprimer le commentaire de ${authorName(c)} ?`, {
+        title: 'Supprimer le commentaire', confirmLabel: 'Supprimer', danger: true,
+    })) return;
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     btn.disabled = true;
     const data = await sendAction('comment_delete', { id_commentaire: c.id_commentaire });
     if (data.success) {
@@ -305,6 +356,8 @@ async function supprimerCommentaire(c, btn) {
     }
 }
 
+<<<<<<< HEAD
+=======
 async function basculer(action, fields, btn) {
     btn.disabled = true;
     const data = await sendAction(action, fields);
@@ -477,7 +530,9 @@ motsForm.addEventListener('submit', async (e) => {
 });
 
 async function retirerMot(m, btn) {
-    if (!confirm(`Retirer « ${m.mot} » des mots interdits ?`)) return;
+    if (!await window.confirmAction(`Retirer « ${m.mot} » des mots interdits ?`, {
+        title: 'Retirer le mot interdit', confirmLabel: 'Retirer', danger: true,
+    })) return;
     btn.disabled = true;
     const data = await sendAction('mot_delete', { id_mot: m.id_mot });
     if (data.success) {
@@ -489,4 +544,5 @@ async function retirerMot(m, btn) {
     }
 }
 
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 charger();

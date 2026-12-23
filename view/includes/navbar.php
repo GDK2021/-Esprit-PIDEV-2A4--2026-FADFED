@@ -18,6 +18,26 @@
         ?>
         <a class="wordmark" href="../frontOffice/index.php#accueil" aria-label="FADFED, accueil">FADFED<span>.</span></a>
         <div class="nav-links">
+<<<<<<< HEAD
+            <a href="../frontOffice/index.php">Accueil</a>
+            <a href="../frontOffice/publications.php">Publications</a>
+            <?php if ($authenticatedUser === null): ?>
+            <a href="../frontOffice/login.php">Connexion</a>
+            <a href="../frontOffice/register.php">Inscription</a>
+            <a href="../BackOffice/login.php">Espace admin</a>
+            <?php else: ?>
+            <a href="../frontOffice/garden.php">Mon jardin</a>
+            <a href="../frontOffice/suivi.php">Mon suivi</a>
+            <a href="../frontOffice/exercices.php">Exercices</a>
+            <?php if ($authenticatedUser['role'] === 'patient'): ?>
+            <a href="../frontOffice/rendezVous.php">Prendre rendez-vous</a>
+            <?php elseif ($authenticatedUser['role'] === 'pro'): ?>
+            <a href="../frontOffice/rendezVousPro.php">Rendez-vous patients</a>
+            <?php endif; ?>
+            <?php if ($authenticatedUser['role'] === 'admin'): ?>
+            <a href="../BackOffice/liste.php">Administration</a>
+            <?php endif; ?>
+=======
 
                        <a href="../frontOffice/publications.php">Publications</a>
             <a href="../frontOffice/commande.php">Médicaments</a>
@@ -33,6 +53,7 @@
             <a href="../frontOffice/pharmacien.php">Mon stock</a>
             <a href="../frontOffice/reservations.php">Réservations</a>
             <?php endif; ?>
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
             <?php endif; ?>
         </div>
         <?php if ($authenticatedUser !== null): ?>

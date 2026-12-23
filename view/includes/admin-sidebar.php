@@ -1,6 +1,9 @@
 <?php
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 $adminProfileStatement = getPDO()->prepare('SELECT pseudo, photo_profil FROM user WHERE id_user = :id');
 $adminProfileStatement->execute([':id' => $authenticatedUser['id']]);
 $adminProfile = $adminProfileStatement->fetch() ?: null;
@@ -11,6 +14,8 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
         ? '../' . $adminProfilePhoto
         : null;
 $activeAdminPage = $activeAdminPage ?? '';
+<<<<<<< HEAD
+=======
 // nombre de publications et commentaires contenant des mots interdits, en attente de décision
 try {
     $adminNbSignalees = (int) getPDO()->query(
@@ -19,6 +24,7 @@ try {
 } catch (PDOException $e) {
     $adminNbSignalees = 0;
 }
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 ?>
 <aside class="admin-sidebar" id="admin-sidebar" aria-label="Navigation du back-office">
     <div class="admin-sidebar-header">
@@ -46,6 +52,14 @@ try {
                 <path d="M8 13h8M8 17h5"></path>
             </svg>
             <span class="sidebar-link-label">Gestion des publications</span>
+<<<<<<< HEAD
+        </a>
+        <a href="exercices.php"<?= $activeAdminPage === 'exercices' ? ' aria-current="page"' : '' ?> aria-label="Gestion exercices" title="Gestion exercices">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+            </svg>
+            <span class="sidebar-link-label">Gestion exercices</span>
+=======
             <?php if ($adminNbSignalees > 0): ?>
             <span class="sidebar-badge" title="<?= $adminNbSignalees ?> élément(s) à vérifier"><?= $adminNbSignalees ?><span class="sidebar-badge-sr"> élément(s) à vérifier</span></span>
             <?php endif; ?>
@@ -55,6 +69,7 @@ try {
                 <path d="M3 10h18M5 10v10h14V10M4 10l2-6h12l2 6M9 14h6M9 20v-4h6v4"></path>
             </svg>
             <span class="sidebar-link-label">Liste des pharmacies</span>
+>>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
         </a>
         <a href="../frontOffice/index.php" aria-label="Voir le site" title="Voir le site">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
