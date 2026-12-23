@@ -1,10 +1,4 @@
 .pub-page {
-<<<<<<< HEAD
-    width: min(760px, calc(100% - 32px));
-    margin: 48px auto 72px;
-}
-
-=======
     width: min(1120px, calc(100% - 32px));
     margin: 48px auto 72px;
 }
@@ -17,7 +11,6 @@
     margin-right: auto;
 }
 
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 /* titre caché à l'écran mais lu par les lecteurs d'écran */
 .pub-sr-only {
     position: absolute;
@@ -42,9 +35,6 @@
     margin-bottom: 28px;
 }
 
-<<<<<<< HEAD
-.pub-form h2 {
-=======
 /* bleu ciel = en-têtes : léger dégradé en haut du formulaire */
 .pub-form {
     background: linear-gradient(180deg, color-mix(in srgb, var(--blue) 16%, var(--white)) 0, var(--white) 140px);
@@ -54,13 +44,10 @@
     display: flex;
     align-items: center;
     gap: 10px;
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     margin: 0 0 18px;
     font-size: 1.25rem;
 }
 
-<<<<<<< HEAD
-=======
 /* pastille bleue devant « Nouvelle publication » */
 .pub-form h2::before {
     content: "";
@@ -72,7 +59,6 @@
     box-shadow: 0 0 0 5px color-mix(in srgb, var(--blue) 25%, transparent);
 }
 
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 .pub-field {
     margin-bottom: 16px;
 }
@@ -235,13 +221,13 @@
     color: #a64f45;
 }
 
-<<<<<<< HEAD
 /* ---------- liste des publications ---------- */
 
 .pub-list {
     display: grid;
     gap: 22px;
-=======
+}
+
 /* ---------- mosaïque pastel ---------- */
 
 /* grille : les cartes se rangent ligne par ligne (1-2-3, puis 4-5-6…)
@@ -250,15 +236,12 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 }
 
 .pub-empty {
     padding: 28px;
     color: rgba(61, 79, 102, .65);
     text-align: center;
-<<<<<<< HEAD
-=======
     grid-column: 1 / -1;
 }
 
@@ -449,7 +432,6 @@
 
 .pub-dialog .pub-head {
     padding-right: 44px;
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 }
 
 .pub-head {
@@ -555,8 +537,6 @@
     font-size: .88rem;
 }
 
-<<<<<<< HEAD
-=======
 /* réponse de l'auteur : bulle vert sauge + badge « Auteur » */
 .pub-comment-author .pub-comment-body {
     background: color-mix(in srgb, var(--green) 24%, var(--white));
@@ -572,7 +552,6 @@
     font-weight: 800;
 }
 
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 .pub-comment-text {
     margin: 4px 0 0;
     white-space: pre-line;
@@ -636,9 +615,6 @@
     transform: translate(-50%, 0);
 }
 
-<<<<<<< HEAD
-@media (max-width: 560px) {
-=======
 @media (max-width: 900px) {
     .pub-masonry {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -650,7 +626,6 @@
         grid-template-columns: 1fr;
     }
 
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     .pub-comment-form,
     .pub-comment-body .pub-comment-form {
         grid-template-columns: 1fr;
@@ -660,12 +635,6 @@
 @media (prefers-reduced-motion: reduce) {
     .pub-btn,
     .pub-toast,
-<<<<<<< HEAD
-    .pub-send-icon {
-        transition: none;
-    }
-}
-=======
     .pub-send-icon,
     .pub-tile,
     .pub-dialog-close {
@@ -1037,4 +1006,3 @@ button.pub-like:disabled {
 .action-confirm-button.danger {
     background: #9a4939;
 }
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967

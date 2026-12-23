@@ -1,7 +1,5 @@
 const form = document.getElementById("registration-form");
 const messageBox = document.getElementById("registration-message");
-<<<<<<< HEAD
-=======
 const roleSelect = document.getElementById("role");
 const pharmacistFields = document.getElementById("pharmacien-fields");
 
@@ -124,7 +122,6 @@ form.querySelectorAll("input:not([type='hidden']), select").forEach(field => {
     });
     field.addEventListener("change", () => validateField(field));
 });
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 
 function showMessage(message, success) {
     messageBox.textContent = message;
@@ -136,17 +133,6 @@ form.addEventListener("submit", async event => {
     event.preventDefault();
     messageBox.hidden = true;
 
-<<<<<<< HEAD
-    if (!form.reportValidity()) return;
-
-    const formData = new FormData(form);
-    if (formData.get("mdp") !== formData.get("mdp_confirmation")) {
-        showMessage("Les mots de passe ne correspondent pas.", false);
-        form.elements.mdp_confirmation.focus();
-        return;
-    }
-
-=======
     let firstInvalidField = null;
     for (const field of form.querySelectorAll("input:not([type='hidden']), select")) {
         if (!validateField(field) && firstInvalidField === null) firstInvalidField = field;
@@ -158,7 +144,6 @@ form.addEventListener("submit", async event => {
 
     const formData = new FormData(form);
 
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     const submitButton = form.querySelector('button[type="submit"]');
     submitButton.disabled = true;
 

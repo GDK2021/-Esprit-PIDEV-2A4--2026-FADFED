@@ -11,8 +11,6 @@ function showProfileMessage(message, success) {
     profileMessage.hidden = false;
 }
 
-<<<<<<< HEAD
-=======
 function setProfileFieldError(field, message) {
     let error = document.getElementById(`${field.id}-error`);
     if (!error) {
@@ -74,7 +72,6 @@ function validateProfileField(field) {
     return message === "";
 }
 
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 function renderPhoto(photoPath, pseudo) {
     const initial = pseudo.trim().charAt(0).toUpperCase() || "?";
     const imageUrl = selectedPhotoPreviewUrl || (photoPath ? `../${photoPath}` : null);
@@ -150,12 +147,6 @@ photoInput.addEventListener("change", () => {
     renderPhoto(null, profileForm.elements.pseudo.value);
 });
 
-<<<<<<< HEAD
-profileForm.addEventListener("submit", async event => {
-    event.preventDefault();
-    profileMessage.hidden = true;
-    if (!profileForm.reportValidity()) return;
-=======
 profileForm.querySelectorAll(".profile-fields input, .profile-fields select").forEach(field => {
     field.addEventListener("blur", () => validateProfileField(field));
     field.addEventListener("input", () => {
@@ -175,7 +166,7 @@ profileForm.addEventListener("submit", async event => {
         firstInvalidField.focus();
         return;
     }
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
+    if (!profileForm.reportValidity()) return;
 
     const saveButton = document.getElementById("profile-save");
     saveButton.disabled = true;

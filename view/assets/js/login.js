@@ -1,9 +1,6 @@
 const form = document.getElementById("login-form");
 const errorBox = document.getElementById("error");
-<<<<<<< HEAD
 const loginArea = form.dataset.loginArea || "frontoffice";
-=======
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 
 function showError(message) {
     errorBox.textContent = message;
@@ -25,11 +22,7 @@ form.addEventListener("submit", function (event) {
     fetch("../../control/userControl.php?action=login", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-<<<<<<< HEAD
         body: new URLSearchParams({ login, mdp, area: loginArea })
-=======
-        body: new URLSearchParams({ login, mdp })
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     })
         .then(res => res.json())
         .then(data => {

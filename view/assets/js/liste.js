@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-// Page unique : filtres dynamiques + ajout (fenêtre) + suppression
-=======
 // Page unique : filtres dynamiques + gestion des utilisateurs
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 
 const corps     = document.getElementById('corps');
 const msg       = document.getElementById('msg');
@@ -11,14 +7,6 @@ const compteur  = document.getElementById('compteur');
 const filterControls = [...document.querySelectorAll('[data-user-filter]')];
 const dlg       = document.getElementById('dlg-ajout');
 const formAjout = document.getElementById('form-ajout');
-<<<<<<< HEAD
-const msgAjout  = document.getElementById('msg-ajout');
-const sidebarToggle = document.getElementById('btn-sidebar-toggle');
-const sidebarToggleIcon = sidebarToggle.querySelector('.sidebar-toggle-icon');
-const sidebarToggleLabel = sidebarToggle.querySelector('.sidebar-toggle-label');
-
-let users = [];
-=======
 const pharmacistFields = document.getElementById('fields-pharmacie');
 const msgAjout  = document.getElementById('msg-ajout');
 const titreFormulaire = document.getElementById('titre-ajout');
@@ -32,7 +20,6 @@ const filterToggle = document.getElementById('btn-toggle-filtres');
 
 let users = [];
 let editingUserId = null;
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 
 sidebarToggle.addEventListener('click', () => {
     const collapsed = document.body.classList.toggle('sidebar-collapsed');
@@ -126,12 +113,6 @@ function render() {
         const tr = document.createElement('tr');
         for (const c of COLS) {
             const td = document.createElement('td');
-<<<<<<< HEAD
-            td.textContent = u[c];            // textContent : pas d'injection HTML
-            tr.appendChild(td);
-        }
-        const tdAction = document.createElement('td');
-=======
             if (c === 'role' && u[c] === 'pharmacien') {
                 const badge = document.createElement('span');
                 badge.className = 'role-badge role-pharmacien';
@@ -157,7 +138,6 @@ function render() {
         editBtn.addEventListener('click', () => ouvrirModification(u));
         actions.appendChild(editBtn);
 
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'del';
@@ -170,12 +150,8 @@ function render() {
         btn.setAttribute('aria-label', label);
         btn.title = label;
         btn.addEventListener('click', () => supprimer(u, btn));
-<<<<<<< HEAD
-        tdAction.appendChild(btn);
-=======
         actions.appendChild(btn);
         tdAction.appendChild(actions);
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
         tr.appendChild(tdAction);
         corps.appendChild(tr);
     }
@@ -204,8 +180,6 @@ document.getElementById('form-recherche').addEventListener('submit', event => {
     event.preventDefault();
 });
 
-<<<<<<< HEAD
-=======
 filterToggle.addEventListener('click', () => {
     const expanded = filterToggle.getAttribute('aria-expanded') !== 'true';
     advancedFilters.hidden = !expanded;
@@ -213,7 +187,6 @@ filterToggle.addEventListener('click', () => {
     filterToggle.textContent = expanded ? 'Masquer les paramètres' : 'Autres paramètres';
 });
 
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 filterControls.forEach(control => {
     const eventName = control.tagName === 'SELECT' ? 'change' : 'input';
     control.addEventListener(eventName, () => {
@@ -232,35 +205,24 @@ document.getElementById('btn-reset').addEventListener('click', () => {
 
 // ---------- suppression ----------
 async function supprimer(u, btn) {
-<<<<<<< HEAD
-    if (!confirm(`Supprimer définitivement ${u.prenom} ${u.nom} (ID ${u.id_user}) ?`)) return;
-=======
     if (!await window.confirmAction(`Supprimer définitivement ${u.prenom} ${u.nom} (ID ${u.id_user}) ?`, {
         title: "Supprimer l’utilisateur",
         confirmLabel: "Supprimer",
         danger: true
     })) return;
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 
     btn.disabled = true;
     try {
         const fd = new FormData();
         fd.append('id_user', u.id_user);
-<<<<<<< HEAD
-=======
         fd.append('csrf_token', formAjout.elements.csrf_token.value);
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
         const res  = await fetch('../../control/userControl.php?action=delete', { method: 'POST', body: fd, credentials: 'same-origin' });
         const data = await parseJson(res);
         if (data.success) {
             msg.textContent = '';
             msg.className = 'msg';
             showToast(`Utilisateur ${u.prenom} ${u.nom} supprimé.`);
-<<<<<<< HEAD
-            users = users.filter(x => x.id_user !== u.id_user);
-=======
             users = users.filter(x => String(x.id_user) !== String(u.id_user));
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
             render();
         } else {
             showMessage(msg, data.message, false);
@@ -287,15 +249,12 @@ const rules = {
     mdp:    v => v.length >= 8 || 'Mot de passe trop court (8 caractères minimum).',
 };
 
-<<<<<<< HEAD
-=======
 const pharmacyRules = {
     pharmacie_nom: v => (v !== '' && v.length <= 120) || 'Nom de pharmacie obligatoire (120 caractères maximum).',
     pharmacie_adresse: v => (v !== '' && v.length <= 255) || 'Adresse de pharmacie obligatoire (255 caractères maximum).',
     pharmacie_telephone: v => /^[0-9+(). -]{6,20}$/.test(v) || 'Téléphone de pharmacie invalide.',
 };
 
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 function setError(name, message) {
     const input = formAjout.elements[name];
     const span  = formAjout.querySelector(`.error[data-for="${name}"]`);
@@ -303,23 +262,15 @@ function setError(name, message) {
     if (input) input.classList.toggle('invalid', message !== '');
 }
 
-<<<<<<< HEAD
-function validateAjout() {
-    let valid = true;
-    for (const [name, rule] of Object.entries(rules)) {
-=======
 function validateForm(isEditing) {
     let valid = true;
     for (const [name, rule] of Object.entries(rules)) {
         if (isEditing && name === 'mdp') continue;
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
         const raw = formAjout.elements[name].value;
         const result = rule(name === 'mdp' ? raw : raw.trim());
         setError(name, result === true ? '' : result);
         if (result !== true) valid = false;
     }
-<<<<<<< HEAD
-=======
     if (isEditing && formAjout.elements.role.value === 'pharmacien') {
         for (const [name, rule] of Object.entries(pharmacyRules)) {
             const result = rule(formAjout.elements[name].value.trim());
@@ -342,7 +293,6 @@ function validateForm(isEditing) {
         setError('pharmacie_longitude', coordinateError);
         if (!coordinatesValid) valid = false;
     }
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
     return valid;
 }
 
@@ -353,12 +303,6 @@ function fermerFenetre() {
     dlg.close();
     formAjout.reset();
     msgAjout.textContent = '';
-<<<<<<< HEAD
-    for (const name of Object.keys(rules)) setError(name, '');
-}
-
-document.getElementById('btn-ouvrir').addEventListener('click', () => dlg.showModal());
-=======
     for (const name of [...Object.keys(rules), ...Object.keys(pharmacyRules), 'pharmacie_latitude', 'pharmacie_longitude']) {
         setError(name, '');
     }
@@ -415,7 +359,6 @@ document.getElementById('btn-ouvrir').addEventListener('click', () => {
     boutonSoumission.textContent = "Ajouter l'utilisateur";
     dlg.showModal();
 });
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
 document.getElementById('btn-annuler').addEventListener('click', fermerFenetre);
 dlg.addEventListener('cancel', e => { e.preventDefault(); fermerFenetre(); }); // touche Échap
 
@@ -423,34 +366,16 @@ dlg.addEventListener('cancel', e => { e.preventDefault(); fermerFenetre(); }); /
 formAjout.addEventListener('submit', async e => {
     e.preventDefault();
     const btn = document.getElementById('btn-ajout');
-<<<<<<< HEAD
-    msgAjout.textContent = '';
-
-    if (!validateAjout()) {
-=======
     const isEditing = editingUserId !== null;
     msgAjout.textContent = '';
 
     if (!validateForm(isEditing)) {
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
         showMessage(msgAjout, 'Corrige les champs en rouge.', false);
         return;
     }
 
     btn.disabled = true;
     try {
-<<<<<<< HEAD
-        const res  = await fetch('../../control/userControl.php?action=add', { method: 'POST', body: new FormData(formAjout), credentials: 'same-origin' });
-        const data = await parseJson(res);
-        if (data.success) {
-            // lire le nom avant fermerFenetre(), qui vide le formulaire
-            const nomComplet = `${formAjout.elements.prenom.value.trim()} ${formAjout.elements.nom.value.trim()}`;
-            fermerFenetre();
-            msg.textContent = '';
-            msg.className = 'msg';
-            showToast(`Utilisateur ${nomComplet} ajouté.`);
-            await charger();                       // recharge la liste avec le nouvel utilisateur
-=======
         const formData = new FormData(formAjout);
         const nomComplet = `${formAjout.elements.prenom.value.trim()} ${formAjout.elements.nom.value.trim()}`;
         const action = isEditing ? 'update' : 'add';
@@ -464,7 +389,6 @@ formAjout.addEventListener('submit', async e => {
                 ? `Les informations de ${nomComplet} ont été modifiées.`
                 : `Utilisateur ${nomComplet} ajouté.`);
             await charger();
->>>>>>> 33a1e1b5bc757bd801dd7bf66f228b891ec66967
         } else {
             showMessage(msgAjout, data.message, false);
         }
