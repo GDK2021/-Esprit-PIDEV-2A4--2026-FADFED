@@ -18,7 +18,7 @@
         ?>
         <a class="wordmark" href="../frontOffice/index.php#accueil" aria-label="FADFED, accueil">FADFED<span>.</span></a>
         <div class="nav-links">
-            <a href="../frontOffice/index.php">Accueil</a>
+            
             <a href="../frontOffice/publications.php">Publications</a>
             <a href="../frontOffice/commande.php">Médicaments</a>
             <?php if ($authenticatedUser === null): ?>
