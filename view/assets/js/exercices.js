@@ -12,7 +12,6 @@ const gridEmpty = document.getElementById("exercice-empty");
 const filtreCategorie = document.getElementById("filtre-categorie");
 const filtreNiveau = document.getElementById("filtre-niveau");
 
-// panneau de séance
 const panel = document.getElementById("seance-panel");
 const seanceTitle = document.getElementById("seance-title");
 const stepBefore = document.getElementById("seance-step-before");
@@ -30,14 +29,12 @@ const doneBtn = document.getElementById("seance-done-btn");
 const cancelBtn = document.getElementById("seance-cancel-btn");
 const closeBtn = document.getElementById("seance-close-btn");
 
-// gestion (admin / pro) : ces éléments n'existent que pour ces rôles
 const manage = document.getElementById("exercice-manage");
 const manageForm = document.getElementById("exercice-form");
 const manageTitle = document.getElementById("exercice-form-title");
 const newBtn = document.getElementById("ex-new-btn");
 const manageCancel = document.getElementById("exercice-cancel-btn");
 
-// historique
 const seanceList = document.getElementById("seance-list");
 const seanceEmpty = document.getElementById("seance-empty");
 const seanceStats = document.getElementById("seance-stats");
@@ -45,7 +42,7 @@ const seanceStats = document.getElementById("seance-stats");
 let categories = [];
 let exercices = [];
 let timer = null;
-let endAt = 0;        // instant (ms) où le minuteur arrive à zéro, recalé sur le serveur
+let endAt = 0;        
 let totalSeconds = 0;
 let currentExercice = null;
 
@@ -86,9 +83,6 @@ function el(tag, className, text) {
     return node;
 }
 
-/* ------------------------------ Catégories ------------------------------ */
-
-/** Remplit une liste déroulante avec les catégories (en gardant le premier choix « vide »). */
 function fillCategorieSelect(select) {
     const previous = select.value;
     while (select.options.length > 1) select.remove(1);
@@ -98,7 +92,7 @@ function fillCategorieSelect(select) {
         option.textContent = categorie.nom_categorie;
         select.append(option);
     }
-    select.value = previous; // reste sur le même choix s'il existe encore
+    select.value = previous; 
 }
 
 async function loadCategories() {
@@ -112,7 +106,6 @@ async function loadCategories() {
     }
 }
 
-/* ------------------------------ Catalogue ------------------------------ */
 
 async function loadExercices() {
     const query = `&categorie=${encodeURIComponent(filtreCategorie.value)}&niveau=${encodeURIComponent(filtreNiveau.value)}`;
@@ -165,7 +158,6 @@ function renderGrid() {
 filtreCategorie.addEventListener("change", loadExercices);
 filtreNiveau.addEventListener("change", loadExercices);
 
-/* ------------------------------ Séance ------------------------------ */
 
 function fillSteps(list, steps) {
     list.replaceChildren();
@@ -238,7 +230,6 @@ function formatTime(seconds) {
     return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/** Démarre l'affichage du minuteur à partir du temps restant calculé par le SERVEUR. */
 function beginTimer(state) {
     clearInterval(timer);
     currentExercice = state.exercice;
@@ -303,7 +294,6 @@ finishForm.addEventListener("submit", async (event) => {
         showMessage(json.message + detail, true);
         await Promise.all([loadExercices(), loadSeances()]);
     } catch (error) {
-        // le serveur dit que le temps n'est pas écoulé : on recale le minuteur sur son horloge
         if (error.payload && typeof error.payload.restant === "number") {
             beginTimer({
                 exercice: currentExercice,
@@ -317,7 +307,6 @@ finishForm.addEventListener("submit", async (event) => {
     }
 });
 
-/** Reprise après rechargement de la page : le temps restant vient du serveur. */
 async function resumeSeance() {
     try {
         const json = await request("seance_status");
@@ -327,7 +316,6 @@ async function resumeSeance() {
     }
 }
 
-/* ------------------------------ Historique ------------------------------ */
 
 async function loadSeances() {
     try {
@@ -373,7 +361,6 @@ function renderSeances({ seances, stats }) {
     }
 }
 
-/* ------------------------------ Gestion (admin / pro) ------------------------------ */
 
 function openManage(ex) {
     if (!manage) return;
@@ -404,7 +391,7 @@ if (manage) {
 
     manageForm.addEventListener("submit", async (event) => {
         event.preventDefault();
-        if (!validerFormulaire(manageForm, reglesExercice)) return; // contrôle de saisie JS avant l'envoi
+        if (!validerFormulaire(manageForm, reglesExercice)) return; 
         const data = new FormData(manageForm);
         const button = document.getElementById("exercice-save-btn");
         button.disabled = true;
@@ -433,8 +420,6 @@ async function removeExercice(ex) {
         showMessage(error.message, false);
     }
 }
-
-/* ------------------------------ Démarrage ------------------------------ */
 
 loadCategories().then(loadExercices);
 loadSeances();
