@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-=======
 CREATE DATABASE IF NOT EXISTS web_app CHARACTER SET utf8mb4;
 USE web_app;
 
@@ -64,7 +62,6 @@ CREATE TABLE IF NOT EXISTS aime (
     CONSTRAINT fk_aime_publication
         FOREIGN KEY (id_publication) REFERENCES publication(id_publication) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
->>>>>>> f46f559b38b43a5ddb701b5f2c66177ea73253e2
 CREATE TABLE IF NOT EXISTS categorie (
     id_categorie  INT AUTO_INCREMENT PRIMARY KEY,
     nom_categorie VARCHAR(50)  NOT NULL UNIQUE,
