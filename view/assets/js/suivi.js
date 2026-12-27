@@ -187,6 +187,7 @@ form.addEventListener("submit", async event => {
     try {
         const result = await request("suivi_save", new FormData(form));
         const unlocked = form.elements.date_suivi.value === today && result.daily.can_plant;
+        if (result.coins) Ui.toast(`+${result.coins} pièces pour votre suivi du jour`, { type: "success", action: { label: "Boutique", href: "boutique.php" } });
         showMessage(result.message, true, unlocked ? { action: { label: "Planter →", href: "garden.php" }, duration: 6000 } : {});
         await refresh();
         resetForm();

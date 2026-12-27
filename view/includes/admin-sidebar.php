@@ -31,14 +31,6 @@ $activeAdminPage = $activeAdminPage ?? '';
             </svg>
             <span class="sidebar-link-label">Gestion des utilisateurs</span>
         </a>
-        <a href="publications.php"<?= $activeAdminPage === 'publications' ? ' aria-current="page"' : '' ?> aria-label="Gestion des publications" title="Gestion des publications">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
-                <path d="M14 3v6h6"></path>
-                <path d="M8 13h8M8 17h5"></path>
-            </svg>
-            <span class="sidebar-link-label">Gestion des publications</span>
-        </a>
         <a href="trees.php"<?= $activeAdminPage === 'trees' ? ' aria-current="page"' : '' ?> aria-label="Gestion des arbres" title="Gestion des arbres">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 22v-6"></path>
@@ -52,6 +44,10 @@ $activeAdminPage = $activeAdminPage ?? '';
                 <path d="M9 4v14M15 6v14"></path>
             </svg>
             <span class="sidebar-link-label">Gestion des maps</span>
+        </a>
+        <a href="shop.php"<?= $activeAdminPage === 'shop' ? ' aria-current="page"' : '' ?> aria-label="Boutique et récompenses" title="Boutique et récompenses">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h16l-1 13H5zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>
+            <span class="sidebar-link-label">Boutique et récompenses</span>
         </a>
         <a href="../frontOffice/index.php" aria-label="Voir le site" title="Voir le site">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

@@ -25,7 +25,6 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
     <link rel="stylesheet" href="../assets/css/liste.css?v=20261130-3">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
     <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261130-1">
-    <link rel="stylesheet" href="../assets/css/admin-publications.css?v=20261130-2">
     <link rel="stylesheet" href="../assets/css/ui-feedback.css?v=20261203-1">
     <link rel="stylesheet" href="../assets/css/admin-garden.css?v=20261203-1">
 </head>

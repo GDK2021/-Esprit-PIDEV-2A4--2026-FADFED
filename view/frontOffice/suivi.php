@@ -75,7 +75,7 @@ ob_start();
     </div>
 </section>
 <script src="../assets/js/daily.js?v=20261203-1" defer></script>
-<script src="../assets/js/suivi.js?v=20261203-1" defer></script>
+<script src="../assets/js/suivi.js?v=20261227" defer></script>
 <?php
 $pageContent = ob_get_clean();
 require __DIR__ . '/../layout.php';

@@ -64,7 +64,7 @@ ob_start();
 </section>
 <script src="../assets/js/daily.js?v=20261203-1" defer></script>
 <script src="../assets/js/terrain.js?v=20261203-1" defer></script>
-<script src="../assets/js/garden.js?v=20261203-1" defer></script>
+<script src="../assets/js/garden.js?v=20261227" defer></script>
 <?php
 $pageContent = ob_get_clean();
 require __DIR__ . '/../layout.php';

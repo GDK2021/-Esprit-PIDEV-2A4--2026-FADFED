@@ -14,11 +14,13 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/userControl.php';
+require_once __DIR__ . '/weather.php';
 require_once __DIR__ . '/../model/map.php';
 require_once __DIR__ . '/../model/garden_map.php';
 require_once __DIR__ . '/../model/tree_type.php';
 require_once __DIR__ . '/../model/plantation.php';
 require_once __DIR__ . '/../model/suivi_perso.php';
+require_once __DIR__ . '/../model/wallet.php';
 
 class GardenController
 {
@@ -175,6 +177,16 @@ class GardenController
     {
         $row = $this->db->query('SELECT * FROM garden_map WHERE is_active = 1 LIMIT 1')->fetch();
         return $row === false ? null : garden_map::fromArray($row);
+    }
+
+    /** The patient's chosen (purchased) map, else the free default one. */
+    protected function findUserMap(int $userId): ?garden_map
+    {
+        $s = $this->db->prepare('SELECT g.* FROM wallet w JOIN garden_map g ON g.id_map = w.id_map_choisie
+            WHERE w.id_user = ?');
+        $s->execute([$userId]);
+        $row = $s->fetch();
+        return $row === false ? $this->findActiveMap() : garden_map::fromArray($row);
     }
 
     /** @return array<string,mixed> */
@@ -368,13 +380,28 @@ class GardenController
     /** @return array<string,mixed> */
     protected function buildState(int $userId): array
     {
-        $map = $this->findActiveMap();
+        $map = $this->findUserMap($userId);
+        $wallet = new wallet($this->db);
+        $items = $wallet->items($userId);
+        $sold = array_map('intval', array_column(array_filter($items, static fn ($i) => (int) $i['actif'] === 1), 'id_type'));
+        $stock = [];
+        foreach ($items as $i) {
+            if ($i['kind'] === 'arbre' && (int) $i['quantite'] > 0) {
+                $s = $this->db->prepare('SELECT * FROM tree_type WHERE id_type = ?');
+                $s->execute([(int) $i['id_type']]);
+                $stock[] = $this->typeToArray(tree_type::fromArray($s->fetch())) + ['quantite' => (int) $i['quantite']];
+            }
+        }
         $mapArray = $map === null ? null : $this->mapToArray($map);
         return [
             'success' => true,
             'daily' => $this->dailyStatus($userId, self::today()),
             'map' => $mapArray,
-            'types' => array_map(fn (tree_type $t): array => $this->typeToArray($t), $this->findActiveTypes()),
+            // species sold in the shop are no longer free daily trees
+            'types' => array_values(array_map(fn (tree_type $t): array => $this->typeToArray($t),
+                array_filter($this->findActiveTypes(), static fn (tree_type $t): bool => !in_array($t->getIdType(), $sold, true)))),
+            'stock' => $stock,
+            'balance' => $wallet->balance($userId),
             'trees' => $mapArray === null ? [] : $this->findTrees($userId, $mapArray['id_map']),
             'history' => $this->findHistory($userId),
             'suivis' => $this->findRecentSuivis($userId),
@@ -405,13 +432,15 @@ class GardenController
             self::fail(422, 'Requête de plantation invalide.');
         }
 
+        $fromStock = $this->post('source') === 'stock';
+
         try {
             $this->db->beginTransaction();
             // verrou sur la ligne utilisateur : sérialise les requêtes simultanées du même patient
             $lock = $this->db->prepare('SELECT id_user FROM user WHERE id_user = :id FOR UPDATE');
             $lock->execute([':id' => $userId]);
 
-            $map = $this->findActiveMap();
+            $map = $this->findUserMap($userId);
             if ($map === null) {
                 $this->abort(409, 'Aucune map n’est active pour le moment.');
             }
@@ -419,13 +448,31 @@ class GardenController
             if (!self::positionValid((int) $ligne, (int) $colonne, $map->getLignes(), $map->getColonnes(), $blocked)) {
                 $this->abort(422, 'Cet emplacement n’est pas disponible sur la map.');
             }
-            $t = $this->db->prepare('SELECT * FROM tree_type WHERE id_type = :id AND actif = 1');
+            $t = $this->db->prepare($fromStock ? 'SELECT * FROM tree_type WHERE id_type = :id'
+                : 'SELECT * FROM tree_type WHERE id_type = :id AND actif = 1
+                   AND id_type NOT IN (SELECT id_type FROM shop_item WHERE id_type IS NOT NULL AND actif = 1)');
             $t->execute([':id' => (int) $idType]);
             $typeRow = $t->fetch();
             if ($typeRow === false) {
                 $this->abort(422, 'Ce type d’arbre n’est pas disponible.');
             }
             $type = tree_type::fromArray($typeRow);
+
+            if ($fromStock) {
+                // owned tree: uses inventory, not the daily allowance
+                $use = $this->db->prepare('UPDATE user_inventory v JOIN shop_item i ON i.id_item = v.id_item
+                    SET v.quantite = v.quantite - 1 WHERE v.id_user = ? AND i.id_type = ? AND v.quantite > 0');
+                $use->execute([$userId, $type->getIdType()]);
+                if ($use->rowCount() === 0) {
+                    $this->abort(409, 'Vous ne possédez plus cet arbre.');
+                }
+                $this->db->prepare('INSERT INTO `map` (id_user, id_map, id_type, ligne, colonne, arbre, date_plantation, origine)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, \'boutique\')')->execute([$userId, $map->getIdMap(),
+                    $type->getIdType(), (int) $ligne, (int) $colonne, $type->getCode(), self::today()]);
+                $this->db->commit();
+                self::json(201, ['message' => 'Arbre de votre collection planté.',
+                    'planted' => ['ligne' => (int) $ligne, 'colonne' => (int) $colonne]] + $this->buildState($userId));
+            }
 
             $daily = $this->dailyStatus($userId, self::today());
             if (!$daily['can_plant']) {
@@ -477,12 +524,21 @@ class GardenController
         $idCase = $this->postId('id_case', 'Case invalide.');
 
         try {
-            $statement = $this->db->prepare('DELETE FROM `map` WHERE id_case = :case AND id_user = :id');
-            $statement->execute([':case' => $idCase, ':id' => $userId]);
-            if ($statement->rowCount() === 0) {
-                self::fail(404, 'Aucun arbre à cet emplacement.');
+            $this->db->beginTransaction();
+            $find = $this->db->prepare('SELECT id_type, origine FROM `map` WHERE id_case = ? AND id_user = ? FOR UPDATE');
+            $find->execute([$idCase, $userId]);
+            $row = $find->fetch();
+            if ($row === false) {
+                $this->abort(404, 'Aucun arbre à cet emplacement.');
             }
-            self::json(200, ['message' => 'Arbre retiré. Votre arbre du jour reste compté.'] + $this->buildState($userId));
+            $this->db->prepare('DELETE FROM `map` WHERE id_case = ?')->execute([$idCase]);
+            if ($row['origine'] === 'boutique') { // back to the collection
+                $this->db->prepare('UPDATE user_inventory v JOIN shop_item i ON i.id_item = v.id_item
+                    SET v.quantite = v.quantite + 1 WHERE v.id_user = ? AND i.id_type = ?')
+                    ->execute([$userId, $row['id_type']]);
+            }
+            $this->db->commit();
+            self::json(200, ['message' => 'Arbre retiré.'] + $this->buildState($userId));
         } catch (PDOException $e) {
             $this->serverError($e, "Erreur lors du retrait de l'arbre.");
         }
@@ -521,7 +577,7 @@ class GardenController
                 ];
             }, $statement->fetchAll());
 
-            $map = $this->findActiveMap();
+            $map = $this->findUserMap($userId);
             self::json(200, [
                 'success' => true,
                 'today' => self::today(),
@@ -597,6 +653,14 @@ class GardenController
                 ':case' => $idCase === '' ? null : (int) $idCase,
             ]);
 
+            if ($date === $today) {
+                save_today_weather($this->db, $userId, $today);
+            }
+
+            // coins only for today's complete check-in (no back-filling)
+            $coins = ($date === $today && $sommeil !== '' && $eau !== '')
+                ? (new wallet($this->db))->rewardCheckin($userId, $today) : 0;
+
             $daily = $this->dailyStatus($userId, $today);
             $message = 'Votre suivi du ' . $date . ' est enregistré.';
             if ($date === $today) {
@@ -606,7 +670,7 @@ class GardenController
                     default => 'Suivi enregistré. Ajoutez sommeil et eau pour débloquer l’arbre du jour.',
                 };
             }
-            self::json(200, ['success' => true, 'message' => $message, 'daily' => $daily]);
+            self::json(200, ['success' => true, 'message' => $message, 'daily' => $daily, 'coins' => $coins]);
         } catch (PDOException $e) {
             $this->serverError($e, "Erreur lors de l'enregistrement du suivi.");
         }

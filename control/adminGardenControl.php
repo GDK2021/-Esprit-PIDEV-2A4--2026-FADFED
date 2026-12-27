@@ -260,6 +260,11 @@ class AdminGardenController extends GardenController
             if ((int) $row['actif'] === 1 && $this->countOtherActiveTypes($id) === 0) {
                 self::fail(409, 'Au moins un type d’arbre doit rester actif.');
             }
+            $sold = $this->db->prepare('SELECT 1 FROM shop_item WHERE id_type = ?');
+            $sold->execute([$id]);
+            if ($sold->fetchColumn() !== false) {
+                self::fail(409, 'Cet arbre est lié à la boutique : retirez-le de la vente, sans le supprimer.');
+            }
             $this->db->prepare('DELETE FROM tree_type WHERE id_type = :id')->execute([':id' => $id]);
             $this->deleteTreeImage($row['image']);
             self::json(200, ['success' => true, 'message' => 'Type d’arbre supprimé.']);
@@ -399,6 +404,11 @@ class AdminGardenController extends GardenController
             }
             if ((int) $row['is_active'] === 1) {
                 self::fail(409, 'La map active ne peut pas être supprimée : activez d’abord une autre map.');
+            }
+            $sold = $this->db->prepare('SELECT 1 FROM shop_item WHERE id_map = ?');
+            $sold->execute([$id]);
+            if ($sold->fetchColumn() !== false) {
+                self::fail(409, 'Cette map est liée à la boutique : retirez-la de la vente, sans la supprimer.');
             }
             $this->db->prepare('DELETE FROM garden_map WHERE id_map = :id')->execute([':id' => $id]);
             self::json(200, ['success' => true, 'message' => 'Map supprimée.']);

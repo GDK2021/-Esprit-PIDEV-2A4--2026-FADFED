@@ -13,6 +13,7 @@ const journal = document.getElementById("garden-journal");
 let state = null;       // dernier état renvoyé par le serveur
 let chosenType = null;  // type d'arbre choisi dans le sélecteur
 let selectedTree = null;
+let source = "daily";   // "daily" (free tree) or "stock" (bought tree)
 
 const terrain = Terrain.create(document.getElementById("terrain"), { onCellClick });
 
@@ -48,14 +49,17 @@ async function call(action, data) {
     return json;
 }
 
-const canPlant = () => !!state && state.daily.can_plant && !!state.map;
-const typeOf = id => state.types.find(t => t.id_type === id) || null;
+const choices = () => source === "stock" ? state.stock : state.types;
+const canPlant = () => !!state && !!state.map && (source === "stock" ? state.stock.length > 0 : state.daily.can_plant);
+const typeOf = id => choices().find(t => t.id_type === id) || null;
 
 /* ------------------------------ rendu ------------------------------ */
 
 function applyState(next) {
     state = next;
-    if (!chosenType || !typeOf(chosenType)) chosenType = state.types.length ? state.types[0].id_type : null;
+    if (source === "stock" && !state.stock.length) source = "daily";
+    if (!state.daily.can_plant && state.stock.length) source = "stock";
+    if (!chosenType || !typeOf(chosenType)) chosenType = choices().length ? choices()[0].id_type : null;
     Daily.render(dailyCard, state.daily, { page: "garden" });
     const map = state.map;
     document.getElementById("garden-map-name").textContent = map ? map.nom : "Aucune map active";
@@ -73,21 +77,23 @@ function renderPicker() {
     document.getElementById("garden-picker-hint").textContent = canPlant()
         ? "Choisissez une essence, puis cliquez sur un emplacement libre."
         : "Plantation verrouillée pour le moment — vous pouvez déjà choisir votre prochaine essence.";
-    for (const type of state.types) {
+    const all = [...state.types.map(t => [t, "daily"]), ...state.stock.map(t => [t, "stock"])];
+    for (const [type, from] of all) {
         const option = el("button", "garden-tree-option");
         option.type = "button";
         option.setAttribute("role", "radio");
-        option.setAttribute("aria-checked", String(chosenType === type.id_type));
+        option.setAttribute("aria-checked", String(chosenType === type.id_type && source === from));
         option.append(Terrain.treeVisual(type, "garden-tree-icon"));
         const text = el("span", "garden-tree-label");
         text.append(el("strong", "", type.nom));
-        const meta = [RARETES[type.rarete], TAGS[type.tag_bienetre]].filter(Boolean).join(" · ");
+        const meta = from === "stock" ? `Ma collection : ${type.quantite}` : [RARETES[type.rarete], TAGS[type.tag_bienetre]].filter(Boolean).join(" · ");
         if (meta) text.append(el("small", "rar-" + type.rarete, meta));
         option.append(text);
         if (type.description) option.title = type.description;
         option.addEventListener("click", () => {
             chosenType = type.id_type;
-            terrain.setGhost(canPlant() ? type : null);
+            source = from;
+            terrain.update({ locked: !canPlant(), ghost: canPlant() ? type : null });
             renderPicker();
         });
         picker.append(option);
@@ -166,12 +172,12 @@ async function onCellClick(cell, element, event) {
         return;
     }
     const name = Terrain.cellName(cell.ligne, cell.colonne);
-    const ok = await Ui.confirm(`Planter « ${type.nom} » en ${name} ? Vous n’aurez plus d’arbre à planter aujourd’hui.`, {
-        anchor: element, title: "Planter l’arbre du jour", confirmLabel: "Planter", cancelLabel: "Annuler"
+    const ok = await Ui.confirm(`Planter « ${type.nom} » en ${name} ?${source === "daily" ? " C’est votre arbre gratuit du jour." : ""}`, {
+        anchor: element, title: "Planter un arbre", confirmLabel: "Planter", cancelLabel: "Annuler"
     });
     if (!ok) return;
     try {
-        const result = await call("map_plant", { ligne: cell.ligne, colonne: cell.colonne, id_type: type.id_type });
+        const result = await call("map_plant", { ligne: cell.ligne, colonne: cell.colonne, id_type: type.id_type, source });
         selectedTree = null;
         terrain.select(null);
         applyState(result);
@@ -186,7 +192,7 @@ async function onCellClick(cell, element, event) {
 removeButton.addEventListener("click", async event => {
     if (!selectedTree) return;
     const tree = selectedTree;
-    const ok = await Ui.confirm(`Retirer « ${tree.nom} » de votre jardin ? Votre arbre du jour restera compté.`, {
+    const ok = await Ui.confirm(`Retirer « ${tree.nom} » de votre jardin ?`, {
         anchor: event.currentTarget, confirmLabel: "Retirer", danger: true
     });
     if (!ok) return;

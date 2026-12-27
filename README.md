@@ -104,3 +104,12 @@ Les administrateurs se connectent uniquement par le back-office, les autres util
 - Opérations de gestion des utilisateurs réservées aux administrateurs
 
 Plus de détails sur le contrôleur, les sessions et le compte de test : [control/README.md](control/README.md).
+
+## Métiers avancés : bien-être
+
+- Page `view/frontOffice/bienetre.php` : tableau de bord 7/30 jours, constats, alerte humeur basse, rapport PDF, rappels.
+- Météo (Open-Meteo, position fixe : Tunis) enregistrée avec le suivi du jour.
+- Base existante : exécuter une fois `control/migrations/add_bienetre.sql`.
+- Supprimer les anciennes tables de publications : `control/migrations/drop_publication_commentaire.sql` (définitif).
+- Rappels : copier `control/mail_config.example.php` en `control/mail_config.php`, puis planifier chaque soir (PowerShell) :
+  `schtasks /create /tn FadfedRappel /sc daily /st 19:00 /tr "C:\xampp\php\php.exe C:\xampp\htdocs\FADFED\control\cron\rappel_suivi.php"`
