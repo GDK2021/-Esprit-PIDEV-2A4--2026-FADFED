@@ -21,6 +21,7 @@
             
             <a href="../frontOffice/publications.php">Publications</a>
             <a href="../frontOffice/commande.php">Médicaments</a>
+            <a href="../frontOffice/questionnaire.php">Questionnaire</a>
             <?php if ($authenticatedUser === null): ?>
             <a href="../frontOffice/login.php">Connexion</a>
             <a href="../frontOffice/register.php">Inscription</a>

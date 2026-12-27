@@ -149,3 +149,30 @@ FROM (
            'Assieds-toi, les épaules relâchées.\nIncline lentement la tête vers l’épaule droite, 20 secondes.\nRepète à gauche.\nFais de petits cercles avec les épaules vers l’arrière.\nTermine en baissant le menton vers la poitrine, 20 secondes.'
 ) AS t
 WHERE NOT EXISTS (SELECT 1 FROM exercice);
+
+-- ===== Module questionnaire / réponse =====
+
+ALTER TABLE user ADD COLUMN IF NOT EXISTS specialty VARCHAR(100) NULL;
+
+CREATE TABLE IF NOT EXISTS questionnaire (
+    id               INT AUTO_INCREMENT PRIMARY KEY,
+    question_id      INT          NOT NULL,
+    question_text    VARCHAR(255) NOT NULL,
+    option_text      VARCHAR(255) NOT NULL,
+    specialty        VARCHAR(100) NULL,
+    weight           INT          NOT NULL DEFAULT 0,
+    next_question_id INT          NULL,
+    generated_by     VARCHAR(10)  NOT NULL DEFAULT 'manual',
+    owner_user_id    INT          NULL
+);
+
+CREATE TABLE IF NOT EXISTS response (
+    id               INT AUTO_INCREMENT PRIMARY KEY,
+    user_id          INT          NOT NULL,
+    question_id      INT          NOT NULL,
+    answer_text      VARCHAR(255) NOT NULL,
+    questionnaire_id INT          NULL,
+    FOREIGN KEY (user_id) REFERENCES user(id_user) ON DELETE CASCADE,
+    FOREIGN KEY (questionnaire_id) REFERENCES questionnaire(id) ON DELETE SET NULL,
+    UNIQUE (user_id, question_id)
+);

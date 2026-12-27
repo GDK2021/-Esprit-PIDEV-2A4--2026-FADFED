@@ -11,3 +11,5 @@ view/assets/uploads/profiles/*
 .DS_Store
 Thumbs.db
 *.log
+
+control/config.local.php

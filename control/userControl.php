@@ -524,6 +524,7 @@ function controlRegister(): never
     $pharmacyPhone = $stringField('pharmacie_telephone');
     $pharmacyLatitude = $stringField('pharmacie_latitude');
     $pharmacyLongitude = $stringField('pharmacie_longitude');
+    $specialty = $stringField('specialty');
     $password = $_POST['mdp'] ?? '';
     $confirmation = $_POST['mdp_confirmation'] ?? '';
     if (!is_string($password) || !is_string($confirmation)) {
@@ -558,6 +559,15 @@ function controlRegister(): never
             $errors[] = 'Les coordonnées de la pharmacie sont invalides.';
         }
     }
+    if ($role === 'pro') {
+        $check = getPDO()->prepare("SELECT COUNT(*) FROM questionnaire WHERE specialty = :s AND generated_by = 'manual'");
+        $check->execute([':s' => $specialty]);
+        if ($specialty === '' || (int) $check->fetchColumn() === 0) {
+            $errors[] = 'Veuillez choisir votre spécialité.';
+        }
+    } else {
+        $specialty = '';
+    }
     if ($errors !== []) {
         jsonResponse(422, false, implode(' ', $errors));
     }
@@ -567,9 +577,9 @@ function controlRegister(): never
         $pdo->beginTransaction();
         $statement = $pdo->prepare(
             'INSERT INTO user
-                (nom, prenom, age, genre, bloodtype, role, email, pseudo, login, mdp, num_telephone, date_inscription)
+                (nom, prenom, age, genre, bloodtype, role, email, pseudo, login, mdp, num_telephone, specialty, date_inscription)
              VALUES
-                (:nom, :prenom, :age, :genre, :bloodtype, :role, :email, :pseudo, :login, :mdp, :telephone, CURDATE())'
+                (:nom, :prenom, :age, :genre, :bloodtype, :role, :email, :pseudo, :login, :mdp, :telephone, :specialty, CURDATE())'
         );
         $statement->execute([
             ':nom' => $nom,
@@ -583,6 +593,7 @@ function controlRegister(): never
             ':login' => $login,
             ':mdp' => password_hash($password, PASSWORD_DEFAULT),
             ':telephone' => $telephone,
+            ':specialty' => $specialty === '' ? null : $specialty,
         ]);
         if ($role === 'pharmacien') {
             $userId = (int) $pdo->lastInsertId();
