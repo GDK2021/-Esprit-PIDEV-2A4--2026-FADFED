@@ -29,6 +29,8 @@
             <?php else: ?>
             <a href="../frontOffice/garden.php">Mon jardin</a>
             <a href="../frontOffice/suivi.php">Mon suivi</a>
+            <a href="../frontOffice/bienetre.php">Mon bien-être</a>
+            <a href="../frontOffice/boutique.php">Boutique</a>
             <a href="../frontOffice/exercices.php">Exercices</a>
             <?php if ($authenticatedUser['role'] === 'patient'): ?>
             <a href="../frontOffice/rendezVous.php">Prendre rendez-vous</a>

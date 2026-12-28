@@ -13,3 +13,4 @@ Thumbs.db
 *.log
 
 control/config.local.php
+control/mail_config.php
