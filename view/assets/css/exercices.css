@@ -64,7 +64,17 @@
 .exercice-link.danger { color: var(--coral); }
 
 /* ---------- gestion ---------- */
-.exercice-manage { margin-bottom: 36px; }
+/* fenêtre pop-up (même rendu que le back-office) */
+.exercice-manage {
+    border: 1px solid rgba(61, 79, 102, .14); border-radius: 20px;
+    padding: clamp(20px, 4vw, 32px); background: var(--cream); color: var(--ink);
+    width: min(680px, 94vw); max-height: 92vh; overflow-y: auto;
+    box-shadow: 0 24px 70px rgba(61, 79, 102, .2);
+}
+.exercice-manage::backdrop { background: rgba(61, 79, 102, .45); }
+.exercice-manage[open] { animation: exercice-dialog-in 200ms ease; }
+@keyframes exercice-dialog-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .exercice-manage[open] { animation: none; } }
 .exercice-manage h2 { margin: 0 0 18px; font-size: 1.3rem; }
 .exercice-manage input[type="text"], .exercice-manage input[type="url"], .exercice-manage input[type="number"],
 .exercice-manage select, .exercice-manage textarea {

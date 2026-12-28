@@ -1,4 +1,4 @@
-#stats-exercices-page { padding: 28px; max-width: 1400px; margin: 0 auto; }
+#stats-exercices-page { max-width: 1400px; }
 .stats-header { margin-bottom: 24px; }
 .stats-header > p:first-child { margin: 0 0 6px; color: #68758a; font-weight: 600; }
 .stats-header h1 { margin: 0 0 8px; }
@@ -12,7 +12,8 @@
 .stats-card strong { display: block; margin-top: 10px; font-size: 1.8rem; color: #23344d; }
 .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .stats-panel h2 { margin: 0 0 16px; font-size: 1.05rem; }
-.stats-panel canvas { width: 100% !important; height: 280px !important; }
+.stats-panel { min-width: 0; }
+.stats-chart { position: relative; height: 280px; }
 .stats-note { color: #68758a; font-size: .82rem; line-height: 1.5; }
 @media (max-width: 900px) { .stats-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats-grid { grid-template-columns: 1fr; } }
-@media (max-width: 520px) { #stats-exercices-page { padding: 16px; } .stats-cards { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .stats-cards { grid-template-columns: 1fr; } }

@@ -9,5 +9,8 @@
 .reco-category { margin: 0; color: #62748a; font-size: .9rem; font-weight: 600; }
 .reco-description { line-height: 1.55; }
 .reco-details, .reco-history { color: #62748a; font-size: .9rem; }
-.reco-card .garden-button { display: inline-block; margin-top: 8px; text-decoration: none; }
+.reco-card .garden-button { display: inline-flex; align-items: center; justify-content: center; margin-top: 8px; text-decoration: none; }
 @media (max-width: 700px) { .reco-list { grid-template-columns: 1fr; } .recommandations-form-card form { align-items: stretch; } }
+
+/* le h2 global (style.css) est enorme : on le reduit dans les cartes */
+.reco-card h2 { font-size: 1.35rem; line-height: 1.25; letter-spacing: -.01em; overflow-wrap: anywhere; }
