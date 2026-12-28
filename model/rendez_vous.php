@@ -96,11 +96,18 @@ final class RendezVous
 
     public static function changerStatutPro(int $proId, int $id, string $statut): bool
     {
+        // Cycle de vie : en_attente -> confirme -> termine ; annulation avant la fin.
+        $depuis = [
+            'confirme' => "'en_attente'",
+            'termine' => "'confirme'",
+            'annule' => "'en_attente','confirme'",
+        ][$statut] ?? "''";
         $stmt = getPDO()->prepare(
             "UPDATE rendez_vous
              SET statut = :statut
              WHERE id_rendez_vous = :id
-               AND id_pro = :pro"
+               AND id_pro = :pro
+               AND statut IN ($depuis)"
         );
         $stmt->execute([':statut' => $statut, ':id' => $id, ':pro' => $proId]);
         return $stmt->rowCount() > 0;

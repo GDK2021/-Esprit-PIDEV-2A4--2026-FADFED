@@ -71,7 +71,9 @@ try {
             ficheReply(405, ['success' => false, 'message' => 'Méthode non autorisée.']);
         }
         $record = Fiche::obtenirPourRendezVous($appointmentId);
-        ficheReply(200, ['success' => true, 'rendez_vous' => $appointment, 'fiche' => $record]);
+        ficheReply(200, ['success' => true, 'rendez_vous' => $appointment, 'fiche' => $record,
+            'historique' => Fiche::historique((int)$appointment['id_patient'], $appointmentId,
+                $user['role'] === 'pro' ? $user['id'] : null)]);
     }
 
     if ($action === 'save') {
@@ -79,6 +81,9 @@ try {
             ficheReply(403, ['success' => false, 'message' => 'Seul le professionnel peut remplir la fiche.']);
         }
         ficheRequirePost();
+        if (!in_array($appointment['statut'], ['confirme', 'termine'], true)) {
+            ficheReply(409, ['success' => false, 'message' => 'Confirmez le rendez-vous avant de remplir la fiche.']);
+        }
 
         $medicaments = $_POST['medicaments'] ?? '';
         $conseils = $_POST['conseils'] ?? '';
