@@ -13,7 +13,7 @@ class ResponseController
     public function firstQuestionId(): ?int
     {
         $id = getPDO()->query("SELECT MIN(question_id) FROM questionnaire WHERE generated_by = 'manual'")->fetchColumn();
-        return $id === null ? null : (int) $id;
+        return $id === false || $id === null ? null : (int) $id;
     }
 
     public function question(int $questionId): array
@@ -88,9 +88,8 @@ class ResponseController
         );
         $st->execute([':uid' => $userId]);
         return $st->fetchAll();
-    
     }
-    
+
     // Specialties the AI is allowed to use = the ones of your manual questions
     public function allowedSpecialties(): array
     {
@@ -138,7 +137,7 @@ class ResponseController
         return $qid;
     }
 
-        // The questions the AI already asked this user, with their answers
+    // The questions the AI already asked this user, with their answers
     public function aiHistory(int $userId): array
     {
         $st = getPDO()->prepare(
@@ -166,21 +165,35 @@ class ResponseController
 
 function respond(array $payload): never
 {
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+    header('Cache-Control: no-store');
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
+}
+
+function rcFail(int $status, string $message): never
+{
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+    jsonResponse($status, false, $message);
 }
 
 function dispatchResponseControl(): void
 {
+    ob_start();
+
     $user = current_authenticated_user();
     if ($user === null) {
-        jsonResponse(401, false, 'Connectez-vous pour répondre au questionnaire.');
+        rcFail(401, 'Connectez-vous pour répondre au questionnaire.');
     }
 
     $action = $_GET['action'] ?? '';
     if (!is_string($action)) {
-        jsonResponse(400, false, 'Action invalide.');
+        rcFail(400, 'Action invalide.');
     }
 
     $controller = new ResponseController();
@@ -188,26 +201,26 @@ function dispatchResponseControl(): void
     try {
         switch ($action) {
             case 'start':
-                if ($_SERVER['REQUEST_METHOD'] !== 'POST') jsonResponse(405, false, 'Méthode non autorisée.');
+                if ($_SERVER['REQUEST_METHOD'] !== 'POST') rcFail(405, 'Méthode non autorisée.');
                 $first = $controller->firstQuestionId();
-                if ($first === null) jsonResponse(404, false, "Le questionnaire est vide.");
+                if ($first === null) rcFail(404, 'Le questionnaire est vide.');
                 $controller->reset($user['id']);
-                respond(['success' => true, 'done' => false, 'options' => $controller->question($first)]);
+                respond(['success' => true, 'done' => false, 'mode' => 'manual', 'options' => $controller->question($first)]);
 
             case 'question':
                 $qid = (string) ($_GET['question_id'] ?? '');
-                if (!ctype_digit($qid) || (int) $qid < 1) jsonResponse(422, false, 'Question invalide.');
-                if (!$controller->canSee((int) $qid, $user['id'])) jsonResponse(404, false, 'Question introuvable.');
+                if (!ctype_digit($qid) || (int) $qid < 1) rcFail(422, 'Question invalide.');
+                if (!$controller->canSee((int) $qid, $user['id'])) rcFail(404, 'Question introuvable.');
                 $options = $controller->question((int) $qid);
-                if ($options === []) jsonResponse(404, false, 'Question introuvable.');
+                if ($options === []) rcFail(404, 'Question introuvable.');
                 respond(['success' => true, 'done' => false, 'options' => $options]);
 
             case 'answer':
-                if ($_SERVER['REQUEST_METHOD'] !== 'POST') jsonResponse(405, false, 'Méthode non autorisée.');
+                if ($_SERVER['REQUEST_METHOD'] !== 'POST') rcFail(405, 'Méthode non autorisée.');
                 $optId = (string) ($_POST['questionnaire_id'] ?? '');
-                if (!ctype_digit($optId) || (int) $optId < 1) jsonResponse(422, false, 'Réponse invalide.');
+                if (!ctype_digit($optId) || (int) $optId < 1) rcFail(422, 'Réponse invalide.');
                 $opt = $controller->option((int) $optId);
-                if ($opt === false || $opt['generated_by'] !== 'manual') jsonResponse(404, false, 'Cette option est introuvable.');
+                if ($opt === false || $opt['generated_by'] !== 'manual') rcFail(404, 'Cette option est introuvable.');
 
                 $controller->save(new response(
                     null,
@@ -226,7 +239,7 @@ function dispatchResponseControl(): void
                     'options' => $controller->question((int) $opt['next_question_id']),
                 ]);
 
-                        case 'result':
+            case 'result':
                 // Scores are used only for sorting, they are never sent to the visitor
                 respond([
                     'success' => true,
@@ -245,12 +258,12 @@ function dispatchResponseControl(): void
                     ),
                 ]);
 
-                            case 'ai_start':
-                if ($_SERVER['REQUEST_METHOD'] !== 'POST') jsonResponse(405, false, 'Méthode non autorisée.');
+            case 'ai_start':
+                if ($_SERVER['REQUEST_METHOD'] !== 'POST') rcFail(405, 'Méthode non autorisée.');
 
                 $problem = trim((string) ($_POST['problem'] ?? ''));
                 if (mb_strlen($problem) < 5 || mb_strlen($problem) > 500) {
-                    jsonResponse(422, false, 'Décrivez votre problème en quelques mots (5 à 500 caractères).');
+                    rcFail(422, 'Décrivez votre problème en quelques mots (5 à 500 caractères).');
                 }
 
                 // Safety first: dangerous words stop everything, the AI is never called
@@ -258,18 +271,17 @@ function dispatchResponseControl(): void
                     respond(['success' => true, 'emergency' => true, 'message' => emergencyMessage()]);
                 }
 
-                // New session: erase the old answers and the old AI questions of this user
+                // New session: erase old answers
                 $controller->reset($user['id']);
-                $controller->clearAiQuestions($user['id']);
 
                 try {
+                    $controller->clearAiQuestions($user['id']);
                     $specialties = $controller->allowedSpecialties();
                     if ($specialties === []) throw new RuntimeException('No specialties');
 
                     $reply = askAI($problem, [], $specialties, AI_MAX_QUESTIONS);
                     if ($reply['status'] !== 'continue') throw new RuntimeException('No first question');
 
-                    // Remember the problem for the next questions
                     if (session_status() !== PHP_SESSION_ACTIVE) session_start();
                     $_SESSION['ai_problem'] = $problem;
 
@@ -280,11 +292,11 @@ function dispatchResponseControl(): void
                         'mode'    => 'ai',
                         'options' => $controller->question($qid),
                     ]);
-                } catch (RuntimeException $e) {
-                    // The AI failed: we fall back to your manual questions
-                     error_log('AI start failed: ' . $e->getMessage());
+                } catch (Throwable $e) {
+                    // The AI failed: fall back to the manual questions from the database
+                    error_log('AI start failed: ' . $e->getMessage());
                     $first = $controller->firstQuestionId();
-                    if ($first === null) jsonResponse(404, false, 'Le questionnaire est vide.');
+                    if ($first === null) rcFail(404, 'Le questionnaire est vide.');
                     respond([
                         'success' => true,
                         'done'    => false,
@@ -292,21 +304,21 @@ function dispatchResponseControl(): void
                         'options' => $controller->question($first),
                     ]);
                 }
-                        case 'ai_answer':
-                if ($_SERVER['REQUEST_METHOD'] !== 'POST') jsonResponse(405, false, 'Méthode non autorisée.');
+
+            case 'ai_answer':
+                if ($_SERVER['REQUEST_METHOD'] !== 'POST') rcFail(405, 'Méthode non autorisée.');
 
                 $optId = (string) ($_POST['questionnaire_id'] ?? '');
-                if (!ctype_digit($optId) || (int) $optId < 1) jsonResponse(422, false, 'Réponse invalide.');
+                if (!ctype_digit($optId) || (int) $optId < 1) rcFail(422, 'Réponse invalide.');
 
                 // The chosen option must be an AI option that belongs to THIS user
                 $opt = $controller->option((int) $optId);
                 if ($opt === false
                     || $opt['generated_by'] !== 'ai'
                     || (int) $opt['owner_user_id'] !== (int) $user['id']) {
-                    jsonResponse(404, false, 'Cette option est introuvable.');
+                    rcFail(404, 'Cette option est introuvable.');
                 }
 
-                // Save the answer (same method as your manual questionnaire)
                 $controller->save(new response(
                     null,
                     $user['id'],
@@ -315,42 +327,55 @@ function dispatchResponseControl(): void
                     (int) $opt['id']
                 ));
 
-                // All the questions answered so far
                 $history = $controller->aiHistory($user['id']);
-
-                // Maximum reached: we stop and show the result
                 if (count($history) >= AI_MAX_QUESTIONS) {
                     respond(['success' => true, 'done' => true]);
                 }
 
-                // Get back the problem the user described at the start
                 if (session_status() !== PHP_SESSION_ACTIVE) session_start();
                 $problem = (string) ($_SESSION['ai_problem'] ?? '');
-                if ($problem === '') jsonResponse(409, false, 'Session expirée, veuillez recommencer.');
+                if ($problem === '') rcFail(409, 'Session expirée, veuillez recommencer.');
 
-                // Ask the AI for the next question
                 try {
                     $reply = askAI($problem, $history, $controller->allowedSpecialties(), AI_MAX_QUESTIONS);
-                } catch (RuntimeException $e) {
-                    // The AI failed: we show the result with the answers we already have
-                    respond(['success' => true, 'done' => true]);
+                    if ($reply['status'] === 'done') {
+                        respond(['success' => true, 'done' => true]);
+                    }
+                    $qid = $controller->addAiQuestion($user['id'], $reply['question'], $reply['options']);
+                    respond([
+                        'success' => true,
+                        'done'    => false,
+                        'mode'    => 'ai',
+                        'options' => $controller->question($qid),
+                    ]);
+                } catch (Throwable $e) {
+                    error_log('AI answer failed: ' . $e->getMessage());
+                    if ($controller->ranking($user['id']) !== []) {
+                        respond(['success' => true, 'done' => true]);
+                    }
+                    $first = $controller->firstQuestionId();
+                    if ($first === null) {
+                        respond(['success' => true, 'done' => true]);
+                    }
+                    respond([
+                        'success' => true,
+                        'done'    => false,
+                        'mode'    => 'manual',
+                        'options' => $controller->question($first),
+                    ]);
                 }
 
-                if ($reply['status'] === 'done') {
-                    respond(['success' => true, 'done' => true]);
-                }
-
-                $qid = $controller->addAiQuestion($user['id'], $reply['question'], $reply['options']);
-                respond([
-                    'success' => true,
-                    'done'    => false,
-                    'options' => $controller->question($qid),
-                ]);
             default:
-                jsonResponse(404, false, 'Action introuvable.');
+                rcFail(404, 'Action introuvable.');
         }
     } catch (PDOException $e) {
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
         serverError($e, 'Erreur serveur.');
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+        rcFail(500, 'Erreur serveur.');
     }
 }
 

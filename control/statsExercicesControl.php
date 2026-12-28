@@ -17,7 +17,7 @@ class StatsExercicesController
         $resume = $this->db->query(
             'SELECT COUNT(*) AS nb_seances,
                     COUNT(DISTINCT id_user) AS nb_patients,
-                    AVG(CAST(stress_avant AS SIGNED) - CAST(stress_apres AS SIGNED)) AS baisse_moyenne
+                    AVG(stress_avant - stress_apres) AS baisse_moyenne
              FROM seance_realisee'
         )->fetch();
 
@@ -46,7 +46,7 @@ class StatsExercicesController
 
         $baisseParExercice = $this->db->query(
             'SELECT e.titre_exercice, COUNT(s.id_seance) AS nb_seances,
-                    AVG(CAST(s.stress_avant AS SIGNED) - CAST(s.stress_apres AS SIGNED)) AS baisse_moyenne
+                    AVG(s.stress_avant - s.stress_apres) AS baisse_moyenne
              FROM exercice e
              LEFT JOIN seance_realisee s ON s.id_exercice = e.id_exercice
              GROUP BY e.id_exercice, e.titre_exercice
