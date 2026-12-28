@@ -22,6 +22,7 @@ if ($authenticatedUser['role'] !== 'admin') {
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261208-1">
     <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261201-2">
     <link rel="stylesheet" href="../assets/css/pharmacy.css?v=20261208-1">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=20261223-3">
 </head>
 <body class="admin-dashboard pharmacy-admin-dashboard">
 <?php $activeAdminPage = 'pharmacies'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>
@@ -100,7 +101,7 @@ if ($authenticatedUser['role'] !== 'admin') {
         <button id="action-confirm-submit" type="submit" value="confirm" class="action-confirm-button">Confirmer</button>
     </form>
 </dialog>
-<script src="../assets/js/profile-menu.js" defer></script>
+<script src="../assets/js/profile-menu.js?v=20261223-3" defer></script>
 <script src="../assets/js/action-confirm.js?v=20261206-1" defer></script>
 <script src="../assets/js/pharmacy-admin-detail.js?v=20261208-1" defer></script>
 </body>

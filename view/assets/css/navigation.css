@@ -77,6 +77,19 @@ a {
     font-weight: 800;
 }
 
+.nav-links-pharmacien {
+    flex: 1;
+    justify-content: center;
+    gap: clamp(8px, 1.25vw, 14px);
+    margin: 0 18px;
+    font-size: .8rem;
+    white-space: nowrap;
+}
+
+.nav-links-pharmacien a {
+    white-space: nowrap;
+}
+
 :focus-visible {
     outline: 3px solid var(--blue);
     outline-offset: 3px;
@@ -265,6 +278,20 @@ a {
     text-decoration: underline;
     text-decoration-color: var(--blue);
     text-underline-offset: 3px;
+}
+
+@media (max-width: 960px) and (min-width: 801px) {
+    .navigation {
+        flex-wrap: wrap;
+        padding: 14px 0;
+    }
+
+    .nav-links-pharmacien {
+        order: 3;
+        flex: 0 0 100%;
+        flex-wrap: wrap;
+        margin: 10px 0 0;
+    }
 }
 
 @media (max-width: 800px) {

@@ -53,6 +53,7 @@ $pharmacien = new Pharmacien($account, (int) $row['id_pharmacie'], $row['statut'
     <link rel="stylesheet" href="../assets/css/navigation.css">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261208-1">
     <link rel="stylesheet" href="../assets/css/pharmacy.css?v=20261208-1">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=20261223-3">
 </head>
 <body>
     <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
@@ -109,6 +110,8 @@ $pharmacien = new Pharmacien($account, (int) $row['id_pharmacie'], $row['statut'
             </div>
         </section>
     </main>
+    <?php require __DIR__ . '/../includes/messagerie-widget.php'; ?>
+    <?php require __DIR__ . '/../includes/pharmacist-assistant.php'; ?>
     <dialog id="action-confirm-dialog" class="action-confirm-dialog" aria-labelledby="action-confirm-title" aria-describedby="action-confirm-message">
         <h2 id="action-confirm-title">Confirmer l’action</h2>
         <p id="action-confirm-message"></p>

@@ -16,6 +16,7 @@ if ($authenticatedUser !== null) {
     <link rel="stylesheet" href="../assets/css/login.css">
     <link rel="stylesheet" href="../assets/css/navigation.css">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=20261223-3">
 </head>
 <body>
     <?php require_once __DIR__ . '/../includes/navbar.php'; ?>

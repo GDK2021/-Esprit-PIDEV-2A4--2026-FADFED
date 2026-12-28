@@ -11,6 +11,7 @@ start_app_session();
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/navigation.css">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261208-1">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=20261223-3">
 </head>
 <body class="registration-page">
     <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
