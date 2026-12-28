@@ -51,6 +51,7 @@
                 ['href' => '../frontOffice/bienetre.php', 'label' => 'Mon bien-être', 'icon' => 'wellbeing'],
                 ['href' => '../frontOffice/boutique.php', 'label' => 'Boutique', 'icon' => 'shop'],
                 ['href' => '../frontOffice/exercices.php', 'label' => 'Exercices', 'icon' => 'exercise'],
+                ['href' => '../frontOffice/recommandations.php', 'label' => 'Recommandations', 'icon' => 'exercise'],
             ]);
             if ($authenticatedUser['role'] === 'patient') {
                 $navigationItems[] = ['href' => '../frontOffice/rendezVous.php', 'label' => 'Prendre rendez-vous', 'icon' => 'appointment'];
