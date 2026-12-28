@@ -1,0 +1,277 @@
+.pharmacist-ai {
+    position: fixed;
+    z-index: 60;
+    bottom: 24px;
+    left: 24px;
+    font-family: var(--font-body, "Segoe UI", sans-serif);
+}
+
+.pharmacist-ai-toggle {
+    display: grid;
+    width: 62px;
+    height: 62px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .55);
+    border-radius: 50%;
+    background: linear-gradient(145deg, #7fb3d5, #758dc4);
+    color: #fff;
+    box-shadow: 0 10px 28px rgba(61, 79, 102, .25);
+    cursor: pointer;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.pharmacist-ai-toggle:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 34px rgba(61, 79, 102, .3);
+}
+
+.pharmacist-ai-toggle:focus-visible,
+.pharmacist-ai-close:focus-visible,
+.pharmacist-ai-form button:focus-visible,
+.pharmacist-ai-prompts button:focus-visible {
+    outline: 3px solid var(--coral, #d98e7a);
+    outline-offset: 3px;
+}
+
+.pharmacist-ai-panel {
+    position: absolute;
+    bottom: 76px;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    width: min(390px, calc(100vw - 32px));
+    height: min(560px, calc(100vh - 124px));
+    overflow: hidden;
+    border: 1px solid var(--theme-border, rgba(61, 79, 102, .15));
+    border-radius: 20px;
+    background: var(--white, #fff);
+    color: var(--ink, #3d4f66);
+    box-shadow: 0 18px 55px rgba(26, 38, 52, .24);
+}
+
+.pharmacist-ai-panel[hidden] {
+    display: none;
+}
+
+.pharmacist-ai-header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 11px;
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--theme-border, rgba(61, 79, 102, .12));
+}
+
+.pharmacist-ai-mark {
+    display: grid;
+    width: 39px;
+    height: 39px;
+    flex: none;
+    place-items: center;
+    border-radius: 13px;
+    background: rgba(127, 179, 213, .2);
+    color: #477f9d;
+    font-size: 1.35rem;
+}
+
+.pharmacist-ai-header h2 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.pharmacist-ai-header p {
+    margin: 2px 0 0;
+    color: var(--theme-muted, rgba(61, 79, 102, .68));
+    font-size: .76rem;
+}
+
+.pharmacist-ai-close {
+    display: grid;
+    width: 35px;
+    height: 35px;
+    flex: none;
+    place-items: center;
+    margin-left: auto;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 1.6rem;
+    cursor: pointer;
+}
+
+.pharmacist-ai-close:hover {
+    background: rgba(127, 179, 213, .16);
+}
+
+.pharmacist-ai-privacy {
+    flex: none;
+    margin: 10px 13px 0;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: rgba(127, 179, 213, .1);
+    color: var(--theme-muted, rgba(61, 79, 102, .78));
+    font-size: .7rem;
+    line-height: 1.45;
+}
+
+.pharmacist-ai-messages {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px;
+}
+
+.pharmacist-ai-message {
+    align-self: flex-start;
+    max-width: 92%;
+    padding: 10px 12px;
+    border-radius: 15px 15px 15px 5px;
+    background: var(--mist, #e8edf0);
+    color: var(--ink, #3d4f66);
+}
+
+.pharmacist-ai-message.user {
+    align-self: flex-end;
+    border-radius: 15px 15px 5px 15px;
+    background: rgba(127, 179, 213, .28);
+}
+
+.pharmacist-ai-message.error {
+    border: 1px solid rgba(217, 142, 122, .4);
+    background: rgba(244, 184, 160, .18);
+}
+
+.pharmacist-ai-message > span {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--theme-muted, rgba(61, 79, 102, .68));
+    font-size: .69rem;
+    font-weight: 750;
+}
+
+.pharmacist-ai-message p {
+    margin: 0;
+    font-size: .86rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.pharmacist-ai-prompts {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 12px 10px;
+}
+
+.pharmacist-ai-prompts button {
+    padding: 6px 9px;
+    border: 1px solid var(--theme-border, rgba(61, 79, 102, .16));
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: .68rem;
+    cursor: pointer;
+}
+
+.pharmacist-ai-prompts button:hover {
+    background: rgba(127, 179, 213, .14);
+}
+
+.pharmacist-ai-prompts button:disabled,
+.pharmacist-ai-form button:disabled {
+    cursor: wait;
+    opacity: .6;
+}
+
+.pharmacist-ai-form {
+    display: flex;
+    flex: none;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid var(--theme-border, rgba(61, 79, 102, .12));
+}
+
+.pharmacist-ai-form textarea {
+    flex: 1;
+    min-width: 0;
+    max-height: 110px;
+    resize: vertical;
+    padding: 10px 12px;
+    border: 1px solid var(--theme-border, rgba(61, 79, 102, .17));
+    border-radius: 14px;
+    background: var(--cream, #faf7f2);
+    color: var(--ink, #3d4f66);
+    font: inherit;
+    font-size: .85rem;
+}
+
+.pharmacist-ai-form button {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink, #3d4f66);
+    color: var(--cream, #faf7f2);
+    cursor: pointer;
+}
+
+.pharmacist-ai-form button:hover {
+    filter: brightness(1.12);
+}
+
+.pharmacist-ai-disclaimer {
+    flex: none;
+    margin: 0;
+    padding: 0 12px 10px;
+    color: var(--theme-muted, rgba(61, 79, 102, .62));
+    font-size: .65rem;
+    text-align: center;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+@media (max-width: 560px) {
+    .pharmacist-ai {
+        bottom: 76px;
+        left: 16px;
+    }
+
+    .pharmacist-ai-toggle {
+        width: 56px;
+        height: 56px;
+    }
+
+    .pharmacist-ai-panel {
+        bottom: 68px;
+        width: min(390px, calc(100vw - 32px));
+        height: min(560px, calc(100vh - 170px));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pharmacist-ai *,
+    .pharmacist-ai *::before,
+    .pharmacist-ai *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}

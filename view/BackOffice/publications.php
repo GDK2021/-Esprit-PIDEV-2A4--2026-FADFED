@@ -25,6 +25,7 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
     <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261201-1">
     <link rel="stylesheet" href="../assets/css/admin-publications.css?v=20261222-1">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=20261223-3">
 </head>
 <body class="admin-dashboard">
 <?php $activeAdminPage = 'publications'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>
@@ -115,7 +116,7 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
     </form>
 </dialog>
 
-<script src="../assets/js/profile-menu.js" defer></script>
+<script src="../assets/js/profile-menu.js?v=20261223-3" defer></script>
 <script src="../assets/js/action-confirm.js?v=20261206-1"></script>
 <script src="../assets/js/admin-publications.js?v=20261222-1"></script>
 </body>

@@ -1,0 +1,13 @@
+.recommandations-page { max-width: 1100px; margin: 0 auto; padding: 24px 18px 48px; }
+.recommandations-form-card { margin: 22px 0; }
+.recommandations-form-card form { display: flex; align-items: end; gap: 24px; flex-wrap: wrap; }
+.recommandations-form-card .garden-field { flex: 1 1 280px; margin: 0; }
+.recommandations-form-card input[type="range"] { width: 100%; }
+.reco-summary { margin: 18px 0; padding: 14px 16px; border-radius: 8px; background: #eef3f8; color: #33445b; }
+.reco-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.reco-card h2 { margin: 4px 0 10px; }
+.reco-category { margin: 0; color: #62748a; font-size: .9rem; font-weight: 600; }
+.reco-description { line-height: 1.55; }
+.reco-details, .reco-history { color: #62748a; font-size: .9rem; }
+.reco-card .garden-button { display: inline-block; margin-top: 8px; text-decoration: none; }
+@media (max-width: 700px) { .reco-list { grid-template-columns: 1fr; } .recommandations-form-card form { align-items: stretch; } }
