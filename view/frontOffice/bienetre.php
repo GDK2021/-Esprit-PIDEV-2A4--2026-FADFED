@@ -23,6 +23,7 @@ ob_start();
         <?php if ($appointment): ?><p><a class="garden-button" href="rendezVous.php">Prendre rendez-vous</a></p><?php endif; ?>
     </div>
 
+    <div class="wb-dash">
     <div class="garden-card cal">
         <div class="cal-head">
             <button type="button" id="cal-prev" aria-label="Mois précédent">‹</button>
@@ -30,15 +31,18 @@ ob_start();
             <button type="button" id="cal-next" aria-label="Mois suivant">›</button>
         </div>
         <div id="cal-grid" class="cal-grid"></div>
-        <p class="garden-hint">▲ Bien (3,5 à 5) &nbsp; ■ Moyen (2,5 à 3,4) &nbsp; ▼ Bas (moins de 2,5) &nbsp; Case vide : pas de suivi</p>
-        <div id="cal-detail" aria-live="polite"></div>
+        <p class="garden-hint"><span class="lg good">▲ Bien 3,5–5</span> <span class="lg medium">■ Moyen 2,5–3,4</span> <span class="lg low">▼ Bas &lt; 2,5</span></p>
     </div>
+    <div class="wb-side">
+    <div id="cal-detail" class="garden-card" aria-live="polite"></div>
 
     <div class="wb-tabs">
         <button type="button" data-days="7" aria-pressed="true">7 jours</button>
         <button type="button" data-days="30" aria-pressed="false">30 jours</button>
     </div>
     <div id="wb-cards" class="wb-grid"></div>
+    </div>
+    </div>
     <div id="wb-charts" class="wb-grid"></div>
 
     <div class="garden-card">

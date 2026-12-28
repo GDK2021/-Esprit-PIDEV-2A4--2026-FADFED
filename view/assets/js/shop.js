@@ -32,13 +32,13 @@
 
     const requestId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
 
-    function card(title, info, label, onClick, disabled) {
+    function card(title, info, label, onClick, disabled, icon = "🗺️") {
         const box = node("article", null, "garden-card wb-stat");
         const button = node("button", label, "garden-button");
         button.type = "button";
         button.disabled = !!disabled;
         button.addEventListener("click", onClick);
-        box.append(node("h3", title), node("p", info), button);
+        box.append(node("span", icon, "shop-preview"), node("h3", title), node("p", info), button);
         return box;
     }
 
@@ -54,13 +54,13 @@
             };
             const cantBuy = missing > 0 || !item.actif;
             if (item.kind === "arbre") {
-                trees.push(card(`${item.icone} ${item.nom}`, `${price}. En réserve : ${item.quantite}.`, "Acheter", buy, cantBuy));
+                trees.push(card(item.nom, `🪙 ${price} · En réserve : ${item.quantite}`, !item.actif ? "🔒 Indisponible" : missing > 0 ? "🔒 Pas assez de pièces" : "Acheter", buy, cantBuy, item.icone));
                 continue;
             }
             const owned = item.quantite > 0 || item.id_map === data.default_map;
             const current = item.id_map === data.current_map;
             maps.push(card(item.nom, `${item.lignes} × ${item.colonnes} cases. ${owned ? "Débloqué." : price}`,
-                current ? "Terrain actuel" : owned ? "Utiliser" : "Acheter",
+                current ? "Terrain actuel" : owned ? "Utiliser" : cantBuy ? "🔒 " + (missing > 0 ? "Pas assez de pièces" : "Indisponible") : "Acheter",
                 owned ? () => act("map_select", { id_map: item.id_map }) : buy,
                 current || (!owned && cantBuy)));
         }

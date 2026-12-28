@@ -1,0 +1,50 @@
+/* FADFED : harmonisation UI */
+/* Navigation sur une ligne */
+.site-header .navigation{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.site-header .nav-links{display:flex;flex:1;min-width:0;flex-wrap:nowrap;gap:2px;overflow-x:auto;scrollbar-width:thin}
+.site-header .nav-links a{white-space:nowrap;font-size:.82rem;padding:7px 10px;border-radius:999px}
+.site-header .nav-links a[aria-current]{background:rgba(143,175,143,.25);font-weight:700}
+.coin-badge{white-space:nowrap;padding:6px 10px;border-radius:999px;background:#fcefc7;color:#5c4710;font-weight:700;text-decoration:none}
+.coin-badge[hidden]{display:none}
+@media(max-width:700px){.site-header .navigation{flex-wrap:wrap}.site-header .nav-links{order:3;flex-basis:100%}}
+/* Cartes communes */
+.wb .garden-card{border-radius:20px;box-shadow:0 8px 30px rgba(44,62,80,.06)}
+/* Bien-être */
+.wb-dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start;margin-bottom:20px}
+.wb-side{display:grid;gap:16px}
+.wb .cal{max-width:none}
+.wb .cal-grid button{border-radius:14px}
+.wb .cal-grid button.good{background:#cfe3c8}.wb .cal-grid button.medium{background:#fbe8a6}.wb .cal-grid button.low{background:#f7bfb3}
+.lg{display:inline-block;padding:3px 10px;border-radius:999px;color:#24344a;font-size:.75rem}
+.lg.good{background:#cfe3c8}.lg.medium{background:#fbe8a6}.lg.low{background:#f7bfb3}
+.wb-side .wb-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wb-side .wb-stat::before{content:"🙂";width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#dcebd6}
+.wb-side .wb-stat:nth-child(2)::before{content:"🌙";background:#e6e0f4}
+.wb-side .wb-stat:nth-child(3)::before{content:"💧";background:#d8ebf5}
+@media(max-width:850px){.wb-dash{grid-template-columns:1fr}}
+@media(max-width:480px){.wb-side .wb-grid{grid-template-columns:1fr}}
+/* Boutique */
+.coin-banner{display:flex;flex-wrap:wrap;align-items:center;gap:18px;background:linear-gradient(120deg,#fdf0c8,#fde3d8);color:#2c3e50}
+.coin-banner .coin{font-size:2.6rem}.coin-banner p{flex:1;margin:0;color:#2c3e50!important}.coin-banner strong{font-size:2rem}
+.wb-grid article.wb-stat{justify-content:space-between;text-align:center;align-items:center}
+.wb-grid article .garden-button{width:100%;margin-top:auto}
+.wb-grid article .garden-button:disabled{opacity:1;background:#e8e6e1;color:#5d6673;cursor:not-allowed}
+.shop-preview{width:76px;height:76px;display:grid;place-items:center;border-radius:50%;background:#e3efdf;font-size:2.3rem}
+/* Jardin */
+.daily-card,.garden-board-card{border-radius:24px;box-shadow:0 8px 30px rgba(44,62,80,.06);border:1px solid rgba(143,175,143,.35)}
+.daily-bar>*{background:linear-gradient(90deg,#b7d3b0,#6f9c74)}
+.daily-chip{border-radius:999px;margin:3px}
+.garden-tree-option{border:2px solid transparent;border-radius:16px;transition:transform .15s}
+.garden-tree-option[aria-checked="true"]{border-color:#6f9c74;background:#e8f2e5;color:#24344a;transform:translateY(-2px)}
+/* Boutique admin */
+#shop-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:24px}
+.shop-admin-card{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid rgba(44,62,80,.14);border-radius:16px}
+.shop-admin-card button{margin-top:auto}
+#form-rewards{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+#form-rewards label,.shop-admin-card label:has([type=number]){display:grid;gap:4px}
+/* Mode sombre admin */
+:root[data-theme=dark] body.admin-dashboard{background:#151c25;color:#e7edf4}
+:root[data-theme=dark] .admin-dashboard :is(.admin-sidebar,.card,table,thead,th,td,.map-card,.shop-admin-card,dialog){background-color:#222d38;color:#e7edf4;border-color:rgba(220,230,240,.17)}
+:root[data-theme=dark] .admin-dashboard :is(input:not([type=checkbox]),select,textarea){background:#2a3642;color:#e7edf4;border-color:#526170}
+:root[data-theme=dark] .admin-dashboard :is(a,label,strong,small,.admin-sidebar a){color:#d5e0ea}
+:root[data-theme=dark] .admin-dashboard :is(.admin-sidebar a[aria-current],tr:hover td){background-color:#31404e}

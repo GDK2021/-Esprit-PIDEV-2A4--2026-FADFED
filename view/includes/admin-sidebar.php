@@ -20,6 +20,8 @@ try {
     error_log('admin-sidebar signalement count: ' . $e->getMessage());
 }
 ?>
+<link rel="stylesheet" href="../assets/css/theme.css">
+<link rel="stylesheet" href="../assets/css/fadfed-ui.css?v=1">
 <aside class="admin-sidebar" id="admin-sidebar" aria-label="Navigation du back-office">
     <div class="admin-sidebar-header">
         <a class="wordmark" href="liste.php" aria-label="FADFED, administration">FADFED<span>.</span></a>

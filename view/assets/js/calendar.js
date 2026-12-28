@@ -16,11 +16,11 @@
         const box = $("cal-detail");
         box.replaceChildren(node("h3", date));
         if (!day) return box.append(node("p", "Aucun suivi ce jour-là."));
-        box.append(node("p", `Humeur moyenne : ${day.average}/5. Pièces gagnées : ${day.coins}.`));
+        box.append(node("p", `🙂 ${day.average}/5 en moyenne   🪙 ${day.coins} pièces`));
         for (const e of day.entries) {
-            const parts = [`Humeur ${e.humeur}/5`];
-            if (e.heures_sommeil !== null) parts.push(`sommeil ${e.heures_sommeil} h`);
-            if (e.eau_verres !== null) parts.push(`eau ${e.eau_verres} verres`);
+            const parts = [`🙂 Humeur ${e.humeur}/5`];
+            if (e.heures_sommeil !== null) parts.push(`🌙 Sommeil ${e.heures_sommeil} h`);
+            if (e.eau_verres !== null) parts.push(`💧 Eau ${e.eau_verres} verres`);
             box.append(node("p", parts.join(", ")));
             if (e.note) box.append(node("p", e.note));
         }

@@ -1,4 +1,5 @@
 <?php $authenticatedUser = current_authenticated_user(); ?>
+<link rel="stylesheet" href="../assets/css/fadfed-ui.css?v=1">
 <header class="site-header">
     <nav class="navigation" aria-label="Navigation principale">
         <?php
@@ -19,7 +20,6 @@
         <a class="wordmark" href="../frontOffice/index.php#accueil" aria-label="FADFED, accueil">FADFED<span>.</span></a>
         <div class="nav-links<?= $authenticatedUser !== null && $authenticatedUser['role'] === 'pharmacien' ? ' nav-links-pharmacien' : '' ?>">
             <a href="../frontOffice/index.php">Accueil</a>
-        <div class="nav-links">
             
             <a href="../frontOffice/publications.php">Publications</a>
             <a href="../frontOffice/commande.php">Médicaments</a>
@@ -49,6 +49,7 @@
             <?php endif; ?>
         </div>
         <?php if ($authenticatedUser !== null): ?>
+        <a class="coin-badge" href="../frontOffice/boutique.php" hidden>🪙 <span></span></a>
         <details class="profile-menu">
             <summary class="profile-nav-link" aria-label="Ouvrir le menu de <?= htmlspecialchars($profilePseudo, ENT_QUOTES, 'UTF-8') ?>">
                 <?php if ($profilePhotoUrl !== null): ?>
@@ -77,4 +78,15 @@
         <?php endif; ?>
     </nav>
 </header>
+<script>
+document.querySelectorAll('.nav-links a').forEach(a => { if (a.pathname === location.pathname) a.setAttribute('aria-current', 'page'); });
+(async () => {
+    const badge = document.querySelector('.coin-badge');
+    if (!badge) return;
+    try {
+        const d = await (await fetch('../../control/shopControl.php?action=shop_state', { credentials: 'same-origin' })).json();
+        if (d.success) { badge.querySelector('span').textContent = d.balance; badge.hidden = false; }
+    } catch (e) {}
+})();
+</script>
 <script src="../assets/js/profile-menu.js?v=20261223-3" defer></script>

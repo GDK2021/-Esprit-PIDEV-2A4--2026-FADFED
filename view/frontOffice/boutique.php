@@ -14,7 +14,11 @@ ob_start();
         <p>Chaque suivi complet du jour rapporte 25 pièces, et chaque jour de visite d’affilée ajoute un bonus.</p>
     </header>
     <input type="hidden" id="shop-csrf" value="<?= $csrfToken ?>">
-    <p class="garden-card">Votre solde : <strong id="shop-balance">…</strong> pièces</p>
+    <div class="garden-card coin-banner">
+        <span class="coin">🪙</span>
+        <p>Votre solde<br><strong id="shop-balance">…</strong> pièces</p>
+        <a class="garden-button" href="suivi.php">Gagner des pièces</a>
+    </div>
     <h2>Arbres</h2>
     <div id="shop-trees" class="wb-grid"></div>
     <h2>Terrains</h2>

@@ -16,7 +16,7 @@
     const form = document.getElementById("form-rewards");
 
     function row(item) {
-        const line = el("p");
+        const line = el("article", "shop-admin-card");
         const price = el("input");
         Object.assign(price, { type: "number", min: 1, max: 100000, value: item.prix ?? 150 });
         price.setAttribute("aria-label", `Prix de ${item.nom}`);
@@ -28,7 +28,9 @@
         button.type = "button";
         button.addEventListener("click", () => save("item_save",
             { kind: item.kind, ref: item.ref, prix: price.value, actif: sold.checked ? 1 : 0 }));
-        line.append(el("strong", "", `${item.kind === "map" ? "Map" : "Arbre"} : ${item.nom} `), price, " pièces ", label, button);
+        const field = el("label", "", "Prix (pièces)");
+        field.append(price);
+        line.append(el("small", "", item.kind === "map" ? "Terrain" : "Arbre"), el("strong", "", item.nom), field, label, button);
         return line;
     }
 
