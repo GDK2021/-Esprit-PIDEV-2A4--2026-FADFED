@@ -5,6 +5,7 @@ declare(strict_types=1);
 ob_start();
 require_once __DIR__ . '/userControl.php';
 require_once __DIR__ . '/../model/rendez_vous.php';
+require_once __DIR__ . '/../model/planning.php';
 
 function rvReply(int $status, array $data): never
 {
@@ -70,6 +71,14 @@ try {
         rvReply(200, ['success' => true, 'professionnels' => RendezVous::professionnels()]);
     }
 
+    if ($action === 'creneaux') {
+        rvAuth('patient');
+        $pro = filter_var($_GET['id_pro'] ?? null, FILTER_VALIDATE_INT);
+        $jour = $_GET['jour'] ?? '';
+        if (!$pro || !is_string($jour)) rvReply(422, ['success' => false, 'message' => 'Paramètres invalides.']);
+        rvReply(200, ['success' => true, 'creneaux' => Planning::creneauxLibres($pro, $jour)]);
+    }
+
     if ($action === 'patient-list') {
         $user = rvAuth('patient');
         rvReply(200, ['success' => true, 'rendez_vous' => RendezVous::listePatient($user['id'])]);
@@ -105,6 +114,17 @@ try {
             rvReply(422, ['success' => false, 'message' => 'Vérifiez le motif, la date et le message.']);
         }
 
+        // Verrou par professionnel : deux patients ne peuvent pas prendre le même créneau.
+        $lock = getPDO()->prepare('SELECT GET_LOCK(:nom, 5)');
+        $lock->execute([':nom' => "rv_pro_$professionalId"]);
+        if ((int)$lock->fetchColumn() !== 1) {
+            rvReply(409, ['success' => false, 'message' => 'Agenda occupé, réessayez.']);
+        }
+        // Le verrou est libéré automatiquement à la fin de la requête.
+        if (!in_array($date->format('H:i'), Planning::creneauxLibres($professionalId, $date->format('Y-m-d')), true)) {
+            rvReply(409, ['success' => false, 'message' => 'Ce créneau n’est plus disponible.']);
+        }
+
         RendezVous::creer(
             $user['id'],
             $professionalId,
@@ -134,7 +154,7 @@ try {
             rvReply(422, ['success' => false, 'message' => 'Statut invalide.']);
         }
         if (!RendezVous::changerStatutPro($user['id'], $appointmentId, $status)) {
-            rvReply(404, ['success' => false, 'message' => 'Rendez-vous introuvable.']);
+            rvReply(409, ['success' => false, 'message' => 'Changement de statut non autorisé.']);
         }
         rvReply(200, ['success' => true, 'message' => 'Statut mis à jour.']);
     }

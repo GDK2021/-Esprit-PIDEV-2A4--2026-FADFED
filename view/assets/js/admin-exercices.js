@@ -1,13 +1,10 @@
-// Back-office : gestion des exercices et des catégories (liste + filtres + ajout / modification / suppression)
-// Les données viennent de control/exerciceControl.php et control/categorieControl.php (réponses JSON).
-// Le contrôle de saisie (JS) est dans controle-exercices.js ; le serveur (PHP) revalide tout.
 
 const API_EXERCICES = '../../control/exerciceControl.php';
 const API_CATEGORIES = '../../control/categorieControl.php';
 const NIVEAUX = { debutant: 'Débutant', intermediaire: 'Intermédiaire', avance: 'Avancé' };
 const csrfToken = document.getElementById('admin-ex').dataset.csrf;
 
-// exercices
+
 const corpsEx = document.getElementById('corps-ex');
 const videEx = document.getElementById('vide-ex');
 const msgEx = document.getElementById('msg-ex');
@@ -20,7 +17,7 @@ const dlgExercice = document.getElementById('dlg-exercice');
 const formExercice = document.getElementById('form-exercice');
 const msgDlgExercice = document.getElementById('msg-dlg-exercice');
 
-// catégories
+
 const corpsCat = document.getElementById('corps-cat');
 const videCat = document.getElementById('vide-cat');
 const msgCat = document.getElementById('msg-cat');
@@ -30,8 +27,6 @@ const msgDlgCategorie = document.getElementById('msg-dlg-categorie');
 
 let exercices = [];
 let categories = [];
-
-// ---------- menu latéral (réduire / agrandir) ----------
 
 const sidebarToggle = document.getElementById('btn-sidebar-toggle');
 sidebarToggle.addEventListener('click', () => {
@@ -44,7 +39,6 @@ sidebarToggle.addEventListener('click', () => {
     sidebarToggle.querySelector('.sidebar-toggle-icon').textContent = collapsed ? '›' : '‹';
 });
 
-// ---------- utilitaires ----------
 
 function el(tag, className, text) {
     const element = document.createElement(tag);
@@ -78,12 +72,11 @@ function showToast(text) {
     toastEl.querySelector('span').textContent = text;
     clearTimeout(toastTimer);
     toastEl.classList.remove('show');
-    void toastEl.offsetWidth; // relance l'animation
+    void toastEl.offsetWidth; 
     toastEl.classList.add('show');
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
 }
 
-// envoi d'une action POST (avec le jeton CSRF) : renvoie toujours un objet { success, message }
 async function envoyer(api, action, data) {
     data.append('csrf_token', csrfToken);
     try {
@@ -94,7 +87,6 @@ async function envoyer(api, action, data) {
     }
 }
 
-// lecture d'une action GET
 async function lire(api, action) {
     try {
         const res = await fetch(`${api}?action=${action}`, { credentials: 'same-origin' });
@@ -104,7 +96,7 @@ async function lire(api, action) {
     }
 }
 
-// bouton poubelle (même style que la gestion des utilisateurs)
+
 function boutonPoubelle(label, onClick) {
     const btn = el('button', 'del');
     btn.type = 'button';
@@ -126,7 +118,7 @@ function boutonModifier(label, onClick) {
     return btn;
 }
 
-// ---------- chargement ----------
+
 
 async function chargerCategories() {
     const json = await lire(API_CATEGORIES, 'categorie_list');
@@ -143,7 +135,6 @@ async function chargerExercices() {
     afficherExercices();
 }
 
-// remplit les listes déroulantes (filtre + formulaire) en gardant le choix courant
 function remplirListe(select) {
     const choix = select.value;
     while (select.options.length > 1) select.remove(1);
@@ -160,7 +151,6 @@ function remplirListesCategories() {
     remplirListe(formExercice.elements.id_categorie);
 }
 
-// ---------- exercices : tableau + filtres ----------
 
 function filtrerExercices() {
     const titre = filtreTitre.value.trim().toLowerCase();
@@ -220,8 +210,6 @@ document.getElementById('btn-ex-reset').addEventListener('click', () => {
     afficherExercices();
 });
 
-// ---------- exercices : fenêtre ajout / modification ----------
-
 function ouvrirExercice(ex) {
     formExercice.reset();
     effacerErreurs(formExercice, reglesExercice);
@@ -254,13 +242,11 @@ formExercice.addEventListener('submit', async e => {
     e.preventDefault();
     viderMessage(msgDlgExercice);
 
-    // 1) contrôle de saisie JS avant l'envoi
     if (!validerFormulaire(formExercice, reglesExercice)) {
         afficherMessage(msgDlgExercice, 'Corrige les champs en rouge.', false);
         return;
     }
 
-    // 2) envoi au contrôleur (qui revalide côté PHP)
     const btn = document.getElementById('btn-ex-enregistrer');
     btn.disabled = true;
     const modification = formExercice.elements.id_exercice.value !== '';
@@ -293,7 +279,6 @@ async function supprimerExercice(ex, btn) {
     }
 }
 
-// ---------- catégories : tableau ----------
 
 function afficherCategories() {
     corpsCat.replaceChildren();
@@ -316,8 +301,6 @@ function ligneCategorie(c) {
     tr.appendChild(tdAction);
     return tr;
 }
-
-// ---------- catégories : fenêtre ajout / modification ----------
 
 function ouvrirCategorie(c) {
     formCategorie.reset();
@@ -382,6 +365,5 @@ async function supprimerCategorie(c, btn) {
     }
 }
 
-// ---------- démarrage ----------
 
 chargerCategories().then(chargerExercices);

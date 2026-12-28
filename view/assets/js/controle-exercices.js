@@ -1,20 +1,9 @@
-// Contrôle de saisie des formulaires « exercice » et « catégorie ».
-// JavaScript simple (aucune bibliothèque). Utilisé par le front-office (exercices.js)
-// et par le back-office (admin-exercices.js). Le serveur (PHP) revalide toujours les mêmes règles.
-
-/* ---------- règles : chaque règle renvoie "" si la valeur est bonne, sinon le message d'erreur ---------- */
-
 function longueurOk(valeur, min, max) {
     return valeur.length >= min && valeur.length <= max;
 }
 
 function urlValide(valeur) {
-    try {
-        const adresse = new URL(valeur);
-        return adresse.protocol === "http:" || adresse.protocol === "https:";
-    } catch (erreur) {
-        return false;
-    }
+    return /^https?:\/\/\S+$/i.test(valeur);
 }
 
 const reglesExercice = {
@@ -46,14 +35,13 @@ const reglesExercice = {
 const reglesCategorie = {
     nom_categorie(v) {
         if (!longueurOk(v, 3, 50)) return "Le nom doit contenir entre 3 et 50 caractères.";
-        return /^\p{L}[\p{L} '’-]*$/u.test(v) ? "" : "Le nom ne peut contenir que des lettres, espaces, apostrophes et tirets.";
+        return /^[a-zA-ZÀ-ÿ' -]+$/.test(v) ? "" : "Le nom ne peut contenir que des lettres, espaces, apostrophes et tirets.";
     },
     description(v) {
         return longueurOk(v, 10, 255) ? "" : "La description doit contenir entre 10 et 255 caractères.";
     }
 };
 
-/* ---------- affichage des erreurs ---------- */
 
 function afficherErreur(formulaire, nom, message) {
     const champ = formulaire.elements[nom];
@@ -69,7 +57,6 @@ function validerChamp(formulaire, regles, nom) {
     return message === "";
 }
 
-/** Vérifie tous les champs. Renvoie true si le formulaire est valide (sinon met le focus sur le 1er champ en erreur). */
 function validerFormulaire(formulaire, regles) {
     let valide = true;
     let premierChamp = null;
@@ -87,7 +74,6 @@ function effacerErreurs(formulaire, regles) {
     for (const nom in regles) afficherErreur(formulaire, nom, "");
 }
 
-/** Contrôle en direct : à la sortie du champ, puis à chaque frappe une fois l'erreur affichée. */
 function activerControle(formulaire, regles) {
     for (const nom in regles) {
         const champ = formulaire.elements[nom];

@@ -68,6 +68,12 @@ start_app_session();
                             <option value="pharmacien">Pharmacien</option>
                         </select>
                     </div>
+                    <div class="registration-field" id="specialty-field" hidden>
+                        <label for="specialty">Spécialité</label>
+                        <select id="specialty" name="specialty" disabled>
+                            <option value="">Choisir une spécialité</option>
+                        </select>
+                    </div>
                     <div class="registration-field">
                         <label for="email">Adresse e-mail</label>
                         <input id="email" name="email" type="email" autocomplete="email" maxlength="100">

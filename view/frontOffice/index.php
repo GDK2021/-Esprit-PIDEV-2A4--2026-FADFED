@@ -9,10 +9,10 @@ ob_start();
                 <p class="eyebrow"><span class="eyebrow-dot"></span> Un espace pour souffler</p>
                 <h1>Tu as le droit<br>de <span>ne pas tout porter.</span></h1>
                 <p class="hero-description">La santé mentale fait partie de la santé. Ici, tu trouveras des repères et des ressources pour mieux te comprendre, à ton rythme et sans jugement.</p>
-                <div class="hero-actions">
-                    <a class="button" href="#notre-approche">Découvrir FADFED <span aria-hidden="true">→</span></a>
-                    <a class="text-link" href="#ressources">Explorer les ressources <span aria-hidden="true">↓</span></a>
-                </div>
+                 <div class="hero-actions">
+                    <a class="button" href="questionnaire.php">Trouver mon spécialiste <span aria-hidden="true">→</span></a>
+                    <a class="text-link" href="#notre-approche">Découvrir FADFED <span aria-hidden="true">↓</span></a>
+                </div> 
                 <div class="reassurance"><span class="reassurance-mark" aria-hidden="true">♡</span> Un premier pas, c’est déjà beaucoup.</div>
             </div>
             <div class="hero-art">

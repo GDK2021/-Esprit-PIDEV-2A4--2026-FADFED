@@ -19,14 +19,19 @@
         <a class="wordmark" href="../frontOffice/index.php#accueil" aria-label="FADFED, accueil">FADFED<span>.</span></a>
         <div class="nav-links<?= $authenticatedUser !== null && $authenticatedUser['role'] === 'pharmacien' ? ' nav-links-pharmacien' : '' ?>">
             <a href="../frontOffice/index.php">Accueil</a>
+        <div class="nav-links">
+            
             <a href="../frontOffice/publications.php">Publications</a>
             <a href="../frontOffice/commande.php">Médicaments</a>
+            <a href="../frontOffice/questionnaire.php">Questionnaire</a>
             <?php if ($authenticatedUser === null): ?>
             <a href="../frontOffice/login.php">Connexion</a>
             <a href="../frontOffice/register.php">Inscription</a>
             <?php else: ?>
             <a href="../frontOffice/garden.php">Mon jardin</a>
             <a href="../frontOffice/suivi.php">Mon suivi</a>
+            <a href="../frontOffice/bienetre.php">Mon bien-être</a>
+            <a href="../frontOffice/boutique.php">Boutique</a>
             <a href="../frontOffice/exercices.php">Exercices</a>
             <?php if ($authenticatedUser['role'] === 'patient'): ?>
             <a href="../frontOffice/rendezVous.php">Prendre rendez-vous</a>
