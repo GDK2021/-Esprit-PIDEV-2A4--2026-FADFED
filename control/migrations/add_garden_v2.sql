@@ -1,6 +1,6 @@
 -- Jardin v2 : types d'arbres, maps administrables, journal des plantations (1 arbre / jour)
 -- Application (une seule fois) : mysql -u root web_app < control/migrations/add_garden_v2.sql
--- Prérequis : add_garden_tables.sql déjà appliquée. Testé MariaDB 10.4+ (XAMPP) et MySQL 8.0.19+.
+-- Prérequis : add_garden_tables.sql déjà appliquée. Relançable sans erreur. MariaDB 10.4+ (XAMPP) uniquement.
 USE web_app;
 SET NAMES utf8mb4; -- indispensable pour les emojis et accents des données de départ
 
@@ -51,20 +51,20 @@ WHERE NOT EXISTS (SELECT 1 FROM garden_map);
 
 -- 3) Arbres vivants (table map existante) : rattachés à une map et à un type
 ALTER TABLE `map`
-    ADD COLUMN id_map  INT NULL AFTER id_user,
-    ADD COLUMN id_type INT NULL AFTER id_map;
+    ADD COLUMN IF NOT EXISTS id_map  INT NULL AFTER id_user,
+    ADD COLUMN IF NOT EXISTS id_type INT NULL AFTER id_map;
 
 UPDATE `map` SET id_map = (SELECT id_map FROM garden_map WHERE is_active = 1 LIMIT 1) WHERE id_map IS NULL;
 UPDATE `map` m JOIN tree_type t ON t.code = m.arbre SET m.id_type = t.id_type;
 
 ALTER TABLE `map`
     MODIFY id_map INT NOT NULL,
-    DROP CONSTRAINT chk_map_ligne,
-    DROP CONSTRAINT chk_map_colonne,
-    DROP INDEX uq_map_user_cell,
+    DROP CONSTRAINT IF EXISTS chk_map_ligne,
+    DROP CONSTRAINT IF EXISTS chk_map_colonne,
+    DROP INDEX IF EXISTS uq_map_user_cell,
     ADD CONSTRAINT uq_map_user_cell UNIQUE (id_user, id_map, ligne, colonne),
-    ADD CONSTRAINT fk_map_garden FOREIGN KEY (id_map)  REFERENCES garden_map (id_map)  ON DELETE CASCADE,
-    ADD CONSTRAINT fk_map_type   FOREIGN KEY (id_type) REFERENCES tree_type (id_type) ON DELETE SET NULL;
+    ADD CONSTRAINT FOREIGN KEY IF NOT EXISTS fk_map_garden (id_map)  REFERENCES garden_map (id_map)  ON DELETE CASCADE,
+    ADD CONSTRAINT FOREIGN KEY IF NOT EXISTS fk_map_type (id_type) REFERENCES tree_type (id_type) ON DELETE SET NULL;
 
 -- 4) Journal des plantations : source de vérité de la limite « 1 arbre / jour ».
 --    Une ligne n'est jamais supprimée quand l'arbre est retiré du jardin : retirer un arbre
