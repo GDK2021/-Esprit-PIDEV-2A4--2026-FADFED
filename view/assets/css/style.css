@@ -39,7 +39,12 @@ a {
     border-bottom: 1px solid rgba(61, 79, 102, 0.08);
 }
 
-.navigation,
+.navigation {
+    width: min(1440px, calc(100% - 64px));
+    margin: 0 auto;
+    align-items: center;
+}
+
 .site-footer {
     width: min(1120px, calc(100% - 64px));
     margin: 0 auto;
@@ -50,6 +55,14 @@ a {
 
 .navigation {
     min-height: 82px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    gap: 16px;
+}
+
+.navigation > .wordmark {
+    grid-column: 1;
+    justify-self: start;
 }
 
 .wordmark {
@@ -64,10 +77,89 @@ a {
 
 .nav-links {
     display: flex;
-    gap: 38px;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    grid-column: 2;
+    justify-content: center;
+    gap: clamp(8px, 1vw, 14px);
     color: rgba(61, 79, 102, 0.8);
-    font-size: 0.9rem;
-    font-weight: 600;
+    text-align: center;
+}
+
+.nav-icon-link {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    color: inherit;
+    transition: color 180ms ease, background-color 180ms ease;
+}
+
+.nav-icon {
+    width: 21px;
+    height: 21px;
+}
+
+.nav-icon-link::after {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    z-index: 10;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--cream);
+    content: attr(data-tooltip);
+    font-size: 0.76rem;
+    font-weight: 650;
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -4px);
+    transition: opacity 150ms ease, transform 150ms ease, visibility 150ms ease;
+    visibility: hidden;
+}
+
+.nav-icon-link:hover,
+.nav-icon-link:focus-visible {
+    background: rgba(217, 142, 122, 0.12);
+    color: var(--coral);
+}
+
+.nav-icon-link:hover::after,
+.nav-icon-link:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    visibility: visible;
+}
+
+.nav-links .nav-icon-link:last-child::after,
+.nav-action-link::after {
+    right: 0;
+    left: auto;
+    transform: translateY(-4px);
+}
+
+.nav-links .nav-icon-link:last-child:hover::after,
+.nav-links .nav-icon-link:last-child:focus-visible::after,
+.nav-action-link:hover::after,
+.nav-action-link:focus-visible::after {
+    transform: translateY(0);
+}
+
+.navigation > .profile-menu,
+.navigation > .button {
+    grid-column: 3;
+    justify-self: end;
+}
+
+.navigation .profile-nav-link {
+    margin-top: 0;
 }
 
 .nav-links a,
@@ -550,13 +642,27 @@ h2 {
     }
 
     .navigation {
-        flex-wrap: wrap;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        row-gap: 12px;
         padding: 14px 0;
     }
 
-    .nav-links {
-        flex-wrap: wrap;
-        justify-content: center;
+    .navigation > .wordmark {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .navigation > .profile-menu,
+    .navigation > .button {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .navigation > .nav-links {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
     }
 
     .footer-main {
@@ -583,10 +689,6 @@ h2 {
 
     .nav-links a {
         font-size: 0.8rem;
-    }
-
-    .navigation > .button {
-        display: none;
     }
 
     .hero {
@@ -637,6 +739,16 @@ h2 {
 
     .navigation {
         min-height: 70px;
+    }
+
+    .navigation .profile-nav-link {
+        max-width: 48vw;
+        margin-top: 0;
+    }
+
+    .navigation .profile-nav-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .wordmark {

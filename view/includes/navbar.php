@@ -15,38 +15,70 @@
             && preg_match('~^assets/uploads/profiles/profile_\d+_[a-f0-9]{32}\.(?:jpg|png|webp)$~', $profilePhoto)
                 ? '../' . $profilePhoto
                 : null;
+        $navigationIcons = [
+            'home' => '<path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/>',
+            'publications' => '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>',
+            'medicine' => '<path d="M10.5 20.5a5.7 5.7 0 0 1-8-8l7-7a5.7 5.7 0 1 1 8 8l-7 7z"/><path d="m7.5 8.5 8 8"/>',
+            'questionnaire' => '<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v4H9zM9 12h6M9 16h6"/>',
+            'login' => '<path d="m10 17 5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>',
+            'register' => '<circle cx="9" cy="8" r="4"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M19 8v6m-3-3h6"/>',
+            'garden' => '<path d="M12 21v-9"/><path d="M12 12C5 12 4 7 4 4c5 0 9 2 9 8"/><path d="M12 14c0-5 4-8 8-8 0 4-1 8-8 9"/>',
+            'followup' => '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+            'wellbeing' => '<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
+            'shop' => '<path d="M5 8h14l-1 13H6L5 8zM9 8V6a3 3 0 0 1 6 0v2"/>',
+            'exercise' => '<path d="M6 7v10M4 9v6M18 7v10M20 9v6M6 12h12"/>',
+            'appointment' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5 2 2 4-4"/>',
+            'patients' => '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+            'admin' => '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/>',
+            'dashboard' => '<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/><path d="M15 9h4v4"/>',
+            'stock' => '<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5M12 8v5"/>',
+            'reservations' => '<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6m-6 4 2 2 4-4"/>',
+            'care' => '<path d="M20.8 8.6c0 5.4-8.8 11-8.8 11s-8.8-5.6-8.8-11A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8.8 2.4z"/>',
+        ];
+        $navigationItems = [
+            ['href' => '../frontOffice/index.php', 'label' => 'Accueil', 'icon' => 'home'],
+            ['href' => '../frontOffice/publications.php', 'label' => 'Publications', 'icon' => 'publications'],
+            ['href' => '../frontOffice/commande.php', 'label' => 'Médicaments', 'icon' => 'medicine'],
+            ['href' => '../frontOffice/questionnaire.php', 'label' => 'Questionnaire', 'icon' => 'questionnaire'],
+        ];
+        if ($authenticatedUser === null) {
+            $navigationItems[] = ['href' => '../frontOffice/login.php', 'label' => 'Connexion', 'icon' => 'login'];
+            $navigationItems[] = ['href' => '../frontOffice/register.php', 'label' => 'Inscription', 'icon' => 'register'];
+        } else {
+            $navigationItems = array_merge($navigationItems, [
+                ['href' => '../frontOffice/garden.php', 'label' => 'Mon jardin', 'icon' => 'garden'],
+                ['href' => '../frontOffice/suivi.php', 'label' => 'Mon suivi', 'icon' => 'followup'],
+                ['href' => '../frontOffice/bienetre.php', 'label' => 'Mon bien-être', 'icon' => 'wellbeing'],
+                ['href' => '../frontOffice/boutique.php', 'label' => 'Boutique', 'icon' => 'shop'],
+                ['href' => '../frontOffice/exercices.php', 'label' => 'Exercices', 'icon' => 'exercise'],
+            ]);
+            if ($authenticatedUser['role'] === 'patient') {
+                $navigationItems[] = ['href' => '../frontOffice/rendezVous.php', 'label' => 'Prendre rendez-vous', 'icon' => 'appointment'];
+            } elseif ($authenticatedUser['role'] === 'pro') {
+                $navigationItems[] = ['href' => '../frontOffice/rendezVousPro.php', 'label' => 'Rendez-vous patients', 'icon' => 'patients'];
+            }
+            if ($authenticatedUser['role'] === 'admin') {
+                $navigationItems[] = ['href' => '../BackOffice/liste.php', 'label' => 'Espace admin', 'icon' => 'admin'];
+            }
+            if ($authenticatedUser['role'] === 'pharmacien') {
+                $navigationItems = array_merge($navigationItems, [
+                    ['href' => '../frontOffice/dashboard-pharmacien.php', 'label' => 'Tableau de bord', 'icon' => 'dashboard'],
+                    ['href' => '../frontOffice/pharmacien.php', 'label' => 'Mon stock', 'icon' => 'stock'],
+                    ['href' => '../frontOffice/reservations.php', 'label' => 'Réservations', 'icon' => 'reservations'],
+                ]);
+            }
+        }
         ?>
         <a class="wordmark" href="../frontOffice/index.php#accueil" aria-label="FADFED, accueil">FADFED<span>.</span></a>
         <div class="nav-links<?= $authenticatedUser !== null && $authenticatedUser['role'] === 'pharmacien' ? ' nav-links-pharmacien' : '' ?>">
-            <a href="../frontOffice/index.php">Accueil</a>
-        <div class="nav-links">
-            
-            <a href="../frontOffice/publications.php">Publications</a>
-            <a href="../frontOffice/commande.php">Médicaments</a>
-            <a href="../frontOffice/questionnaire.php">Questionnaire</a>
-            <?php if ($authenticatedUser === null): ?>
-            <a href="../frontOffice/login.php">Connexion</a>
-            <a href="../frontOffice/register.php">Inscription</a>
-            <?php else: ?>
-            <a href="../frontOffice/garden.php">Mon jardin</a>
-            <a href="../frontOffice/suivi.php">Mon suivi</a>
-            <a href="../frontOffice/bienetre.php">Mon bien-être</a>
-            <a href="../frontOffice/boutique.php">Boutique</a>
-            <a href="../frontOffice/exercices.php">Exercices</a>
-            <?php if ($authenticatedUser['role'] === 'patient'): ?>
-            <a href="../frontOffice/rendezVous.php">Prendre rendez-vous</a>
-            <?php elseif ($authenticatedUser['role'] === 'pro'): ?>
-            <a href="../frontOffice/rendezVousPro.php">Rendez-vous patients</a>
-            <?php endif; ?>
-            <?php if ($authenticatedUser['role'] === 'admin'): ?>
-            <a href="../BackOffice/liste.php">Espace admin</a>
-            <?php endif; ?>
-            <?php if ($authenticatedUser['role'] === 'pharmacien'): ?>
-            <a href="../frontOffice/dashboard-pharmacien.php">Tableau de bord</a>
-            <a href="../frontOffice/pharmacien.php">Mon stock</a>
-            <a href="../frontOffice/reservations.php">Réservations</a>
-            <?php endif; ?>
-            <?php endif; ?>
+            <?php foreach ($navigationItems as $item): ?>
+            <?php $label = htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8'); ?>
+            <a class="nav-icon-link" href="<?= htmlspecialchars($item['href'], ENT_QUOTES, 'UTF-8') ?>"
+                aria-label="<?= $label ?>" data-tooltip="<?= $label ?>">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?= $navigationIcons[$item['icon']] ?></svg>
+            </a>
+            <?php endforeach; ?>
         </div>
         <?php if ($authenticatedUser !== null): ?>
         <details class="profile-menu">
@@ -73,7 +105,11 @@
             </div>
         </details>
         <?php else: ?>
-        <a class="button button-small" href="../frontOffice/index.php#ressources">Prendre soin de moi <span aria-hidden="true">↗</span></a>
+        <a class="nav-icon-link nav-action-link" href="../frontOffice/index.php#ressources"
+            aria-label="Prendre soin de moi" data-tooltip="Prendre soin de moi">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?= $navigationIcons['care'] ?></svg>
+        </a>
         <?php endif; ?>
     </nav>
 </header>
