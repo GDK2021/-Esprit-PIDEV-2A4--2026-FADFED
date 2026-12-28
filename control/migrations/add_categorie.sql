@@ -2,6 +2,7 @@
 -- À appliquer UNE SEULE FOIS sur une base qui contient déjà l'ancienne table exercice :
 --   mysql -u root web_app < control/migrations/add_categorie.sql
 USE web_app;
+SET NAMES utf8mb4;
 
 CREATE TABLE IF NOT EXISTS categorie (
     id_categorie  INT AUTO_INCREMENT PRIMARY KEY,
@@ -25,7 +26,9 @@ FROM (
 WHERE NOT EXISTS (SELECT 1 FROM categorie);
 
 -- 1) nouvelle colonne (NULL le temps de la recopie)
-ALTER TABLE exercice ADD COLUMN id_categorie INT NULL AFTER titre_exercice;
+ALTER TABLE exercice ADD COLUMN IF NOT EXISTS id_categorie INT NULL AFTER titre_exercice;
+-- base déjà à jour : colonne temporaire vide pour que la recopie ne plante pas
+ALTER TABLE exercice ADD COLUMN IF NOT EXISTS type_exercice VARCHAR(20) NULL;
 
 -- 2) chaque exercice reçoit la catégorie qui correspond à son ancien type
 UPDATE exercice e
@@ -36,11 +39,12 @@ INNER JOIN categorie c ON c.nom_categorie = CASE e.type_exercice
         WHEN 'etirement'   THEN 'Étirement'
         ELSE 'Ancrage'
     END
-SET e.id_categorie = c.id_categorie;
+SET e.id_categorie = c.id_categorie
+WHERE e.id_categorie IS NULL;
 
 -- 3) colonne obligatoire + clé étrangère, puis suppression de l'ancien type
 ALTER TABLE exercice
     MODIFY id_categorie INT NOT NULL,
-    ADD CONSTRAINT fk_exercice_categorie FOREIGN KEY (id_categorie)
+    ADD CONSTRAINT FOREIGN KEY IF NOT EXISTS fk_exercice_categorie (id_categorie)
         REFERENCES categorie (id_categorie) ON DELETE RESTRICT ON UPDATE CASCADE,
-    DROP COLUMN type_exercice;
+    DROP COLUMN IF EXISTS type_exercice;
