@@ -56,6 +56,8 @@ ob_start();
             <button class="rv-button" type="submit" id="fiche-save">Enregistrer la fiche</button>
         <?php endif; ?>
     </form>
+    <button class="rv-button rv-button-light" type="button" onclick="window.print()">Imprimer / PDF</button>
+    <div id="fiche-historique" class="rv-card" hidden><h2>Historique des consultations</h2><ul></ul></div>
     <a class="rv-back" href="<?= $isPro ? 'rendezVousPro.php' : 'rendezVous.php' ?>">← Retour aux rendez-vous</a>
 </section>
 <script src="<?= htmlspecialchars($assetsUrl . '/js/fiche-consultation.js', ENT_QUOTES, 'UTF-8') ?>" defer></script>

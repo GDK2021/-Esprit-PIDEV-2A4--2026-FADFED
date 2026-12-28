@@ -61,8 +61,12 @@ ob_start();
         </div>
 
         <div class="rv-field">
-            <label for="rv-date">Date et heure souhaitées</label>
-            <input id="rv-date" name="date_rendez_vous" type="datetime-local" required>
+            <label for="rv-jour">Jour souhaité (lundi à vendredi)</label>
+            <input id="rv-jour" type="date" min="<?= date('Y-m-d') ?>" required>
+            <label for="rv-date">Créneau disponible</label>
+            <select id="rv-date" name="date_rendez_vous" required>
+                <option value="">-- Choisissez un professionnel et un jour --</option>
+            </select>
         </div>
 
         <div class="rv-field">
@@ -83,6 +87,7 @@ ob_start();
 </section>
 
 <script src="<?= htmlspecialchars($assetsUrl . '/js/rendez-vous-patient.js', ENT_QUOTES, 'UTF-8') ?>" defer></script>
+<script src="<?= htmlspecialchars($assetsUrl . '/js/creneaux.js', ENT_QUOTES, 'UTF-8') ?>" defer></script>
 <?php
 $pageContent = ob_get_clean();
 require __DIR__ . '/../layout.php';

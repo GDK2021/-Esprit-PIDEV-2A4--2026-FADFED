@@ -183,3 +183,36 @@ form.addEventListener("submit", async event => {
         submitButton.disabled = false;
     }
 });
+
+// Specialty dropdown: shown only for professional accounts
+const roleSelect = document.getElementById("role");
+const specialtyField = document.getElementById("specialty-field");
+const specialtySelect = document.getElementById("specialty");
+
+async function loadSpecialties() {
+    try {
+        const response = await fetch("../../control/questionnaireControl.php?action=specialties");
+        const data = await response.json();
+        if (!data.success) return;
+        data.specialties.forEach(name => {
+            const option = document.createElement("option");
+            option.value = name;
+            option.textContent = name;
+            specialtySelect.appendChild(option);
+        });
+    } catch (error) {
+        console.error("Impossible de charger les spécialités :", error);
+    }
+}
+
+function updateSpecialtyField() {
+    const isPro = roleSelect.value === "pro";
+    specialtyField.hidden = !isPro;
+    specialtySelect.disabled = !isPro;
+    specialtySelect.required = isPro;
+    if (!isPro) specialtySelect.value = "";
+}
+
+roleSelect.addEventListener("change", updateSpecialtyField);
+loadSpecialties();
+updateSpecialtyField();

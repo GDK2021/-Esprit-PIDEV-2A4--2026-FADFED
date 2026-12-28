@@ -1,5 +1,6 @@
 <?php
 
+
 $adminProfileStatement = getPDO()->prepare('SELECT pseudo, photo_profil FROM user WHERE id_user = :id');
 $adminProfileStatement->execute([':id' => $authenticatedUser['id']]);
 $adminProfile = $adminProfileStatement->fetch() ?: null;
@@ -10,7 +11,6 @@ $adminProfilePhotoUrl = is_string($adminProfilePhoto)
         ? '../' . $adminProfilePhoto
         : null;
 $activeAdminPage = $activeAdminPage ?? '';
-// nombre de publications et commentaires contenant des mots interdits, en attente de décision
 $adminNbSignalees = null;
 try {
     $adminNbSignalees = (int) getPDO()->query(
@@ -63,6 +63,31 @@ try {
                 <path d="M3 10h18M5 10v10h14V10M4 10l2-6h12l2 6M9 14h6M9 20v-4h6v4"></path>
             </svg>
             <span class="sidebar-link-label">Liste des pharmacies</span>
+        </a>
+        <a href="questionnaire.php"<?= $activeAdminPage === 'questionnaire' ? ' aria-current="page"' : '' ?> aria-label="Gestion du questionnaire" title="Gestion du questionnaire">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            <span class="sidebar-link-label">Gestion du questionnaire</span>
+        </a>
+        <a href="trees.php"<?= $activeAdminPage === 'trees' ? ' aria-current="page"' : '' ?> aria-label="Gestion des arbres" title="Gestion des arbres">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22v-6"></path>
+                <path d="M12 16c-4 0-7-2.6-7-6 0-2.2 1.5-4 3.4-4.6C9 3.6 10.3 2 12 2s3 1.600 3.600 3.400C17.500 6 19 7.800 19 10c0 3.400-3 6-7 6z"></path>
+            </svg>
+            <span class="sidebar-link-label">Gestion des arbres</span>
+        </a>
+        <a href="maps.php"<?= $activeAdminPage === 'maps' ? ' aria-current="page"' : '' ?> aria-label="Gestion des maps" title="Gestion des maps">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"></path>
+                <path d="M9 4v14M15 6v14"></path>
+            </svg>
+            <span class="sidebar-link-label">Gestion des maps</span>
+        </a>
+        <a href="shop.php"<?= $activeAdminPage === 'shop' ? ' aria-current="page"' : '' ?> aria-label="Boutique et récompenses" title="Boutique et récompenses">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h16l-1 13H5zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>
+            <span class="sidebar-link-label">Boutique et récompenses</span>
         </a>
         <a href="../frontOffice/index.php" aria-label="Voir le site" title="Voir le site">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

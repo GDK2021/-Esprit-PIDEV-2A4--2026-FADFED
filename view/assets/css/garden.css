@@ -21,26 +21,75 @@
     border-radius: 24px; background: var(--white); box-shadow: 0 22px 60px rgba(61, 79, 102, .09);
 }
 
-/* ---------- plateau ---------- */
-.garden-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 24px; align-items: start; }
-.garden-board {
-    display: grid; grid-template-columns: 22px repeat(8, 1fr); gap: 3px; align-items: stretch;
+/* ---------- progression quotidienne ---------- */
+.daily-card {
+    margin: 0 0 24px; padding: clamp(18px, 3vw, 28px); border: 1px solid rgba(61, 79, 102, .1);
+    border-radius: 24px; background: var(--white); box-shadow: 0 22px 60px rgba(61, 79, 102, .09);
 }
-.garden-axis {
-    display: grid; place-items: center; color: rgba(61, 79, 102, .55);
-    font-size: .72rem; font-weight: 800; min-height: 22px;
+.daily-steps { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; padding: 0; list-style: none; }
+.daily-step { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.daily-step-text { display: flex; flex-direction: column; }
+.daily-step-text small { color: rgba(61, 79, 102, .7); font-size: .78rem; }
+.daily-dot {
+    flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+    border: 2px solid rgba(61, 79, 102, .18); background: var(--cream); font-weight: 800; font-size: .95rem;
+    transition: background 240ms ease, border-color 240ms ease, transform 240ms ease;
 }
-.garden-cell {
-    aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 2px solid transparent;
-    border-radius: 8px; font-size: clamp(1.1rem, 3.4vw, 1.9rem); line-height: 1; cursor: pointer;
-    transition: transform 120ms ease, border-color 120ms ease;
+.daily-step.is-active .daily-dot { border-color: var(--ink); background: var(--white); box-shadow: 0 0 0 5px rgba(127, 179, 213, .28); }
+.daily-step.is-done .daily-dot { border-color: transparent; background: var(--green); color: var(--ink); }
+.daily-step.is-locked { opacity: .72; }
+.daily-bar { position: relative; flex: 1; height: 8px; min-width: 40px; border-radius: 999px; background: var(--mist); overflow: hidden; }
+.daily-bar span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, var(--blue), var(--green)); transition: width 520ms cubic-bezier(.34, 1.2, .64, 1); }
+.daily-status { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.daily-chip { padding: 5px 14px; border-radius: 999px; font-size: .8rem; font-weight: 800; background: var(--mist); color: var(--ink); }
+.daily-chip.ok { background: #e6f2e8; color: #2f6b3c; }
+.daily-chip.go { background: #fff3d6; color: #7a5a14; }
+.daily-chip.warn { background: #fbe9e4; color: #8a3f2c; }
+.daily-lead { margin: 0; color: rgba(61, 79, 102, .85); }
+.daily-actions { margin-top: 16px; }
+.daily-actions .garden-button { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* ---------- carte du jardin ---------- */
+.garden-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 24px; align-items: start; }
+.garden-board-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.garden-map-name { margin: 0; font-size: 1.25rem; }
+.garden-count { margin: 4px 0 0; color: rgba(61, 79, 102, .7); font-size: .88rem; }
+.garden-button-ghost { min-height: 40px; background: transparent; color: var(--ink); border: 1px solid rgba(61, 79, 102, .2); white-space: nowrap; }
+.garden-button-ghost:hover:not(:disabled) { background: var(--cream); }
+.garden-panel-section + .garden-panel-section { margin-top: 24px; padding-top: 22px; border-top: 1px solid rgba(61, 79, 102, .1); }
+.garden-panel-hint { font-size: .86rem; }
+.garden-tree-title { word-break: break-word; }
+
+.garden-panel h2 { margin: 0 0 8px; font-size: 1.25rem; }
+.garden-panel p { margin: 0 0 14px; color: rgba(61, 79, 102, .8); }
+.garden-tree-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; margin-bottom: 4px; max-height: 380px; overflow: hidden auto; padding: 3px; }
+.garden-tree-option {
+    display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 2px solid rgba(61, 79, 102, .12);
+    border-radius: 14px; background: var(--cream); font: inherit; text-align: left; color: var(--ink); cursor: pointer;
+    transition: border-color 160ms ease, transform 160ms ease, background 160ms ease;
 }
-.garden-cell.light { background: #e4f0e5; }
-.garden-cell.dark  { background: var(--green); }
-.garden-cell:hover { transform: scale(1.06); }
-.garden-cell:focus-visible, .garden-cell.selected { border-color: var(--ink); outline: none; }
-.garden-cell.planted { background: #cfe5d2; }
-.garden-count { margin: 14px 0 0; text-align: center; color: rgba(61, 79, 102, .7); font-size: .88rem; }
+.garden-tree-option:hover { transform: translateY(-1px); }
+.garden-tree-option[aria-checked="true"] { border-color: var(--ink); background: #fff; }
+.garden-tree-option:focus-visible { outline: 3px solid rgba(127, 179, 213, .7); outline-offset: 2px; }
+.garden-tree-icon { flex: none; font-size: 1.5rem; line-height: 1; }
+.garden-tree-icon.is-img, .journal-icon.is-img { width: 30px; height: 30px; object-fit: contain; font-size: 0; }
+.garden-tree-label { display: flex; flex-direction: column; min-width: 0; font-size: .86rem; overflow-wrap: anywhere; }
+.garden-tree-label small { font-size: .7rem; color: rgba(61, 79, 102, .7); }
+.garden-tree-label small.rar-rare { color: #5b78a6; }
+.garden-tree-label small.rar-epique { color: #8a63c4; font-weight: 700; }
+
+.garden-button { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* ---------- carte du jardin ---------- */
+.garden-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 24px; align-items: start; }
+.garden-board-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.garden-map-name { margin: 0; font-size: 1.25rem; }
+.garden-count { margin: 4px 0 0; color: rgba(61, 79, 102, .7); font-size: .88rem; }
+.garden-button-ghost { min-height: 40px; background: transparent; color: var(--ink); border: 1px solid rgba(61, 79, 102, .2); white-space: nowrap; }
+.garden-button-ghost:hover:not(:disabled) { background: var(--cream); }
+.garden-panel-section + .garden-panel-section { margin-top: 24px; padding-top: 22px; border-top: 1px solid rgba(61, 79, 102, .1); }
+.garden-panel-hint { font-size: .86rem; }
+.garden-tree-title { word-break: break-word; }
 
 .garden-panel h2 { margin: 0 0 8px; font-size: 1.25rem; }
 .garden-panel p { margin: 0 0 14px; color: rgba(61, 79, 102, .8); }
@@ -62,6 +111,7 @@
 .garden-button:disabled { opacity: .5; cursor: not-allowed; }
 .garden-button-secondary { background: var(--coral); }
 .garden-link { display: block; margin-top: 16px; font-weight: 700; font-size: .88rem; }
+.garden-button { text-decoration: none; }
 .garden-link:hover { color: var(--coral); }
 
 /* ---------- suivi ---------- */
@@ -116,3 +166,35 @@
 @media (max-width: 800px) {
     .garden-layout, .suivi-layout { grid-template-columns: 1fr; }
 }
+
+/* ---------- journal (tiroir) ---------- */
+.garden-journal {
+    margin: 0 0 0 auto; width: min(420px, 100vw); height: 100dvh; max-height: 100dvh; padding: 24px;
+    border: 0; border-radius: 28px 0 0 28px; background: var(--cream); color: var(--ink);
+    box-shadow: -20px 0 60px rgba(61, 79, 102, .2); overflow-y: auto;
+}
+.garden-journal[open] { animation: journal-in 300ms cubic-bezier(.2, .9, .3, 1); }
+.garden-journal::backdrop { background: rgba(61, 79, 102, .4); }
+.journal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.journal-head h2 { margin: 0; font-size: 1.4rem; }
+.journal-close { width: 40px; height: 40px; border: 1px solid rgba(61, 79, 102, .2); border-radius: 50%; background: var(--white); color: var(--ink); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.garden-journal h3 { margin: 22px 0 10px; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: rgba(61, 79, 102, .65); }
+.journal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.journal-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: var(--white); border: 1px solid rgba(61, 79, 102, .08); }
+.journal-icon { flex: none; font-size: 1.5rem; line-height: 1; }
+.journal-text { display: flex; flex-direction: column; min-width: 0; }
+.journal-text small { color: rgba(61, 79, 102, .7); }
+.journal-empty { color: rgba(61, 79, 102, .7); font-size: .9rem; }
+@keyframes journal-in { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (max-width: 640px) {
+    .daily-steps { flex-direction: column; align-items: stretch; }
+    .daily-bar { flex: none; width: 100%; height: 6px; }
+    .garden-board-head { flex-direction: column; }
+    .garden-tree-picker { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .garden-journal[open], .daily-bar span, .daily-dot { animation: none; transition: none; }
+}
+
+.garden-hint { margin: -4px 0 16px; padding: 10px 14px; border-radius: 12px; background: #fff3d6; color: #7a5a14; font-size: .84rem; font-weight: 600; }

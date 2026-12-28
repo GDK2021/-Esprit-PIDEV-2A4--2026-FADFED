@@ -1,11 +1,30 @@
 <?php
 declare(strict_types=1);
 
+const SESSION_LIFETIME = 1800; // 30 minutes d'inactivité
+
+/** En-têtes HTTP de sécurité (clickjacking, MIME-sniffing, fuite de referrer, XSS). Envoyés une seule fois. */
+function send_security_headers(): void
+{
+    static $sent = false;
+    if ($sent || headers_sent()) {
+        return;
+    }
+    $sent = true;
+    header('X-Frame-Options: DENY');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+        . "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+}
+
 function start_app_session(): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
+
+    send_security_headers();
 
     if (headers_sent($file, $line)) {
         throw new RuntimeException("Impossible de démarrer la session : les en-têtes ont déjà été envoyés dans {$file}:{$line}.");
@@ -32,6 +51,16 @@ function start_app_session(): void
     if (!session_start()) {
         throw new RuntimeException('Impossible de démarrer la session PHP.');
     }
+
+    // Expiration par inactivité : session détruite puis repartie à neuf (visiteur non connecté)
+    if (isset($_SESSION['last_activity']) && (time() - (int) $_SESSION['last_activity']) > SESSION_LIFETIME) {
+        $_SESSION = [];
+        session_destroy();
+        if (!session_start()) {
+            throw new RuntimeException('Impossible de redémarrer la session PHP.');
+        }
+    }
+    $_SESSION['last_activity'] = time();
 }
 
 function set_authenticated_user(int $userId, string $role): void
@@ -73,6 +102,35 @@ function current_authenticated_user(): ?array
     }
 
     return ['id' => $user['id'], 'role' => $user['role']];
+}
+
+/**
+ * Utilisateur connecté, REVÉRIFIÉ en base à chaque appel : le rôle de la session n'est jamais cru sur parole.
+ * Compte supprimé => déconnexion ; rôle modifié (ex. admin rétrogradé) => la session est mise à jour.
+ *
+ * @return array{id: int, role: string}|null
+ */
+function verified_authenticated_user(): ?array
+{
+    $user = current_authenticated_user();
+    if ($user === null) {
+        return null;
+    }
+
+    $statement = getPDO()->prepare('SELECT role FROM user WHERE id_user = :id LIMIT 1');
+    $statement->execute([':id' => $user['id']]);
+    $role = $statement->fetchColumn();
+
+    if (!is_string($role) || $role === '') {
+        logout_user();
+        return null;
+    }
+    if ($role !== $user['role']) {
+        $_SESSION['auth_user']['role'] = $role;
+        $user['role'] = $role;
+    }
+
+    return $user;
 }
 
 function is_authenticated(): bool
@@ -524,6 +582,7 @@ function controlRegister(): never
     $pharmacyPhone = $stringField('pharmacie_telephone');
     $pharmacyLatitude = $stringField('pharmacie_latitude');
     $pharmacyLongitude = $stringField('pharmacie_longitude');
+    $specialty = $stringField('specialty');
     $password = $_POST['mdp'] ?? '';
     $confirmation = $_POST['mdp_confirmation'] ?? '';
     if (!is_string($password) || !is_string($confirmation)) {
@@ -558,6 +617,15 @@ function controlRegister(): never
             $errors[] = 'Les coordonnées de la pharmacie sont invalides.';
         }
     }
+    if ($role === 'pro') {
+        $check = getPDO()->prepare("SELECT COUNT(*) FROM questionnaire WHERE specialty = :s AND generated_by = 'manual'");
+        $check->execute([':s' => $specialty]);
+        if ($specialty === '' || (int) $check->fetchColumn() === 0) {
+            $errors[] = 'Veuillez choisir votre spécialité.';
+        }
+    } else {
+        $specialty = '';
+    }
     if ($errors !== []) {
         jsonResponse(422, false, implode(' ', $errors));
     }
@@ -567,9 +635,9 @@ function controlRegister(): never
         $pdo->beginTransaction();
         $statement = $pdo->prepare(
             'INSERT INTO user
-                (nom, prenom, age, genre, bloodtype, role, email, pseudo, login, mdp, num_telephone, date_inscription)
+                (nom, prenom, age, genre, bloodtype, role, email, pseudo, login, mdp, num_telephone, specialty, date_inscription)
              VALUES
-                (:nom, :prenom, :age, :genre, :bloodtype, :role, :email, :pseudo, :login, :mdp, :telephone, CURDATE())'
+                (:nom, :prenom, :age, :genre, :bloodtype, :role, :email, :pseudo, :login, :mdp, :telephone, :specialty, CURDATE())'
         );
         $statement->execute([
             ':nom' => $nom,
@@ -583,6 +651,7 @@ function controlRegister(): never
             ':login' => $login,
             ':mdp' => password_hash($password, PASSWORD_DEFAULT),
             ':telephone' => $telephone,
+            ':specialty' => $specialty === '' ? null : $specialty,
         ]);
         if ($role === 'pharmacien') {
             $userId = (int) $pdo->lastInsertId();

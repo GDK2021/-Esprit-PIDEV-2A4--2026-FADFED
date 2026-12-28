@@ -69,6 +69,19 @@
             info.append(notice);
         }
         form.hidden = false;
+
+        const bloc = document.getElementById('fiche-historique');
+        const liste = bloc.querySelector('ul');
+        liste.replaceChildren();
+        for (const h of result.historique) {
+            const lien = document.createElement('a');
+            lien.href = `fiche.php?id=${h.id_rendez_vous}`;
+            lien.textContent = `${new Date(h.date_rendez_vous.replace(' ', 'T')).toLocaleDateString('fr-FR')} : ${h.motif}`;
+            const item = document.createElement('li');
+            item.append(lien);
+            liste.append(item);
+        }
+        bloc.hidden = result.historique.length === 0;
     }
 
     if (page.dataset.role === 'pro') {
@@ -90,6 +103,12 @@
             }
         });
     }
+
+    // À l'impression, chaque zone de texte s'agrandit pour montrer tout son contenu.
+    window.addEventListener('beforeprint', () => form.querySelectorAll('textarea').forEach(t => {
+        t.style.height = 'auto';
+        t.style.height = `${t.scrollHeight}px`;
+    }));
 
     load().catch(error => message(error.message));
 })();
