@@ -84,6 +84,15 @@ try {
         </summary>
         <div class="profile-menu-dropdown" role="group" aria-label="Options du profil">
             <a href="../frontOffice/profile.php">Mon profil</a>
+            <button type="button" class="theme-switch" data-theme-toggle role="switch" aria-label="Thème sombre" aria-checked="false">
+                <span class="theme-switch-label">Thème sombre</span>
+                <span class="theme-switch-track" aria-hidden="true">
+                    <span class="theme-switch-thumb">
+                        <svg class="theme-switch-icon theme-switch-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+                        <svg class="theme-switch-icon theme-switch-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.9 13.1A8.5 8.5 0 0 1 10.9 3.1 8.5 8.5 0 1 0 20.9 13.1Z"></path></svg>
+                    </span>
+                </span>
+            </button>
             <a href="../../control/userControl.php?action=logout">Déconnexion</a>
         </div>
     </details>

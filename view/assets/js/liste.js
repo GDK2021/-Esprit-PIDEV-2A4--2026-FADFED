@@ -18,6 +18,15 @@ const sidebarToggleLabel = sidebarToggle.querySelector('.sidebar-toggle-label');
 const advancedFilters = document.getElementById('filtres-avances');
 const filterToggle = document.getElementById('btn-toggle-filtres');
 
+if (window.matchMedia('(max-width: 560px)').matches) {
+    document.body.classList.add('sidebar-collapsed');
+    sidebarToggle.setAttribute('aria-expanded', 'false');
+    sidebarToggle.setAttribute('aria-label', 'Agrandir le menu');
+    sidebarToggle.title = 'Agrandir le menu';
+    sidebarToggleLabel.textContent = 'Agrandir le menu';
+    sidebarToggleIcon.textContent = '›';
+}
+
 let users = [];
 let editingUserId = null;
 
@@ -75,6 +84,7 @@ async function parseJson(res) {
 
 // ---------- affichage ----------
 const COLS = ['id_user','nom','prenom','age','genre','bloodtype','role','email','pseudo','login','num_telephone','date_inscription'];
+const COLUMN_LABELS = [...document.querySelectorAll('.wrap thead th')].map(th => th.textContent.trim());
 
 function normalizeFilterValue(value) {
     return String(value ?? '')
@@ -113,6 +123,7 @@ function render() {
         const tr = document.createElement('tr');
         for (const c of COLS) {
             const td = document.createElement('td');
+            td.dataset.label = COLUMN_LABELS[tr.children.length] ?? c;
             if (c === 'role' && u[c] === 'pharmacien') {
                 const badge = document.createElement('span');
                 badge.className = 'role-badge role-pharmacien';
@@ -124,6 +135,7 @@ function render() {
             tr.appendChild(td);
         }
         const tdAction = document.createElement('td');
+        tdAction.dataset.label = COLUMN_LABELS[COLS.length] ?? 'Action';
         const actions = document.createElement('div');
         actions.className = 'row-actions';
         const editBtn = document.createElement('button');

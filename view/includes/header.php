@@ -7,4 +7,5 @@
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261208-1">
     <link rel="stylesheet" href="../assets/css/garden.css?v=20261201-1">
     <link rel="stylesheet" href="../assets/css/exercices.css?v=20261201-1">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=20261223-3">
 </head>
