@@ -60,6 +60,11 @@ try {
             </svg>
             <span class="sidebar-link-label">Gestion exercices</span>
         </a>
+        <a href="stats-exercices.php" aria-label="Statistiques exercices" title="Statistiques exercices">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v18h18"></path><path d="M7 15l4-4 3 3 5-6"></path>
+            </svg>
+        </a>
         <a href="pharmacies.php"<?= $activeAdminPage === 'pharmacies' ? ' aria-current="page"' : '' ?> aria-label="Liste des pharmacies" title="Liste des pharmacies">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 10h18M5 10v10h14V10M4 10l2-6h12l2 6M9 14h6M9 20v-4h6v4"></path>
