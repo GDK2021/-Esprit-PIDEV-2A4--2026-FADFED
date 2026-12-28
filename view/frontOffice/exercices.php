@@ -104,7 +104,7 @@ ob_start();
     <p id="exercice-empty" class="suivi-empty" hidden>Aucun exercice ne correspond à votre recherche.</p>
 
     <?php if ($canCreate): ?>
-    <section id="exercice-manage" class="garden-card exercice-manage" hidden>
+    <dialog id="exercice-manage" class="exercice-manage" aria-labelledby="exercice-form-title">
         <h2 id="exercice-form-title">Nouvel exercice</h2>
         <form id="exercice-form" novalidate>
             <input type="hidden" name="id_exercice" value="">
@@ -161,7 +161,7 @@ ob_start();
                 <button type="button" class="garden-button garden-button-ghost" id="exercice-cancel-btn">Annuler</button>
             </div>
         </form>
-    </section>
+    </dialog>
     <?php endif; ?>
 
     <section class="exercices-history">

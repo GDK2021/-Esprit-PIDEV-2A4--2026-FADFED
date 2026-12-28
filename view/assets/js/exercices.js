@@ -379,13 +379,12 @@ function openManage(ex) {
         manageForm.elements.etapes.value = ex.etapes.join("\n");
         manageForm.elements.est_actif.checked = ex.est_actif;
     }
-    manage.hidden = false;
-    manage.scrollIntoView({ block: "start", behavior: "smooth" });
+    manage.showModal();
 }
 
 if (manage) {
     newBtn.addEventListener("click", () => openManage(null));
-    manageCancel.addEventListener("click", () => { manage.hidden = true; });
+    manageCancel.addEventListener("click", () => manage.close());
 
     activerControle(manageForm, reglesExercice);
 
@@ -397,7 +396,7 @@ if (manage) {
         button.disabled = true;
         try {
             const json = await request("exercice_save", data);
-            manage.hidden = true;
+            manage.close();
             showMessage(json.message, true);
             await loadExercices();
         } catch (error) {

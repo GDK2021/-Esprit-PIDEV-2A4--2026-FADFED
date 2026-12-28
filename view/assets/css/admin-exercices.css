@@ -89,3 +89,15 @@ dialog label.check input {
 .champ-invalide {
     border-color: #a64f45 !important;
 }
+
+/* liste.css fait de button.edit un bouton icone 34x34 : ici il contient du texte "Modifier" */
+.ex-admin-table button.edit {
+    width: auto;
+    height: auto;
+    min-height: 36px;
+    padding: 4px 14px;
+    display: inline-flex;
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+.ex-admin-table .actions-cell { flex-wrap: nowrap; }

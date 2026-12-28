@@ -21,7 +21,6 @@ if ($authenticatedUser['role'] !== 'admin') {
     <link rel="stylesheet" href="../assets/css/profile.css">
     <link rel="stylesheet" href="../assets/css/backoffice.css">
     <link rel="stylesheet" href="../assets/css/stats-exercices.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
     <script src="../assets/js/stats-exercices.js" defer></script>
 </head>
 <body class="admin-dashboard">
@@ -40,10 +39,10 @@ if ($authenticatedUser['role'] !== 'admin') {
         <article class="stats-card"><span>Baisse moyenne du stress</span><strong id="stat-baisse">—</strong></article>
     </section>
     <section class="stats-grid">
-        <article class="stats-panel"><h2>Séances par catégorie</h2><canvas id="chart-categories"></canvas></article>
-        <article class="stats-panel"><h2>Évolution hebdomadaire</h2><canvas id="chart-semaines"></canvas></article>
-        <article class="stats-panel"><h2>Exercices les plus pratiqués</h2><canvas id="chart-pratiques"></canvas></article>
-        <article class="stats-panel"><h2>Baisse moyenne du stress par exercice</h2><canvas id="chart-baisse"></canvas><p class="stats-note">Valeurs descriptives calculées à partir des niveaux déclarés avant et après les séances. Elles ne constituent pas une mesure d’efficacité médicale.</p></article>
+        <article class="stats-panel"><h2>Séances par catégorie</h2><div class="stats-chart"><canvas id="chart-categories"></canvas></div></article>
+        <article class="stats-panel"><h2>Évolution hebdomadaire</h2><div class="stats-chart"><canvas id="chart-semaines"></canvas></div></article>
+        <article class="stats-panel"><h2>Exercices les plus pratiqués</h2><div class="stats-chart"><canvas id="chart-pratiques"></canvas></div></article>
+        <article class="stats-panel"><h2>Baisse moyenne du stress par exercice</h2><div class="stats-chart"><canvas id="chart-baisse"></canvas></div><p class="stats-note">Valeurs descriptives calculées à partir des niveaux déclarés avant et après les séances. Elles ne constituent pas une mesure d’efficacité médicale.</p></article>
     </section>
 </main>
 </body>
