@@ -131,6 +131,6 @@ start_app_session();
             <p class="registration-login">Déjà inscrit ? <a href="login.php">Se connecter</a></p>
         </section>
     </main>
-    <script src="../assets/js/register.js?v=20261208-1"></script>
+    <script src="../assets/js/register.js?v=20261228-5"></script>
 </body>
 </html>
