@@ -35,12 +35,13 @@ a {
 }
 
 .navigation {
-    width: min(1120px, calc(100% - 64px));
+    width: min(1440px, calc(100% - 64px));
     min-height: 82px;
     margin: 0 auto;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
     align-items: center;
-    justify-content: space-between;
+    gap: 16px;
 }
 
 .wordmark {
@@ -51,16 +52,100 @@ a {
     text-decoration: none;
 }
 
+.navigation > .wordmark {
+    grid-column: 1;
+    justify-self: start;
+}
+
 .wordmark span {
     color: var(--coral);
 }
 
 .nav-links {
     display: flex;
-    gap: 38px;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    grid-column: 2;
+    justify-content: center;
+    gap: clamp(8px, 1vw, 14px);
     color: rgba(61, 79, 102, .8);
-    font-size: .9rem;
-    font-weight: 600;
+    text-align: center;
+}
+
+.nav-icon-link {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    color: inherit;
+    transition: color 180ms ease, background-color 180ms ease;
+}
+
+.nav-icon {
+    width: 21px;
+    height: 21px;
+}
+
+.nav-icon-link::after {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    z-index: 10;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--cream);
+    content: attr(data-tooltip);
+    font-size: .76rem;
+    font-weight: 650;
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -4px);
+    transition: opacity 150ms ease, transform 150ms ease, visibility 150ms ease;
+    visibility: hidden;
+}
+
+.nav-icon-link:hover,
+.nav-icon-link:focus-visible {
+    background: rgba(217, 142, 122, .12);
+    color: var(--coral);
+}
+
+.nav-icon-link:hover::after,
+.nav-icon-link:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    visibility: visible;
+}
+
+.nav-links .nav-icon-link:last-child::after,
+.nav-action-link::after {
+    right: 0;
+    left: auto;
+    transform: translateY(-4px);
+}
+
+.nav-links .nav-icon-link:last-child:hover::after,
+.nav-links .nav-icon-link:last-child:focus-visible::after,
+.nav-action-link:hover::after,
+.nav-action-link:focus-visible::after {
+    transform: translateY(0);
+}
+
+.navigation > .profile-menu,
+.navigation > .button {
+    grid-column: 3;
+    justify-self: end;
+}
+
+.navigation .profile-nav-link {
+    margin-top: 0;
 }
 
 .nav-links a {
@@ -78,12 +163,9 @@ a {
 }
 
 .nav-links-pharmacien {
-    flex: 1;
-    justify-content: center;
     gap: clamp(8px, 1.25vw, 14px);
-    margin: 0 18px;
+    margin: 0;
     font-size: .8rem;
-    white-space: nowrap;
 }
 
 .nav-links-pharmacien a {
@@ -280,31 +362,41 @@ a {
     text-underline-offset: 3px;
 }
 
-@media (max-width: 960px) and (min-width: 801px) {
+@media (max-width: 960px) {
     .navigation {
-        flex-wrap: wrap;
+        width: min(100% - 40px, 720px);
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        row-gap: 12px;
         padding: 14px 0;
     }
 
+    .navigation > .wordmark {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .navigation > .profile-menu,
+    .navigation > .button {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .navigation > .nav-links {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+        margin: 0;
+    }
+
     .nav-links-pharmacien {
-        order: 3;
-        flex: 0 0 100%;
-        flex-wrap: wrap;
-        margin: 10px 0 0;
+        justify-content: center;
     }
 }
 
 @media (max-width: 800px) {
-    .navigation {
-        width: min(100% - 40px, 600px);
-        flex-wrap: wrap;
-        padding: 14px 0;
-    }
-
     .nav-links {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 18px;
+        gap: 16px;
     }
 
     .nav-links a {
@@ -314,11 +406,21 @@ a {
 
 @media (max-width: 560px) {
     .navigation {
-        justify-content: center;
+        width: calc(100% - 32px);
     }
 
     .nav-links {
         gap: 13px;
+    }
+
+    .navigation .profile-nav-link {
+        max-width: 48vw;
+        margin-top: 0;
+    }
+
+    .navigation .profile-nav-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .nav-links a {

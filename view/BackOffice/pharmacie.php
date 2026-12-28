@@ -17,7 +17,7 @@ if ($authenticatedUser['role'] !== 'admin') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
     <title>Détail de la pharmacie — FADFED</title>
-    <link rel="stylesheet" href="../assets/css/navigation.css">
+    <link rel="stylesheet" href="../assets/css/navigation.css?v=20261228-4">
     <link rel="stylesheet" href="../assets/css/liste.css?v=20261202-1">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261208-1">
     <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261201-2">

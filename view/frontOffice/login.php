@@ -14,7 +14,7 @@ if ($authenticatedUser !== null) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Log in</title>
     <link rel="stylesheet" href="../assets/css/login.css">
-    <link rel="stylesheet" href="../assets/css/navigation.css">
+    <link rel="stylesheet" href="../assets/css/navigation.css?v=20261228-4">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
     <link rel="stylesheet" href="../assets/css/theme.css?v=20261223-3">
 </head>

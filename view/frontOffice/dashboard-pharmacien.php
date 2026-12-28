@@ -16,7 +16,7 @@ if ($user['role'] !== 'pharmacien') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tableau de bord — FADFED</title>
-    <link rel="stylesheet" href="../assets/css/navigation.css">
+    <link rel="stylesheet" href="../assets/css/navigation.css?v=20261228-4">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261208-1">
     <link rel="stylesheet" href="../assets/css/pharmacy.css?v=20261227-1">
     <link rel="stylesheet" href="../assets/css/theme.css?v=20261223-3">
