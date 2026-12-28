@@ -16,7 +16,7 @@ class RecommandationController
     {
         $historique = $this->db->prepare(
             'SELECT COUNT(*) AS nb_seances,
-                    AVG(CAST(stress_avant AS SIGNED) - CAST(stress_apres AS SIGNED)) AS baisse_moyenne
+                    AVG(stress_avant - stress_apres) AS baisse_moyenne
              FROM seance_realisee WHERE id_user = :uid'
         );
         $historique->execute([':uid' => $idUser]);
@@ -26,7 +26,7 @@ class RecommandationController
         $sql = "SELECT e.id_exercice, e.titre_exercice, e.niveau, e.duree_minutes,
                        e.description, e.etapes, c.nom_categorie,
                        COUNT(s.id_seance) AS nb_seances_personnelles,
-                       AVG(CAST(s.stress_avant AS SIGNED) - CAST(s.stress_apres AS SIGNED)) AS baisse_personnelle,
+                       AVG(s.stress_avant - s.stress_apres) AS baisse_personnelle,
                        CASE
                            WHEN LOWER(c.nom_categorie) LIKE '%respir%' THEN 1
                            WHEN LOWER(c.nom_categorie) LIKE '%souffle%' THEN 1
@@ -48,7 +48,7 @@ class RecommandationController
         }
         if ($aHistorique) {
             $sql .= 'CASE WHEN COUNT(s.id_seance) > 0 THEN 0 ELSE 1 END ASC,
-                     COALESCE(AVG(CAST(s.stress_avant AS SIGNED) - CAST(s.stress_apres AS SIGNED)), -999) DESC,
+                     COALESCE(AVG(s.stress_avant - s.stress_apres), -999) DESC,
                      COUNT(s.id_seance) DESC, ';
         }
         $sql .= 'e.niveau ASC, e.duree_minutes ASC, e.titre_exercice ASC LIMIT 6';

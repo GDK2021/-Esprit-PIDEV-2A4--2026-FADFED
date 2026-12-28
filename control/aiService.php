@@ -6,18 +6,35 @@ function aiConfig(): array
 {
     static $config = null;
     if ($config === null) {
-        $config = require __DIR__ . '/config.local.php';
+        $path = __DIR__ . '/config.local.php';
+        if (!is_file($path)) {
+            throw new RuntimeException('Missing config.local.php');
+        }
+        $loaded = require $path;
+        if (!is_array($loaded)
+            || empty($loaded['gemini_api_key'])
+            || !is_string($loaded['gemini_api_key'])
+            || $loaded['gemini_api_key'] === 'YOUR_KEY_HERE'
+            || empty($loaded['gemini_model'])
+            || !is_string($loaded['gemini_model'])) {
+            throw new RuntimeException('Invalid AI configuration');
+        }
+        $config = $loaded;
     }
     return $config;
 }
 
 // Sends a message to Gemini and returns its reply as text.
-// If anything goes wrong, it throws an error (we catch it later).
+// If anything goes wrong, it throws a RuntimeException (we catch it later).
 function callGemini(string $systemPrompt, string $userPrompt): string
 {
+    if (!function_exists('curl_init')) {
+        throw new RuntimeException('cURL extension is not enabled');
+    }
+
     $config = aiConfig();
     $url = 'https://generativelanguage.googleapis.com/v1beta/models/'
-         . $config['gemini_model'] . ':generateContent';
+         . rawurlencode($config['gemini_model']) . ':generateContent';
 
     $payload = [
         'systemInstruction' => ['parts' => [['text' => $systemPrompt]]],
@@ -29,11 +46,15 @@ function callGemini(string $systemPrompt, string $userPrompt): string
     ];
 
     $ch = curl_init($url);
-        curl_setopt_array($ch, [
+    if ($ch === false) {
+        throw new RuntimeException('Unable to initialize cURL');
+    }
+
+    curl_setopt_array($ch, [
         CURLOPT_POST           => true,
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_CONNECTTIMEOUT => 10,
-        CURLOPT_TIMEOUT        => 40,
+        CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_TIMEOUT        => 20,
         CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4,
         CURLOPT_HTTPHEADER     => [
             'Content-Type: application/json',
@@ -42,7 +63,7 @@ function callGemini(string $systemPrompt, string $userPrompt): string
         CURLOPT_POSTFIELDS     => json_encode($payload),
     ]);
 
-        $response = curl_exec($ch);
+    $response = curl_exec($ch);
     $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $curlError = curl_error($ch);
     curl_close($ch);
@@ -103,7 +124,6 @@ function buildUserPrompt(string $problem, array $history): string
     return $text . "\nAsk the next question, or reply done if you have enough information.";
 }
 
-
 // Cleans and checks the AI's reply. Returns a safe array, or null if the reply is unusable.
 function validateAiReply(string $raw, array $allowedSpecialties): ?array
 {
@@ -162,27 +182,27 @@ function validateAiReply(string $raw, array $allowedSpecialties): ?array
 }
 
 // The main function: asks the AI and returns a checked reply.
-// It tries up to 2 times. If it still fails, it throws an error.
+// It tries up to 2 times for transient failures. If it still fails, it throws a RuntimeException.
 function askAI(string $problem, array $history, array $allowedSpecialties, int $maxQuestions): array
 {
-    set_time_limit(120); // lets PHP wait longer than the default 30 seconds
+    @set_time_limit(120);
     $system = buildSystemPrompt($allowedSpecialties, $maxQuestions);
     $user = buildUserPrompt($problem, $history);
 
-        $lastError = 'invalid reply';
+    $lastError = 'invalid reply';
     for ($try = 1; $try <= 2; $try++) {
         try {
             $reply = validateAiReply(callGemini($system, $user), $allowedSpecialties);
             if ($reply !== null) {
                 return $reply;
             }
-                } catch (RuntimeException $e) {
+        } catch (RuntimeException $e) {
             $lastError = $e->getMessage();
-            if (str_contains($lastError, 'HTTP 429')) {
-                break; // quota exceeded: a second try would only waste another request
+            if (preg_match('/HTTP 4(?:00|01|03|04|29)|Missing config|Invalid AI|cURL/', $lastError)) {
+                break; // non-transient error (quota/config/auth): fall back immediately
             }
         }
-        usleep(700000); // short pause before the second try
+        usleep(700000);
     }
     throw new RuntimeException('AI unavailable: ' . $lastError);
 }
