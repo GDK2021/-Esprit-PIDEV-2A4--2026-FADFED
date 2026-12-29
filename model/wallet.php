@@ -95,6 +95,62 @@ class wallet
         }
     }
 
+    /** Current position in the streak cycle and date of the next free tree. */
+    public function streakProgress(int $user, string $today): array
+    {
+        $goal = max(1, $this->rewardSettings()['jour_arbre']);
+        $row = $this->run('SELECT jours, dernier_jour FROM login_streak WHERE id_user = ?', [$user])->fetch();
+        $day = new DateTimeImmutable($today);
+        $yesterday = $day->modify('-1 day')->format('Y-m-d');
+        $alive = $row && $row['dernier_jour'] >= $yesterday;
+        $streak = $alive ? (int) $row['jours'] : 0;
+        $last = $alive ? $row['dernier_jour'] : $yesterday;
+        $position = $streak > 0 ? ($streak - 1) % $goal + 1 : 0;
+        // a cycle finished before today: the next one has not started yet
+        if ($position === $goal && $last !== $today) {
+            $position = 0;
+        }
+        $wonToday = (bool) $this->run('SELECT COUNT(*) FROM coin_transaction
+            WHERE id_user = ? AND type = \'serie\' AND date_ref = ? AND id_item IS NOT NULL', [$user, $today])->fetchColumn();
+        return [
+            'goal' => $goal,
+            'day' => $position,
+            'remaining' => $goal - $position,
+            'won_today' => $wonToday,
+            'target' => (new DateTimeImmutable($last))->modify('+' . ($goal - $streak % $goal) . ' days')->format('Y-m-d'),
+        ];
+    }
+
+    /** Offer day (J1, J2...) of every visited date in the range. @return array<string,array{j:int,tree:bool}> */
+    public function streakDays(int $user, string $from, string $to): array
+    {
+        $goal = max(1, $this->rewardSettings()['jour_arbre']);
+        $current = $this->run('SELECT jours, dernier_jour FROM login_streak WHERE id_user = ?', [$user])->fetch();
+        $rows = $this->run('SELECT date_ref, id_item FROM coin_transaction
+            WHERE id_user = ? AND type = \'serie\' AND date_ref <= ? ORDER BY date_ref', [$user, $to])->fetchAll();
+        $out = [];
+        $run = 0;
+        $previous = null;
+        foreach ($rows as $r) {
+            $date = new DateTimeImmutable($r['date_ref']);
+            $run = $previous === $date->modify('-1 day')->format('Y-m-d') ? $run + 1 : 1;
+            $previous = $r['date_ref'];
+            if ($r['date_ref'] < $from) {
+                continue;
+            }
+            $n = $run;
+            // login_streak is what the rewards are based on: it wins for the current run
+            if ($current && $r['date_ref'] <= $current['dernier_jour']) {
+                $back = (int) $date->diff(new DateTimeImmutable($current['dernier_jour']))->days;
+                if ($back < (int) $current['jours']) {
+                    $n = (int) $current['jours'] - $back;
+                }
+            }
+            $out[$r['date_ref']] = ['j' => ($n - 1) % $goal + 1, 'tree' => $r['id_item'] !== null];
+        }
+        return $out;
+    }
+
     /** @return list<array<string,mixed>> active items, plus anything already owned */
     public function items(int $user): array
     {

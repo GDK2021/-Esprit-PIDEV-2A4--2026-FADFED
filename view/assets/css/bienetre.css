@@ -11,13 +11,63 @@
 .wb-alert[hidden] { display: none; }
 
 .cal { max-width: 560px; }
-.cal-head { display: flex; justify-content: space-between; align-items: center; text-transform: capitalize; }
-.cal-head button { font-size: 1.5rem; background: none; border: 0; color: var(--ink); cursor: pointer; padding: 4px 16px; }
-.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
-.cal-grid button { aspect-ratio: 1; border: 2px solid transparent; border-radius: 10px; background: rgba(61,79,102,.06); color: #24344a; cursor: pointer; }
+.cal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 16px; }
+.cal-head h2 { margin: 0; font-size: 1.3rem; white-space: nowrap; text-transform: capitalize; }
+.cal-head button { width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid rgba(127,140,160,.25); background: none; color: var(--ink); font-size: 1.3rem; cursor: pointer; }
+.cal-head button:disabled { opacity: .3; cursor: default; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; }
+.cal-grid > strong { font-size: .78rem; opacity: .65; padding-bottom: 4px; }
+.cal-grid button { position: relative; aspect-ratio: 1; min-width: 0; padding: 0; border: 2px solid transparent; border-radius: 12px; background: rgba(61,79,102,.06); color: #24344a; font: inherit; font-weight: 600; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+.cal-grid button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15,23,42,.1); }
 .cal-grid button.good { background: #b7dcae; }
 .cal-grid button.medium { background: #f8c58a; }
 .cal-grid button.low { background: #f19a90; }
 .cal-grid button[aria-pressed="true"] { border-color: var(--ink); }
-.cal-grid button:disabled { opacity: .35; cursor: default; }
-.cal-grid small { display: block; font-size: .65rem; }
+.cal-grid button.tree-next { border: 2px dashed #3f8f5b; }
+.cal-grid button.tree-next[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.cal-grid button:disabled { opacity: .4; cursor: default; }
+.cal-grid small { display: block; font-size: .62rem; line-height: 1.1; white-space: nowrap; }
+.cal-grid svg { position: absolute; top: 3px; right: 3px; width: 11px; height: 11px; fill: #2f7a49; }
+
+/* Mon bien-être layout (scoped: the shop also loads this file) */
+.wb.wb-page { display: flex; flex-direction: column; gap: 24px; width: min(1120px, calc(100% - 32px)); }
+.wb.wb-page > * { margin: 0; }
+.wb-page .garden-card { border: 1px solid rgba(0,0,0,.05); border-radius: 20px; box-shadow: 0 8px 24px rgba(15,23,42,.04); padding: 24px; min-width: 0; }
+.wb-page .wb-dash { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+.wb-page .wb-side { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.wb-page .wb-day { flex: 1; }
+.wb-page .wb-day h3 { margin-top: 0; }
+.wb-page #wb-streak { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid rgba(127,140,160,.2); }
+.wb-page #wb-streak p { margin: 0 0 10px; font-weight: 700; }
+.wb-page progress { display: block; width: 100%; height: 8px; border: 0; border-radius: 99px; overflow: hidden; appearance: none; background: rgba(127,140,160,.18); }
+.wb-page progress::-webkit-progress-bar { background: rgba(127,140,160,.18); }
+.wb-page progress::-webkit-progress-value { background: #3f8f5b; }
+.wb-page progress::-moz-progress-bar { background: #3f8f5b; }
+.wb-page .wb-tabs { display: flex; gap: 8px; }
+.wb-page #wb-cards, .wb-page #wb-charts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.wb-page #wb-cards { gap: 12px; }
+.wb-page .wb-stat.garden-card { padding: 16px; }
+.wb-page .wb-stat strong { font-size: 1.45rem; }
+.wb-page #wb-charts figure { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+.wb-page .wb-hit { fill: transparent; }
+.wb-page .wb-hit:hover { fill: rgba(127,140,160,.15); }
+.wb-page .lg.tree { display: inline-flex; align-items: center; gap: 5px; border: 2px dashed #3f8f5b; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.wb-page .lg.tree[hidden] { display: none; }
+.wb-page .lg.tree svg { width: 12px; height: 12px; fill: #3f8f5b; }
+#wb-tip { position: fixed; z-index: 50; transform: translateX(-50%); padding: 6px 10px; border-radius: 8px; background: #24344a; color: #fff; font-size: .8rem; white-space: nowrap; pointer-events: none; }
+#wb-tip[hidden] { display: none; }
+
+@media (max-width: 900px) { .wb-page .wb-dash { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) { .wb-page #wb-charts { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) {
+    .wb-page .garden-card { padding: 16px; }
+    .wb-page #wb-cards { grid-template-columns: minmax(0, 1fr); }
+    .wb-page .cal-grid { gap: 3px; }
+    .wb-page .cal-grid button { border-radius: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .wb-page .cal-grid button { transition: none; } }
+.wb.wb-page .garden-card h2:not(#cal-title) { margin: 0 0 12px; font-size: 1.3rem; letter-spacing: -.02em; }
+:root:not([data-theme="dark"]) .wb-page .cal .lg.good { background: #b7dcae; color: #24344a; }
+:root:not([data-theme="dark"]) .wb-page .cal .lg.medium { background: #f8c58a; color: #24344a; }
+:root:not([data-theme="dark"]) .wb-page .cal .lg.low { background: #f19a90; color: #24344a; }
+@media (max-width: 520px) { .wb-page .cal-grid svg { top: 1px; right: 1px; width: 8px; height: 8px; } }

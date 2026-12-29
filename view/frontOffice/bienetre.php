@@ -9,8 +9,8 @@ $appointment = is_file(__DIR__ . '/rendezVous.php');
 $month = (new DateTimeImmutable('now', new DateTimeZone('Africa/Tunis')))->format('Y-m');
 ob_start();
 ?>
-<link rel="stylesheet" href="../assets/css/bienetre.css">
-<section class="garden-page wb">
+<link rel="stylesheet" href="../assets/css/bienetre.css?v=20261229-1">
+<section class="garden-page wb wb-page">
     <header class="garden-heading">
         <p class="garden-eyebrow">Mon espace</p>
         <h1>Mon bien-être</h1>
@@ -31,10 +31,14 @@ ob_start();
             <button type="button" id="cal-next" aria-label="Mois suivant">›</button>
         </div>
         <div id="cal-grid" class="cal-grid"></div>
-        <p class="garden-hint"><span class="lg good">▲ Bien 3,5–5</span> <span class="lg medium">■ Moyen 2,5–3,4</span> <span class="lg low">▼ Bas &lt; 2,5</span></p>
+        <p class="garden-hint"><span class="lg good" title="Humeur de 3,5 à 5">▲ Bien</span> <span class="lg medium" title="Humeur de 2,5 à 3,4">■ Moyen</span> <span class="lg low" title="Humeur sous 2,5">▼ Bas</span>
+            <button type="button" class="lg tree" id="cal-tree-legend" hidden></button></p>
     </div>
     <div class="wb-side">
-    <div id="cal-detail" class="garden-card" aria-live="polite"></div>
+    <div class="garden-card wb-day">
+        <div id="wb-streak" hidden></div>
+        <div id="cal-detail" aria-live="polite"></div>
+    </div>
 
     <div class="wb-tabs">
         <button type="button" data-days="7" aria-pressed="true">7 jours</button>
@@ -44,6 +48,7 @@ ob_start();
     </div>
     </div>
     <div id="wb-charts" class="wb-grid"></div>
+    <div id="wb-tip" role="tooltip" hidden></div>
 
     <div class="garden-card">
         <h2>Constats</h2>
@@ -62,8 +67,8 @@ ob_start();
         <label><input type="checkbox" id="wb-reminder" data-csrf="<?= $csrfToken ?>"> M’envoyer un e-mail les jours où mon suivi n’est pas rempli</label>
     </div>
 </section>
-<script src="../assets/js/bienetre.js" defer></script>
-<script src="../assets/js/calendar.js" defer></script>
+<script src="../assets/js/bienetre.js?v=20261229-1" defer></script>
+<script src="../assets/js/calendar.js?v=20261229-1" defer></script>
 <?php
 $pageContent = ob_get_clean();
 require __DIR__ . '/../layout.php';

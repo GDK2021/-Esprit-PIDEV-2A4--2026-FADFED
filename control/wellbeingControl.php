@@ -88,7 +88,22 @@ class WellbeingController extends GardenController
     {
         $userId = $this->userId();
         $month = $_GET['month'] ?? '';
-        if (!is_string($month) || !preg_match('/^20\d{2}-(0[1-9]|1[0-2])$/', $month) || $month > substr(self::today(), 0, 7)) {
+        if (!is_string($month) || !preg_match('/^20\d{2}-(0[1-9]|1[0-2])$/', $month)) {
+            self::fail(422, 'Mois invalide.');
+        }
+        // only patients earn the daily streak (see navbar.php)
+        $streak = null;
+        $wallet = new wallet($this->db);
+        try {
+            if ((verified_authenticated_user()['role'] ?? '') === 'patient') {
+                $streak = $wallet->streakProgress($userId, self::today());
+            }
+        } catch (PDOException $e) {
+            $this->serverError($e, 'Erreur lors du chargement de la série.');
+        }
+        // future months are reachable only up to the next free tree
+        $maxMonth = substr($streak['target'] ?? self::today(), 0, 7);
+        if ($month > $maxMonth) {
             self::fail(422, 'Mois invalide.');
         }
         $first = new DateTimeImmutable($month . '-01');
@@ -109,7 +124,9 @@ class WellbeingController extends GardenController
                 $day['coins'] = (int) ($coins[$date] ?? 0);
             }
             unset($day);
-            self::json(200, ['success' => true, 'month' => $month, 'today' => self::today(), 'days' => (object) $days]);
+            self::json(200, ['success' => true, 'month' => $month, 'today' => self::today(), 'days' => (object) $days,
+                'streak' => $streak, 'max_month' => $maxMonth,
+                'streak_days' => (object) ($streak === null ? [] : $wallet->streakDays($userId, ...$range))]);
         } catch (PDOException $e) {
             $this->serverError($e, 'Erreur lors du chargement du calendrier.');
         }

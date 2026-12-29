@@ -27,8 +27,21 @@ function chart(data, metric) {
         const index = Math.round((Date.parse(entry.date_suivi) - start) / 86400000);
         const height = Math.max(2, 96 * value / max);
         const bar = el("rect", null, { x: index * width + 1, y: 100 - height, width: width - 2, height, rx: 2 }, NS);
-        bar.append(el("title", `${entry.date_suivi} : ${value}${metric.unit}`, {}, NS));
-        svg.append(bar);
+        // full-height hit area, so short bars are easy to hover or tap
+        const hit = el("rect", null, { x: index * width, y: 0, width, height: 100, class: "wb-hit" }, NS);
+        const day = new Date(`${entry.date_suivi}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+        const show = event => {
+            const tip = $("wb-tip");
+            tip.textContent = `${day} : ${value}${metric.unit}`;
+            tip.hidden = false;
+            tip.style.left = `${Math.min(event.clientX, innerWidth - 80)}px`;
+            tip.style.top = `${event.clientY - 40}px`;
+        };
+        hit.addEventListener("pointermove", show);
+        hit.addEventListener("pointerdown", show);
+        hit.addEventListener("pointerleave", () => { $("wb-tip").hidden = true; });
+        hit.setAttribute("aria-label", `${day} : ${value}${metric.unit}`);
+        svg.append(bar, hit);
     }
     box.append(svg);
     return box;

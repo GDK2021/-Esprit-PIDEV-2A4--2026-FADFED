@@ -41,7 +41,7 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
             <label>Jour 1 <input name="depart" type="number" min="1" max="1000" required></label>
             <label>Ajout par jour <input name="palier" type="number" min="0" max="1000" required></label>
             <label>Maximum <input name="maximum" type="number" min="1" max="10000" required></label>
-            <label>Arbre offert le jour <input name="jour_arbre" type="number" min="2" max="30" required></label>
+            <label>Jours de série pour gagner un arbre gratuit <input name="jour_arbre" type="number" min="2" max="30" required></label>
             <button type="submit">Enregistrer</button>
         </form>
     </section>

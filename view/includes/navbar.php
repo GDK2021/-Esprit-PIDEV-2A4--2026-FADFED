@@ -115,6 +115,22 @@
         <?php endif; ?>
     </nav>
 </header>
+<?php
+if ($authenticatedUser !== null && $authenticatedUser['role'] === 'patient') {
+    require_once __DIR__ . '/../../model/wallet.php';
+    try {
+        $today = (new DateTimeImmutable('now', new DateTimeZone('Africa/Tunis')))->format('Y-m-d');
+        $streak = (new wallet(getPDO()))->claimStreak((int) $authenticatedUser['id'], $today);
+        if ($streak !== null) {
+            printf('<div id="streak-info" hidden data-days="%d" data-coins="%d" data-next="%d" data-tree="%s"></div>'
+                . '<script src="../assets/js/streak.js" defer></script>', $streak['days'], $streak['coins'], $streak['next'],
+                htmlspecialchars($streak['tree'], ENT_QUOTES, 'UTF-8'));
+        }
+    } catch (PDOException $e) {
+        error_log($e->getMessage()); // a reward problem must never block the page
+    }
+}
+?>
 <script>
 document.querySelectorAll('.nav-links a').forEach(link => {
     if (link.pathname === location.pathname) link.setAttribute('aria-current', 'page');
