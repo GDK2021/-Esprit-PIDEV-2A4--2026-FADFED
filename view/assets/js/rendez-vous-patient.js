@@ -102,7 +102,7 @@
                 cancel.className = 'rv-button rv-button-light';
                 cancel.textContent = 'Annuler la demande';
                 cancel.addEventListener('click', async () => {
-                    if (!confirm('Annuler cette demande de rendez-vous ?')) return;
+                    if (!(await Ui.confirm('Annuler cette demande de rendez-vous ?', { danger: true }))) return;
                     const data = new FormData();
                     data.append('csrf_token', page.dataset.csrf || '');
                     data.append('id_rendez_vous', appointment.id_rendez_vous);

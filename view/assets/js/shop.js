@@ -38,7 +38,8 @@
         button.type = "button";
         button.disabled = !!disabled;
         button.addEventListener("click", onClick);
-        box.append(node("span", icon, "shop-preview"), node("h3", title), node("p", info), button);
+        const parts = [].concat(info).map(([text, cls]) => node("p", text, cls));
+        box.append(node("span", icon, "shop-preview"), node("h3", title), ...parts, button);
         return box;
     }
 
@@ -54,18 +55,18 @@
             };
             const cantBuy = missing > 0 || !item.actif;
             if (item.kind === "arbre") {
-                trees.push(card(item.nom, `🪙 ${price} · En réserve : ${item.quantite}`, !item.actif ? "🔒 Indisponible" : missing > 0 ? "🔒 Pas assez de pièces" : "Acheter", buy, cantBuy, item.icone));
+                trees.push(card(item.nom, [[`🪙 ${price}`, "shop-price"], [`En réserve : ${item.quantite}`, "shop-stock"]], !item.actif ? "🔒 Indisponible" : missing > 0 ? "🔒 Pas assez de pièces" : "Acheter", buy, cantBuy, item.icone));
                 continue;
             }
             const owned = item.quantite > 0 || item.id_map === data.default_map;
             const current = item.id_map === data.current_map;
-            maps.push(card(item.nom, `${item.lignes} × ${item.colonnes} cases. ${owned ? "Débloqué." : price}`,
+            maps.push(card(item.nom, [[owned ? "Débloqué" : `🪙 ${price}`, "shop-price"], [`${item.lignes} × ${item.colonnes} cases`, "shop-meta"]],
                 current ? "Terrain actuel" : owned ? "Utiliser" : cantBuy ? "🔒 " + (missing > 0 ? "Pas assez de pièces" : "Indisponible") : "Acheter",
                 owned ? () => act("map_select", { id_map: item.id_map }) : buy,
                 current || (!owned && cantBuy)));
         }
         if (data.current_map !== data.default_map) {
-            maps.unshift(card("Terrain d’origine", "Gratuit.", "Utiliser", () => act("map_select", { id_map: data.default_map })));
+            maps.unshift(card("Terrain d’origine", [["Gratuit", "shop-price"]], "Utiliser", () => act("map_select", { id_map: data.default_map })));
         }
         $("shop-trees").replaceChildren(...trees);
         $("shop-maps").replaceChildren(...maps);

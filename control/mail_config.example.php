@@ -4,7 +4,7 @@ return [
     'host' => 'smtp.gmail.com',
     'port' => 587,
     'user' => 'votre.adresse@gmail.com',
-    'pass' => 'mot-de-passe-application',
+    'pass' => getenv('FADFED_SMTP_PASS'),
     'from' => 'votre.adresse@gmail.com',
     'url'  => 'http://localhost/FADFED/view/frontOffice/suivi.php',
 ];
