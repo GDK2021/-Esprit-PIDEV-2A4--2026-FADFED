@@ -185,7 +185,6 @@ form.addEventListener("submit", async event => {
 });
 
 // Specialty dropdown: shown only for professional accounts
-const roleSelect = document.getElementById("role");
 const specialtyField = document.getElementById("specialty-field");
 const specialtySelect = document.getElementById("specialty");
 

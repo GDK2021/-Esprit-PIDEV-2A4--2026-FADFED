@@ -1,0 +1,211 @@
+/* FADFED : couche de design commune, inspirée du logo (bulle, feuille, réponse).
+   Chargée par la navigation, donc après les feuilles de chaque page. */
+/* Polices locales (licence SIL OFL) */
+@font-face {
+  font-family: 'Baloo Bhaijaan 2';
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("../fonts/baloo-bhaijaan-2-arabic.woff2") format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: 'Baloo Bhaijaan 2';
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("../fonts/baloo-bhaijaan-2-latin-ext.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Baloo Bhaijaan 2';
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("../fonts/baloo-bhaijaan-2-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/figtree-latin-ext.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/figtree-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+    --bubble: #7ab2d6;
+    --bubble-soft: #dcecf6;
+    --leaf: #9dbf9f;
+    --leaf-soft: #e3eee2;
+    --reply: #f0b096;
+    --reply-soft: #fbe5dc;
+    --honey: #f2d38a;
+    --font-body: "Figtree", "Segoe UI", sans-serif;
+    --font-display: "Baloo Bhaijaan 2", "Figtree", "Segoe UI", sans-serif;
+    --radius-card: 24px;
+    --radius-field: 12px;
+}
+
+:root:not([data-theme="dark"]) {
+    --cream: #f6f7f3;
+    --ink: #33445b;
+    --coral: #a9533b;
+    --theme-muted: #57677c;
+}
+
+:root[data-theme="dark"] {
+    --bubble-soft: #1c3445;
+    --leaf-soft: #1f3329;
+    --reply-soft: #3b2a25;
+}
+
+body {
+    font-family: var(--font-body);
+    line-height: 1.55;
+}
+
+body :is(h1, h2, h3, .wordmark) {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+
+body :is(h1, h2) { line-height: 1.1; font-weight: 700; }
+body :is(button, input, select, textarea) { font-family: var(--font-body); }
+
+body :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea) {
+    border-radius: var(--radius-field);
+}
+
+body :is(input, select, textarea):focus-visible {
+    outline: 3px solid var(--bubble);
+    outline-offset: 2px;
+}
+
+/* En-tête */
+body .site-header { border-bottom: 0; }
+body .site-header .navigation {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(1200px, calc(100% - 32px));
+    min-height: 68px;
+    margin-top: 12px;
+    margin-bottom: 4px;
+    padding: 8px 12px 8px 18px;
+    border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+    border-radius: 999px;
+    background: var(--white);
+}
+body .site-header .wordmark { display: flex; align-items: center; gap: 8px; font-size: 1.45rem; letter-spacing: 0.02em; }
+body .site-header .wordmark span { margin-left: -8px; color: var(--reply); }
+.wordmark-mark { width: 34px; height: 34px; flex: none; }
+
+body .site-header .nav-links { display: flex; flex: 1; min-width: 0; flex-wrap: nowrap; gap: 2px; overflow-x: auto; justify-content: safe center; scrollbar-width: none; }
+body .site-header .nav-links a { color: var(--ink); }
+body .site-header .nav-links a:hover { background: var(--bubble-soft); color: var(--ink); }
+body .site-header .nav-links a[aria-current] { background: var(--ink); color: var(--cream); box-shadow: none; }
+.nav-label { display: none; }
+
+body .site-header .nav-links-labeled { overflow: visible; }
+body .site-header .nav-links-labeled a {
+    width: auto;
+    height: 42px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    font-size: 0.93rem;
+    font-weight: 600;
+}
+body .nav-links-labeled .nav-icon { display: none; }
+body .nav-links-labeled .nav-label { display: inline; }
+body .nav-links-labeled a::after { display: none; }
+
+@media (max-width: 800px) {
+    body .site-header .navigation { border-radius: var(--radius-card); flex-wrap: wrap; justify-content: space-between; }
+    body .site-header .nav-links { order: 3; flex-basis: 100%; justify-content: flex-start; }
+    body .site-header .nav-links-labeled { flex-wrap: wrap; justify-content: center; }
+    body .site-header .nav-links-labeled a { padding: 0 11px; font-size: 0.87rem; }
+}
+
+/* Boutons et cartes communs */
+body :is(.button, .registration-submit, .submit, .garden-button, .pub-btn-send) {
+    border-radius: 999px;
+    font-weight: 700;
+}
+
+body :is(.card, .registration-card, .garden-card, .daily-card, .garden-board-card) {
+    border-radius: var(--radius-card);
+}
+
+/* Pied de page */
+body .site-footer { width: min(1200px, calc(100% - 32px)); font-size: 0.9rem; }
+body .site-footer .wordmark { font-size: 1.5rem; }
+
+/* Médicaments : les vignettes ne recouvrent plus le texte de la carte */
+body .pharmacy-float-bottom { bottom: -6px; }
+
+/* ===== Espace membre ===== */
+
+/* Titres de page : un bandeau en forme de bulle, sans surtitre en capitales */
+body :is(.garden-eyebrow, .profile-eyebrow, .rv-eyebrow, .registration-eyebrow) { display: none; }
+
+body :is(.garden-page, .profile-page, .rv-page, .recommandations-page) { margin-top: 24px; }
+
+body :is(.garden-heading, .profile-heading, .rv-heading) {
+    margin-bottom: 24px;
+    padding: 28px clamp(20px, 4vw, 40px);
+    border-radius: 32px 32px 32px 8px;
+    background: var(--bubble-soft);
+    text-align: left;
+}
+body :is(.garden-heading, .profile-heading, .rv-heading) h1 {
+    margin: 0;
+    font-size: clamp(2rem, 4.4vw, 2.9rem);
+    letter-spacing: -0.01em;
+}
+body :is(.garden-heading, .profile-heading, .rv-heading) > p { max-width: 62ch; margin: 8px 0 0; color: var(--theme-muted); }
+
+/* Cartes : un contour net au lieu d'une grande ombre */
+body :is(.garden-card, .garden-board-card, .garden-panel, .daily-card, .profile-card, .rv-card, .rv-item),
+body .wb-page .garden-card {
+    border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent);
+    border-radius: var(--radius-card);
+    box-shadow: none;
+}
+
+/* Bouton principal et onglets */
+body :is(.garden-button, .rv-button) { border-radius: 999px; }
+body :is(.garden-button, .rv-button):not(:disabled):hover { filter: brightness(1.08); }
+body .wb-page .wb-tabs button { min-height: 42px; border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); font-weight: 600; }
+body .wb-page .wb-tabs button[aria-pressed="true"] { border-color: var(--ink); }
+body .reco-summary { border-radius: 18px 18px 18px 6px; background: var(--leaf-soft); color: var(--ink); }
+body .seance-clock { background: var(--leaf-soft); border-radius: var(--radius-card); }
+body .seance-time { font-family: var(--font-display); }
+
+/* Menu des membres : la page en cours affiche son nom */
+body .site-header .nav-links:not(.nav-links-labeled) a { flex: 0 0 auto; min-width: 40px; }
+body .site-header .nav-links:not(.nav-links-labeled) a[aria-current] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    padding: 0 14px;
+    font-weight: 700;
+}
+body .site-header .nav-links:not(.nav-links-labeled) a[aria-current] .nav-label { display: inline; }
+body .coin-banner { border-radius: var(--radius-card); background: color-mix(in srgb, var(--honey) 35%, var(--white)); color: var(--ink); }
+@media (max-width: 800px) {
+    body .site-header .nav-links:not(.nav-links-labeled) { flex-wrap: wrap; justify-content: center; overflow: visible; }
+}

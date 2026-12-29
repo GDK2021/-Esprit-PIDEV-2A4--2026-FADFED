@@ -14,7 +14,7 @@ class AdminShopController extends AdminGardenController
         return (int) $v;
     }
 
-    private function state(): never
+    private function shopState(): never
     {
         $items = $this->db->query("SELECT 'arbre' AS kind, t.id_type AS ref, t.nom, i.prix, COALESCE(i.actif, 0) AS actif
                 FROM tree_type t LEFT JOIN shop_item i ON i.id_type = t.id_type
@@ -71,7 +71,7 @@ class AdminShopController extends AdminGardenController
         $this->guard(false);
         try {
             match ($action) {
-                'state' => $this->state(),
+                'state' => $this->shopState(),
                 'item_save' => $this->itemSave(),
                 'rewards_save' => $this->rewardsSave(),
                 default => self::fail(404, 'Action introuvable.'),

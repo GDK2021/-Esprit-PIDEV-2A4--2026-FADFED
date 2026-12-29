@@ -1,0 +1,42 @@
+/* Back-office : mêmes couleurs, polices et formes que le site. Chargé par le menu latéral. */
+body.admin-dashboard { font-family: var(--font-body); }
+
+body .admin-sidebar { border-right: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+body .admin-sidebar .wordmark { display: flex; align-items: center; gap: 8px; font-size: 1.4rem; }
+body .admin-sidebar .wordmark span { margin-left: -8px; color: var(--reply); }
+body .admin-sidebar-title { font-size: 0.85rem; letter-spacing: 0; text-transform: none; }
+body .admin-sidebar-links { gap: 4px; }
+body .admin-dashboard .admin-sidebar-links a,
+body .admin-sidebar-links a { border-radius: 999px; }
+body .admin-sidebar-links a:hover { background: var(--bubble-soft); }
+body .admin-sidebar-links a[aria-current="page"] { background: #33445b; color: #fff; }
+:root[data-theme="dark"] body .admin-sidebar-links a[aria-current="page"] { background: #e7edf4; color: #151c25; }
+:root[data-theme="dark"] body .admin-sidebar-links a[aria-current="page"] :is(span, svg) { color: #151c25; }
+
+/* Barre repliée : la bulle remplace l'initiale */
+body.sidebar-collapsed .admin-sidebar .wordmark { justify-content: center; gap: 0; font-size: 0; }
+body.sidebar-collapsed .admin-sidebar .wordmark::before { content: none; }
+
+/* Titre de page */
+body.admin-dashboard .top {
+    padding: 22px 28px;
+    border-radius: 28px 28px 28px 8px;
+    background: var(--bubble-soft);
+}
+body.admin-dashboard .top h1 { margin: 0; }
+body.admin-dashboard .top .pharmacy-admin-eyebrow { display: none; }
+
+/* Cartes, filtres et champs */
+body.admin-dashboard :is(section.card, .card, .stats-card, .stats-panel, .stat) {
+    border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent);
+    border-radius: var(--radius-card);
+    box-shadow: none;
+}
+body.admin-dashboard :is(.primary-filters, .advanced-filters) { border-radius: 18px; }
+body.admin-dashboard :is(button, .btn-add) { border-radius: 999px; }
+body.admin-dashboard .stat-value { font-family: var(--font-display); }
+
+/* Tableaux */
+body.admin-dashboard th { font-size: 0.85em; font-weight: 700; letter-spacing: 0; text-transform: none; }
+body.admin-dashboard tbody tr:hover td { background: color-mix(in srgb, var(--bubble) 12%, transparent); }
+body.admin-dashboard dialog { border-radius: var(--radius-card); }
