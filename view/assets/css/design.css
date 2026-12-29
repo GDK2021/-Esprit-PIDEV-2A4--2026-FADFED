@@ -111,34 +111,22 @@ body .site-header .wordmark { display: flex; align-items: center; gap: 8px; font
 body .site-header .wordmark span { margin-left: -8px; color: var(--reply); }
 .wordmark-mark { width: 34px; height: 34px; flex: none; }
 
-body .site-header .nav-links { display: flex; flex: 1; min-width: 0; flex-wrap: nowrap; gap: 2px; overflow-x: auto; justify-content: safe center; scrollbar-width: none; }
-body .site-header .nav-links a { color: var(--ink); }
-body .site-header .nav-links a:hover { background: var(--bubble-soft); color: var(--ink); }
-body .site-header .nav-links a[aria-current] { background: var(--ink); color: var(--cream); box-shadow: none; }
-.nav-label { display: none; }
-
-body .site-header .nav-links-labeled { overflow: visible; }
-body .site-header .nav-links-labeled a {
-    width: auto;
-    height: 42px;
-    flex: 0 0 auto;
+body .site-header .nav-links { display: flex; flex: 1; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px; overflow: visible; }
+body .site-header .nav-links :is(a, summary) {
     display: flex;
     align-items: center;
+    min-height: 42px;
     padding: 0 14px;
+    border-radius: 999px;
+    color: var(--ink);
     font-size: 0.93rem;
     font-weight: 600;
+    cursor: pointer;
 }
-body .nav-links-labeled .nav-icon { display: none; }
-body .nav-links-labeled .nav-label { display: inline; }
-body .nav-links-labeled a::after { display: none; }
-
-@media (max-width: 800px) {
-    body .site-header .navigation { border-radius: var(--radius-card); flex-wrap: wrap; justify-content: space-between; }
-    body .site-header .nav-links { order: 3; flex-basis: 100%; justify-content: flex-start; }
-    body .site-header .nav-links-labeled { flex-wrap: wrap; justify-content: center; }
-    body .site-header .nav-links-labeled a { padding: 0 11px; font-size: 0.87rem; }
-}
-
+body .site-header .nav-links summary::after { content: ""; width: 6px; height: 6px; margin-left: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+body .site-header .nav-links summary::-webkit-details-marker { display: none; }
+body .site-header .nav-links :is(a, summary):hover { background: var(--bubble-soft); color: var(--ink); }
+body .site-header .nav-links :is(a, summary)[aria-current] { background: var(--ink); color: var(--cream); box-shadow: none; }
 /* Boutons et cartes communs */
 body :is(.button, .registration-submit, .submit, .garden-button, .pub-btn-send) {
     border-radius: 999px;
@@ -194,18 +182,73 @@ body .reco-summary { border-radius: 18px 18px 18px 6px; background: var(--leaf-s
 body .seance-clock { background: var(--leaf-soft); border-radius: var(--radius-card); }
 body .seance-time { font-family: var(--font-display); }
 
-/* Menu des membres : la page en cours affiche son nom */
-body .site-header .nav-links:not(.nav-links-labeled) a { flex: 0 0 auto; min-width: 40px; }
-body .site-header .nav-links:not(.nav-links-labeled) a[aria-current] {
-    display: flex;
+/* Menu « Plus » */
+.nav-more { position: relative; }
+.nav-more summary { list-style: none; }
+.nav-more-list {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 30;
+    display: grid;
+    min-width: 230px;
+    padding: 8px;
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+    border-radius: 20px;
+    background: var(--white);
+    box-shadow: 0 14px 34px rgba(30, 45, 65, 0.16);
+}
+
+/* Aide d’urgence */
+.help-button, .help-call {
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
-    width: auto;
-    padding: 0 14px;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: #a53a2a;
+    color: #fff;
     font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
 }
-body .site-header .nav-links:not(.nav-links-labeled) a[aria-current] .nav-label { display: inline; }
-body .coin-banner { border-radius: var(--radius-card); background: color-mix(in srgb, var(--honey) 35%, var(--white)); color: var(--ink); }
+.help-panel {
+    width: min(440px, calc(100% - 32px));
+    padding: 28px;
+    border: 0;
+    border-radius: 28px 28px 28px 8px;
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: 0 24px 70px rgba(20, 30, 45, 0.3);
+}
+.help-panel::backdrop { background: rgba(20, 30, 45, 0.55); }
+.help-panel h2 { margin: 0 0 10px; font-size: 1.6rem; }
+body .help-panel .help-call { display: flex; min-height: 54px; margin: 16px 0; color: #fff; font-size: 1.1rem; text-decoration: none; }
+.help-close { min-height: 40px; padding: 0 18px; border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; }
+
+/* Afficher le mot de passe */
+body .password-toggle { display: block; margin: 6px 0 0 auto; padding: 4px 0; border: 0; background: none; color: var(--ink); font-size: 0.85rem; font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+/* Inscription en étapes */
+.step-status { margin: 0 0 16px; font-weight: 700; text-align: center; }
+.step-actions { display: flex; gap: 10px; margin-top: 20px; }
+.step-actions button { flex: 1; min-height: 48px; margin: 0; border-radius: 999px; font-weight: 700; cursor: pointer; }
+.step-back { border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); background: transparent; color: var(--ink); }
+.step-next { border: 0; background: var(--ink); color: var(--cream); }
+body .registration-field[hidden], body .step-actions [hidden], body .registration-submit[hidden] { display: none; }
+
 @media (max-width: 800px) {
-    body .site-header .nav-links:not(.nav-links-labeled) { flex-wrap: wrap; justify-content: center; overflow: visible; }
+    body .site-header .nav-links { order: 3; flex-basis: 100%; }
+    body .site-header .help-button { order: 4; flex: 1 0 100%; }
+    body .site-header .nav-links :is(a, summary) { padding: 0 11px; font-size: 0.87rem; }
+    .nav-more { position: static; }
+    body .site-header .navigation { position: relative; }
+    .nav-more-list { top: 100%; right: 8px; left: 8px; }
 }
+
+/* Mot de passe oublié */
+.reset-form label { display: block; margin: 18px 0 7px; font-size: 0.9rem; font-weight: 700; }
+.reset-form input { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent); background: var(--cream); color: var(--ink); }
+body .error.success { border-color: transparent; background: var(--leaf-soft); color: var(--ink); }

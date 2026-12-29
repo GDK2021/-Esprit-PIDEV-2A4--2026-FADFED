@@ -1,5 +1,6 @@
 <?php $authenticatedUser = current_authenticated_user(); ?>
-<link rel="stylesheet" href="../assets/css/design.css?v=7">
+<link rel="stylesheet" href="../assets/css/design.css?v=8">
+<script src="../assets/js/ui.js?v=1" defer></script>
 <header class="site-header">
     <nav class="navigation" aria-label="Navigation principale">
         <?php
@@ -73,17 +74,36 @@
         }
         ?>
         <a class="wordmark" href="../frontOffice/index.php#accueil" aria-label="FADFED, accueil"><svg class="wordmark-mark" viewBox="0 0 200 200" aria-hidden="true"><path fill="#7ab2d6" d="M100 26c53 0 90 32 90 74s-37 74-90 74c-13 0-25-2-36-6l-42 20 12-40C19 134 10 118 10 100c0-42 37-74 90-74z"/><path fill="#9dbf9f" d="M140 48c-4-30 18-46 54-44 2 34-20 52-54 44z"/><path fill="none" stroke="#33445b" stroke-width="11" stroke-linecap="round" d="M58 88q13-15 26 0M116 88q13-15 26 0M70 116q30 28 60 0"/></svg>FADFED<span>.</span></a>
-        <div class="nav-links<?= $authenticatedUser === null ? ' nav-links-labeled' : '' ?><?= $authenticatedUser !== null && $authenticatedUser['role'] === 'pharmacien' ? ' nav-links-pharmacien' : '' ?>">
-            <?php foreach ($navigationItems as $item): ?>
-            <?php $label = htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8'); ?>
-            <a class="nav-icon-link" href="<?= htmlspecialchars($item['href'], ENT_QUOTES, 'UTF-8') ?>"
-                aria-label="<?= $label ?>" data-tooltip="<?= $label ?>"<?= basename($item['href']) === basename($_SERVER['SCRIPT_NAME']) ? ' aria-current="page"' : '' ?>>
-                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?= $navigationIcons[$item['icon']] ?></svg>
-                <span class="nav-label" aria-hidden="true"><?= $label ?></span>
-            </a>
-            <?php endforeach; ?>
+        <?php
+        $mainPages = [
+            'patient' => ['index.php', 'suivi.php', 'garden.php', 'exercices.php', 'rendezVous.php'],
+            'pro' => ['index.php', 'publications.php', 'rendezVousPro.php', 'exercices.php'],
+            'pharmacien' => ['dashboard-pharmacien.php', 'pharmacien.php', 'reservations.php', 'publications.php'],
+            'admin' => ['index.php', 'liste.php', 'publications.php', 'exercices.php'],
+        ][$authenticatedUser['role'] ?? ''] ?? null;
+        $mainItems = $mainPages === null ? $navigationItems
+            : array_values(array_filter($navigationItems, fn ($item) => in_array(basename($item['href']), $mainPages, true)));
+        $moreItems = $mainPages === null ? []
+            : array_values(array_filter($navigationItems, fn ($item) => !in_array(basename($item['href']), $mainPages, true)));
+        $currentPage = basename($_SERVER['SCRIPT_NAME']);
+        $navLink = static function (array $item) use ($currentPage): void {
+            printf('<a href="%s"%s>%s</a>', htmlspecialchars($item['href'], ENT_QUOTES, 'UTF-8'),
+                basename($item['href']) === $currentPage ? ' aria-current="page"' : '',
+                htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8'));
+        };
+        ?>
+        <div class="nav-links">
+            <?php foreach ($mainItems as $item) { $navLink($item); } ?>
+            <?php if ($moreItems !== []): ?>
+            <details class="nav-more">
+                <summary<?= in_array($currentPage, array_map(fn ($item) => basename($item['href']), $moreItems), true) ? ' aria-current="true"' : '' ?>>Plus</summary>
+                <div class="nav-more-list">
+                    <?php foreach ($moreItems as $item) { $navLink($item); } ?>
+                </div>
+            </details>
+            <?php endif; ?>
         </div>
+        <button type="button" class="help-button" popovertarget="aide">Besoin d’aide ?</button>
         <?php if ($authenticatedUser !== null): ?>
         <details class="profile-menu">
             <summary class="profile-nav-link" aria-label="Ouvrir le menu de <?= htmlspecialchars($profilePseudo, ENT_QUOTES, 'UTF-8') ?>">
@@ -108,15 +128,16 @@
                 <a href="../../control/userControl.php?action=logout">Déconnexion</a>
             </div>
         </details>
-        <?php else: ?>
-        <a class="nav-icon-link nav-action-link" href="../frontOffice/index.php#ressources"
-            aria-label="Prendre soin de moi" data-tooltip="Prendre soin de moi">
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?= $navigationIcons['care'] ?></svg>
-        </a>
         <?php endif; ?>
     </nav>
 </header>
+<div id="aide" class="help-panel" popover role="dialog" aria-labelledby="aide-titre">
+    <h2 id="aide-titre">Tu n’as pas à rester seul·e.</h2>
+    <p>Si tu es en danger ou si tu penses à te faire du mal, appelle maintenant.</p>
+    <a class="help-call" href="tel:190">Appeler le SAMU : 190</a>
+    <p>Tu peux aussi aller aux urgences les plus proches, ou parler tout de suite à une personne de confiance.</p>
+    <button type="button" class="help-close" popovertarget="aide" popovertargetaction="hide">Fermer</button>
+</div>
 <?php
 if ($authenticatedUser !== null && $authenticatedUser['role'] === 'patient') {
     require_once __DIR__ . '/../../model/wallet.php';
@@ -133,4 +154,4 @@ if ($authenticatedUser !== null && $authenticatedUser['role'] === 'patient') {
     }
 }
 ?>
-<script src="../assets/js/profile-menu.js?v=20261223-3" defer></script>
+<script src="../assets/js/profile-menu.js?v=20261229-1" defer></script>

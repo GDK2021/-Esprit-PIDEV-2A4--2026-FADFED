@@ -24,7 +24,7 @@ document.addEventListener("click", event => {
         }
     }
 
-    document.querySelectorAll(".profile-menu[open]").forEach(menu => {
+    document.querySelectorAll(".profile-menu[open], .nav-more[open]").forEach(menu => {
         if (!menu.contains(target)) {
             menu.open = false;
         }

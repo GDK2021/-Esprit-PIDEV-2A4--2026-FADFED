@@ -33,7 +33,7 @@ if ($authenticatedUser !== null) {
             <label for="mdp">Mot de passe</label>
             <input type="password" id="mdp" name="mdp" autocomplete="current-password">
 
-            <a class="forgot" href="forgot_password.html">Mot de passe oublié ?</a>
+            <a class="forgot" href="forgot.php">Mot de passe oublié ?</a>
 
             <button type="submit" class="submit">Se connecter</button>
         </form>

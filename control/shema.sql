@@ -272,4 +272,10 @@ CREATE TABLE IF NOT EXISTS plantation (
     CONSTRAINT fk_plantation_user FOREIGN KEY (id_user) REFERENCES user (id_user) ON DELETE CASCADE,
     CONSTRAINT fk_plantation_map  FOREIGN KEY (id_map) REFERENCES garden_map (id_map) ON DELETE SET NULL,
     CONSTRAINT fk_plantation_type FOREIGN KEY (id_type) REFERENCES tree_type (id_type) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;-- Liens de réinitialisation de mot de passe (un seul actif par compte, seule l'empreinte est conservée)
+CREATE TABLE IF NOT EXISTS password_reset (
+    id_user INT NOT NULL PRIMARY KEY,
+    token_hash CHAR(64) NOT NULL UNIQUE,
+    created_at DATETIME NOT NULL,
+    expires_at DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
