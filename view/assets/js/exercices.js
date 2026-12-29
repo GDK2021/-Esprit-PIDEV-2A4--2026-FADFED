@@ -268,7 +268,7 @@ doneBtn.addEventListener("click", () => {
 });
 
 cancelBtn.addEventListener("click", async () => {
-    if (!confirm("Abandonner la séance ? Rien ne sera enregistré.")) return;
+    if (!(await Ui.confirm("Abandonner la séance ? Rien ne sera enregistré.", { danger: true }))) return;
     clearInterval(timer);
     seanceAudio.pause();
     try {
@@ -408,7 +408,7 @@ if (manage) {
 }
 
 async function removeExercice(ex) {
-    if (!confirm(`Supprimer l’exercice « ${ex.titre_exercice} » ?`)) return;
+    if (!(await Ui.confirm(`Supprimer l’exercice « ${ex.titre_exercice} » ?`, { danger: true }))) return;
     const data = new FormData();
     data.append("id_exercice", String(ex.id_exercice));
     try {
