@@ -23,9 +23,10 @@ if ($authenticatedUser['role'] !== 'admin') {
     <link rel="stylesheet" href="../assets/css/navigation.css?v=20261228-4">
     <link rel="stylesheet" href="../assets/css/liste.css?v=20261130-3">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
-    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261130-1">
+    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261229-3">
+    <link rel="stylesheet" href="../assets/css/ui-feedback.css?v=20261203-1">
 </head>
-<body class="admin-dashboard">
+<body class="admin-dashboard sidebar-collapsed">
 <?php $activeAdminPage = 'questionnaire'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>
 <main>
     <section class="card">
@@ -82,6 +83,7 @@ if ($authenticatedUser['role'] !== 'admin') {
     </section>
 </main>
 
-<script src="../assets/js/admin-questionnaire.js" defer></script>
+<script src="../assets/js/ui-feedback.js?v=20261203-1" defer></script>
+<script src="../assets/js/admin-questionnaire.js?v=20261229-1" defer></script>
 </body>
 </html>

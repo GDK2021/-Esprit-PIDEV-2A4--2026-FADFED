@@ -23,11 +23,11 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
     <link rel="stylesheet" href="../assets/css/navigation.css?v=20261228-4">
     <link rel="stylesheet" href="../assets/css/liste.css?v=20261206-1">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
-    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261201-1">
+    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261229-3">
     <link rel="stylesheet" href="../assets/css/admin-publications.css?v=20261222-1">
     <link rel="stylesheet" href="../assets/css/theme.css?v=20261223-3">
 </head>
-<body class="admin-dashboard">
+<body class="admin-dashboard sidebar-collapsed">
 <?php $activeAdminPage = 'publications'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>
 <main>
     <section class="card" id="admin-pub" data-csrf="<?= $csrfToken ?>">
@@ -118,6 +118,6 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
 
 <script src="../assets/js/profile-menu.js?v=20261223-3" defer></script>
 <script src="../assets/js/action-confirm.js?v=20261206-1"></script>
-<script src="../assets/js/admin-publications.js?v=20261222-1"></script>
+<script src="../assets/js/admin-publications.js?v=20261229-2"></script>
 </body>
 </html>

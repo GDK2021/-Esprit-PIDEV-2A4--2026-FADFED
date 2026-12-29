@@ -304,8 +304,8 @@ th:nth-child(3), td:nth-child(3) { width: 7%; }
 th:nth-child(4), td:nth-child(4) { width: 4%; }
 th:nth-child(5), td:nth-child(5) { width: 6%; }
 th:nth-child(6), td:nth-child(6) { width: 5%; }
-th:nth-child(7), td:nth-child(7) { width: 7%; }
-th:nth-child(8), td:nth-child(8) { width: 13%; }
+th:nth-child(7), td:nth-child(7) { width: 10%; }
+th:nth-child(8), td:nth-child(8) { width: 10%; }
 th:nth-child(9), td:nth-child(9) { width: 8%; }
 th:nth-child(10), td:nth-child(10) { width: 8%; }
 th:nth-child(11), td:nth-child(11) { width: 7%; }
@@ -325,16 +325,42 @@ th {
 .role-badge {
     display: inline-flex;
     align-items: center;
+    max-width: 100%;
     padding: 5px 9px;
     border-radius: 999px;
     font-size: .76rem;
     font-weight: 800;
+    white-space: nowrap;
+}
+
+.role-patient {
+    border: 1px solid rgba(71, 125, 163, .22);
+    background: rgba(138, 190, 220, .2);
+    color: #386987;
+}
+
+.role-pro {
+    border: 1px solid rgba(111, 91, 174, .22);
+    background: rgba(169, 153, 222, .18);
+    color: #62549a;
 }
 
 .role-pharmacien {
     border: 1px solid rgba(81, 135, 93, .2);
     background: rgba(156, 197, 161, .18);
     color: #426d49;
+}
+
+.role-admin {
+    border: 1px solid rgba(170, 93, 76, .22);
+    background: rgba(222, 143, 122, .16);
+    color: #985345;
+}
+
+.role-unknown {
+    border: 1px solid rgba(61, 79, 102, .18);
+    background: rgba(136, 151, 168, .14);
+    color: #526170;
 }
 
 .msg {

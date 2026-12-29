@@ -7,19 +7,7 @@ const pendingCount = document.getElementById("pending-count");
 const filterControls = [...document.querySelectorAll("[data-pharmacy-filter]")];
 const advancedFilters = document.getElementById("filtres-avances");
 const filterToggle = document.getElementById("btn-toggle-filtres");
-const sidebarToggle = document.getElementById("btn-sidebar-toggle");
-
 let pharmacies = [];
-
-sidebarToggle.addEventListener("click", () => {
-    const collapsed = document.body.classList.toggle("sidebar-collapsed");
-    const label = collapsed ? "Agrandir le menu" : "Réduire le menu";
-    sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
-    sidebarToggle.setAttribute("aria-label", label);
-    sidebarToggle.title = label;
-    sidebarToggle.querySelector(".sidebar-toggle-label").textContent = label;
-    sidebarToggle.querySelector(".sidebar-toggle-icon").textContent = collapsed ? "›" : "‹";
-});
 
 function normalize(value) {
     return String(value ?? "")

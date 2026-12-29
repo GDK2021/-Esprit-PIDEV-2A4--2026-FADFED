@@ -268,7 +268,14 @@ doneBtn.addEventListener("click", () => {
 });
 
 cancelBtn.addEventListener("click", async () => {
-    if (!confirm("Abandonner la séance ? Rien ne sera enregistré.")) return;
+    const confirmed = await Ui.confirm("Votre progression ne sera pas enregistrée. Voulez-vous vraiment abandonner ?", {
+        anchor: cancelBtn,
+        title: "Abandonner la séance ?",
+        confirmLabel: "Abandonner",
+        cancelLabel: "Continuer",
+        danger: true
+    });
+    if (!confirmed) return;
     clearInterval(timer);
     seanceAudio.pause();
     try {

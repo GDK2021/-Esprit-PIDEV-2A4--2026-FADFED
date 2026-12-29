@@ -20,11 +20,11 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
     <link rel="stylesheet" href="../assets/css/navigation.css?v=20261228-4">
     <link rel="stylesheet" href="../assets/css/liste.css?v=20261202-1">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
-    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261201-2">
+    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261229-3">
     <link rel="stylesheet" href="../assets/css/pharmacy.css?v=20261202-1">
     <link rel="stylesheet" href="../assets/css/theme.css?v=20261223-3">
 </head>
-<body class="admin-dashboard pharmacy-admin-dashboard">
+<body class="admin-dashboard sidebar-collapsed pharmacy-admin-dashboard">
     <?php $activeAdminPage = 'pharmacies'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>
     <main class="pharmacy-admin-main">
         <section class="card pharmacy-admin-card">
@@ -58,6 +58,6 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
         window.pharmacyApprovalCsrf = <?= json_encode($csrfToken, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
     </script>
     <script src="../assets/js/profile-menu.js?v=20261223-3" defer></script>
-    <script src="../assets/js/pharmacy-approval.js?v=20261201-2" defer></script>
+    <script src="../assets/js/pharmacy-approval.js?v=20261229-2" defer></script>
 </body>
 </html>

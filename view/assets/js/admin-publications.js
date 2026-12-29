@@ -19,19 +19,6 @@ const motErreur = document.getElementById('mot-erreur');
 let publications = [];
 const ouvertes = new Set(); // publications dont les commentaires sont dépliés
 
-const sidebarToggle = document.getElementById('btn-sidebar-toggle');
-sidebarToggle.addEventListener('click', () => {
-    const collapsed = document.body.classList.toggle('sidebar-collapsed');
-    const label = collapsed ? 'Agrandir le menu' : 'Réduire le menu';
-    sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
-    sidebarToggle.setAttribute('aria-label', label);
-    sidebarToggle.title = label;
-    sidebarToggle.querySelector('.sidebar-toggle-label').textContent = label;
-    sidebarToggle.querySelector('.sidebar-toggle-icon').textContent = collapsed ? '›' : '‹';
-});
-
-
-
 function showError(text) {
     msg.textContent = text;
     msg.className = 'msg ko';

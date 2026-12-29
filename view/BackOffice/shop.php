@@ -23,12 +23,12 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
     <link rel="stylesheet" href="../assets/css/navigation.css?v=20261228-4">
     <link rel="stylesheet" href="../assets/css/liste.css?v=20261130-3">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
-    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261130-1">
+    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261229-3">
     <link rel="stylesheet" href="../assets/css/terrain.css?v=20261203-1">
     <link rel="stylesheet" href="../assets/css/ui-feedback.css?v=20261203-1">
     <link rel="stylesheet" href="../assets/css/admin-garden.css?v=20261203-1">
 </head>
-<body class="admin-dashboard" data-csrf="<?= $csrfToken ?>">
+<body class="admin-dashboard sidebar-collapsed" data-csrf="<?= $csrfToken ?>">
 <?php $activeAdminPage = 'shop'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>
 <main>
     <section class="card">
@@ -48,7 +48,7 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
 </main>
 <script src="../assets/js/profile-menu.js" defer></script>
 <script src="../assets/js/ui-feedback.js?v=20261203-1"></script>
-<script src="../assets/js/admin-common.js?v=20261203-1"></script>
+<script src="../assets/js/admin-common.js?v=20261229-2"></script>
 <script src="../assets/js/admin-shop.js"></script>
 </body>
 </html>

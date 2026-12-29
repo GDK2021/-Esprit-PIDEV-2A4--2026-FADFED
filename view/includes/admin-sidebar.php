@@ -25,14 +25,10 @@ try {
 <aside class="admin-sidebar" id="admin-sidebar" aria-label="Navigation du back-office">
     <div class="admin-sidebar-header">
         <a class="wordmark" href="liste.php" aria-label="FADFED, administration">FADFED<span>.</span></a>
-        <button type="button" class="sidebar-toggle" id="btn-sidebar-toggle" aria-controls="admin-sidebar" aria-expanded="true" aria-label="Réduire le menu" title="Réduire le menu">
-            <span class="sidebar-toggle-icon" aria-hidden="true">‹</span>
-            <span class="sidebar-toggle-label">Réduire le menu</span>
-        </button>
     </div>
     <p class="admin-sidebar-title">Administration</p>
     <nav class="admin-sidebar-links" aria-label="Fonctionnalités admin">
-        <a href="liste.php"<?= $activeAdminPage === 'users' ? ' aria-current="page"' : '' ?> aria-label="Gestion des utilisateurs" title="Gestion des utilisateurs">
+        <a href="liste.php"<?= $activeAdminPage === 'users' ? ' aria-current="page"' : '' ?> aria-label="Gestion des utilisateurs">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
                 <circle cx="9" cy="7" r="4"></circle>
@@ -41,7 +37,7 @@ try {
             </svg>
             <span class="sidebar-link-label">Gestion des utilisateurs</span>
         </a>
-        <a href="publications.php"<?= $activeAdminPage === 'publications' ? ' aria-current="page"' : '' ?> aria-label="Gestion des publications" title="Gestion des publications">
+        <a href="publications.php"<?= $activeAdminPage === 'publications' ? ' aria-current="page"' : '' ?> aria-label="Gestion des publications">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
                 <path d="M14 3v6h6"></path>
@@ -54,53 +50,50 @@ try {
             <span class="sidebar-badge" title="<?= $adminNbSignalees ?> élément(s) à vérifier"><?= $adminNbSignalees ?><span class="sidebar-badge-sr"> élément(s) à vérifier</span></span>
             <?php endif; ?>
         </a>
-        <a href="exercices.php"<?= $activeAdminPage === 'exercices' ? ' aria-current="page"' : '' ?> aria-label="Gestion exercices" title="Gestion exercices">
+        <a href="exercices.php"<?= $activeAdminPage === 'exercices' ? ' aria-current="page"' : '' ?> aria-label="Gestion exercices">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
             </svg>
             <span class="sidebar-link-label">Gestion exercices</span>
         </a>
-<<<<<<< HEAD
-        <a href="stats-exercices.php"<?= $activeAdminPage === 'stats-exercices' ? ' aria-current="page"' : '' ?> aria-label="Statistiques exercices" title="Statistiques exercices">
+        <a href="stats-exercices.php"<?= $activeAdminPage === 'stats-exercices' ? ' aria-current="page"' : '' ?> aria-label="Statistiques exercices">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 3v18h18"></path><path d="M7 15l4-4 3 3 5-6"></path>
             </svg>
             <span class="sidebar-link-label">Statistiques exercices</span>
         </a>
-=======
->>>>>>> origin/main
-        <a href="pharmacies.php"<?= $activeAdminPage === 'pharmacies' ? ' aria-current="page"' : '' ?> aria-label="Liste des pharmacies" title="Liste des pharmacies">
+        <a href="pharmacies.php"<?= $activeAdminPage === 'pharmacies' ? ' aria-current="page"' : '' ?> aria-label="Liste des pharmacies">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 10h18M5 10v10h14V10M4 10l2-6h12l2 6M9 14h6M9 20v-4h6v4"></path>
             </svg>
             <span class="sidebar-link-label">Liste des pharmacies</span>
         </a>
-        <a href="questionnaire.php"<?= $activeAdminPage === 'questionnaire' ? ' aria-current="page"' : '' ?> aria-label="Gestion du questionnaire" title="Gestion du questionnaire">
+        <a href="questionnaire.php"<?= $activeAdminPage === 'questionnaire' ? ' aria-current="page"' : '' ?> aria-label="Gestion du questionnaire">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 11l3 3L22 4"></path>
                 <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
             </svg>
             <span class="sidebar-link-label">Gestion du questionnaire</span>
         </a>
-        <a href="trees.php"<?= $activeAdminPage === 'trees' ? ' aria-current="page"' : '' ?> aria-label="Gestion des arbres" title="Gestion des arbres">
+        <a href="trees.php"<?= $activeAdminPage === 'trees' ? ' aria-current="page"' : '' ?> aria-label="Gestion des arbres">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 22v-6"></path>
                 <path d="M12 16c-4 0-7-2.6-7-6 0-2.2 1.5-4 3.4-4.6C9 3.6 10.3 2 12 2s3 1.600 3.600 3.400C17.500 6 19 7.800 19 10c0 3.400-3 6-7 6z"></path>
             </svg>
             <span class="sidebar-link-label">Gestion des arbres</span>
         </a>
-        <a href="maps.php"<?= $activeAdminPage === 'maps' ? ' aria-current="page"' : '' ?> aria-label="Gestion des maps" title="Gestion des maps">
+        <a href="maps.php"<?= $activeAdminPage === 'maps' ? ' aria-current="page"' : '' ?> aria-label="Gestion des maps">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"></path>
                 <path d="M9 4v14M15 6v14"></path>
             </svg>
             <span class="sidebar-link-label">Gestion des maps</span>
         </a>
-        <a href="shop.php"<?= $activeAdminPage === 'shop' ? ' aria-current="page"' : '' ?> aria-label="Boutique et récompenses" title="Boutique et récompenses">
+        <a href="shop.php"<?= $activeAdminPage === 'shop' ? ' aria-current="page"' : '' ?> aria-label="Boutique et récompenses">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h16l-1 13H5zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>
             <span class="sidebar-link-label">Boutique et récompenses</span>
         </a>
-        <a href="../frontOffice/index.php" aria-label="Voir le site" title="Voir le site">
+        <a href="../frontOffice/index.php" aria-label="Voir le site">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m3 10 9-7 9 7"></path>
                 <path d="M5 9v12h14V9"></path>
@@ -133,3 +126,5 @@ try {
         </div>
     </details>
 </aside>
+<div id="admin-sidebar-tooltip" class="admin-sidebar-tooltip" role="tooltip" hidden></div>
+<script src="../assets/js/admin-sidebar-tooltip.js?v=20261229-1" defer></script>

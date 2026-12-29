@@ -62,9 +62,27 @@ ALTER TABLE `map`
     DROP CONSTRAINT IF EXISTS chk_map_ligne,
     DROP CONSTRAINT IF EXISTS chk_map_colonne,
     DROP INDEX IF EXISTS uq_map_user_cell,
-    ADD CONSTRAINT uq_map_user_cell UNIQUE (id_user, id_map, ligne, colonne),
-    ADD CONSTRAINT FOREIGN KEY IF NOT EXISTS fk_map_garden (id_map)  REFERENCES garden_map (id_map)  ON DELETE CASCADE,
-    ADD CONSTRAINT FOREIGN KEY IF NOT EXISTS fk_map_type (id_type) REFERENCES tree_type (id_type) ON DELETE SET NULL;
+    ADD CONSTRAINT uq_map_user_cell UNIQUE (id_user, id_map, ligne, colonne);
+
+SET @garden_fk_sql = IF(
+    (SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS
+     WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'map' AND CONSTRAINT_NAME = 'fk_map_garden') = 0,
+    'ALTER TABLE `map` ADD CONSTRAINT fk_map_garden FOREIGN KEY (id_map) REFERENCES garden_map (id_map) ON DELETE CASCADE',
+    'SELECT 1'
+);
+PREPARE garden_fk_stmt FROM @garden_fk_sql;
+EXECUTE garden_fk_stmt;
+DEALLOCATE PREPARE garden_fk_stmt;
+
+SET @garden_fk_sql = IF(
+    (SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS
+     WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'map' AND CONSTRAINT_NAME = 'fk_map_type') = 0,
+    'ALTER TABLE `map` ADD CONSTRAINT fk_map_type FOREIGN KEY (id_type) REFERENCES tree_type (id_type) ON DELETE SET NULL',
+    'SELECT 1'
+);
+PREPARE garden_fk_stmt FROM @garden_fk_sql;
+EXECUTE garden_fk_stmt;
+DEALLOCATE PREPARE garden_fk_stmt;
 
 -- 4) Journal des plantations : source de vérité de la limite « 1 arbre / jour ».
 --    Une ligne n'est jamais supprimée quand l'arbre est retiré du jardin : retirer un arbre
@@ -84,6 +102,44 @@ CREATE TABLE IF NOT EXISTS plantation (
     CONSTRAINT fk_plantation_map  FOREIGN KEY (id_map)  REFERENCES garden_map (id_map)  ON DELETE SET NULL,
     CONSTRAINT fk_plantation_type FOREIGN KEY (id_type) REFERENCES tree_type (id_type)  ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Upgrade the journal table when it was created by the original garden migration.
+ALTER TABLE plantation
+    ADD COLUMN IF NOT EXISTS id_map INT NULL AFTER id_user,
+    ADD COLUMN IF NOT EXISTS id_type INT NULL AFTER id_map,
+    ADD COLUMN IF NOT EXISTS heure_plantation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
+UPDATE plantation p
+LEFT JOIN `map` m
+    ON m.id_user = p.id_user
+   AND m.ligne = p.ligne
+   AND m.colonne = p.colonne
+   AND m.date_plantation = p.date_plantation
+   AND m.arbre = p.arbre
+LEFT JOIN tree_type t ON t.code = p.arbre
+SET p.id_map = COALESCE(p.id_map, m.id_map),
+    p.id_type = COALESCE(p.id_type, t.id_type)
+WHERE p.id_map IS NULL OR p.id_type IS NULL;
+
+SET @garden_fk_sql = IF(
+    (SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS
+     WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'plantation' AND CONSTRAINT_NAME = 'fk_plantation_map') = 0,
+    'ALTER TABLE plantation ADD CONSTRAINT fk_plantation_map FOREIGN KEY (id_map) REFERENCES garden_map (id_map) ON DELETE SET NULL',
+    'SELECT 1'
+);
+PREPARE garden_fk_stmt FROM @garden_fk_sql;
+EXECUTE garden_fk_stmt;
+DEALLOCATE PREPARE garden_fk_stmt;
+
+SET @garden_fk_sql = IF(
+    (SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS
+     WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'plantation' AND CONSTRAINT_NAME = 'fk_plantation_type') = 0,
+    'ALTER TABLE plantation ADD CONSTRAINT fk_plantation_type FOREIGN KEY (id_type) REFERENCES tree_type (id_type) ON DELETE SET NULL',
+    'SELECT 1'
+);
+PREPARE garden_fk_stmt FROM @garden_fk_sql;
+EXECUTE garden_fk_stmt;
+DEALLOCATE PREPARE garden_fk_stmt;
 
 -- Reprise de l'existant : au plus un arbre par utilisateur et par jour (le premier planté)
 INSERT IGNORE INTO plantation (id_user, id_map, id_type, arbre, ligne, colonne, date_plantation)

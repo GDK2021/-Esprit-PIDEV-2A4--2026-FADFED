@@ -31,7 +31,7 @@ async function load() {
         const del = document.createElement('button');
         del.type = 'button';
         del.textContent = 'Supprimer';
-        del.onclick = () => remove(o.id);
+        del.onclick = () => remove(o.id, del);
         td.append(edit, del);
         tr.appendChild(td);
         tbody.appendChild(tr);
@@ -85,8 +85,11 @@ form.onsubmit = async (e) => {
     if (data.success) { resetForm(); load(); }
 };
 
-async function remove(id) {
-    if (!confirm('Supprimer cette option ?')) return;
+async function remove(id, button) {
+    const confirmed = await Ui.confirm('Supprimer cette option du questionnaire ?', {
+        anchor: button, title: 'Supprimer l’option', confirmLabel: 'Supprimer', danger: true
+    });
+    if (!confirmed) return;
     const body = new FormData();
     body.append('id', id);
     const res = await fetch(API + '?action=delete', { method: 'POST', body });

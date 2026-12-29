@@ -3,18 +3,6 @@ const pendingEmpty = document.getElementById("pending-empty");
 const approvalMessage = document.getElementById("approval-message");
 const pendingCount = document.getElementById("pending-count");
 const approvalTableWrap = document.querySelector(".pharmacy-approval-wrap");
-const sidebarToggle = document.getElementById("btn-sidebar-toggle");
-
-sidebarToggle.addEventListener("click", () => {
-    const collapsed = document.body.classList.toggle("sidebar-collapsed");
-    const label = collapsed ? "Agrandir le menu" : "Réduire le menu";
-    sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
-    sidebarToggle.setAttribute("aria-label", label);
-    sidebarToggle.title = label;
-    sidebarToggle.querySelector(".sidebar-toggle-label").textContent = label;
-    sidebarToggle.querySelector(".sidebar-toggle-icon").textContent = collapsed ? "›" : "‹";
-});
-
 async function requestJson(action, options = {}) {
     const response = await fetch(`../../control/pharmacyControl.php?action=${action}`, {
         credentials: "same-origin",

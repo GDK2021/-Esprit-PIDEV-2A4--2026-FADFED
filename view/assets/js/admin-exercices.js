@@ -28,18 +28,6 @@ const msgDlgCategorie = document.getElementById('msg-dlg-categorie');
 let exercices = [];
 let categories = [];
 
-const sidebarToggle = document.getElementById('btn-sidebar-toggle');
-sidebarToggle.addEventListener('click', () => {
-    const collapsed = document.body.classList.toggle('sidebar-collapsed');
-    const label = collapsed ? 'Agrandir le menu' : 'Réduire le menu';
-    sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
-    sidebarToggle.setAttribute('aria-label', label);
-    sidebarToggle.title = label;
-    sidebarToggle.querySelector('.sidebar-toggle-label').textContent = label;
-    sidebarToggle.querySelector('.sidebar-toggle-icon').textContent = collapsed ? '›' : '‹';
-});
-
-
 function el(tag, className, text) {
     const element = document.createElement(tag);
     if (className) element.className = className;
@@ -264,7 +252,10 @@ formExercice.addEventListener('submit', async e => {
 });
 
 async function supprimerExercice(ex, btn) {
-    if (!confirm(`Supprimer l’exercice « ${ex.titre_exercice} » ?`)) return;
+    const confirmed = await Ui.confirm(`Supprimer l’exercice « ${ex.titre_exercice} » ?`, {
+        anchor: btn, title: 'Supprimer l’exercice', confirmLabel: 'Supprimer', danger: true
+    });
+    if (!confirmed) return;
     btn.disabled = true;
     const data = new FormData();
     data.append('id_exercice', String(ex.id_exercice));
@@ -350,7 +341,10 @@ formCategorie.addEventListener('submit', async e => {
 });
 
 async function supprimerCategorie(c, btn) {
-    if (!confirm(`Supprimer la catégorie « ${c.nom_categorie} » ?`)) return;
+    const confirmed = await Ui.confirm(`Supprimer la catégorie « ${c.nom_categorie} » ?`, {
+        anchor: btn, title: 'Supprimer la catégorie', confirmLabel: 'Supprimer', danger: true
+    });
+    if (!confirmed) return;
     btn.disabled = true;
     const data = new FormData();
     data.append('id_categorie', String(c.id_categorie));

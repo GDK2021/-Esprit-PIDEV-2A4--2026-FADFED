@@ -23,10 +23,11 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
     <link rel="stylesheet" href="../assets/css/navigation.css?v=20261228-4">
     <link rel="stylesheet" href="../assets/css/liste.css?v=20261130-3">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
-    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261130-1">
+    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261229-3">
     <link rel="stylesheet" href="../assets/css/admin-exercices.css?v=20261204-1">
+    <link rel="stylesheet" href="../assets/css/ui-feedback.css?v=20261203-1">
 </head>
-<body class="admin-dashboard">
+<body class="admin-dashboard sidebar-collapsed">
 <?php $activeAdminPage = 'exercices'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>
 <main id="admin-ex" data-csrf="<?= $csrfToken ?>">
 
@@ -204,6 +205,7 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
 
 <script src="../assets/js/profile-menu.js" defer></script>
 <script src="../assets/js/controle-exercices.js?v=20261204-1"></script>
-<script src="../assets/js/admin-exercices.js?v=20261204-1"></script>
+<script src="../assets/js/ui-feedback.js?v=20261203-1"></script>
+<script src="../assets/js/admin-exercices.js?v=20261229-3"></script>
 </body>
 </html>

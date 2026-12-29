@@ -19,11 +19,11 @@ if ($authenticatedUser['role'] !== 'admin') {
     <link rel="stylesheet" href="../assets/css/navigation.css?v=20261228-4">
     <link rel="stylesheet" href="../assets/css/liste.css">
     <link rel="stylesheet" href="../assets/css/profile.css">
-    <link rel="stylesheet" href="../assets/css/backoffice.css">
+    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261229-3">
     <link rel="stylesheet" href="../assets/css/stats-exercices.css">
     <script src="../assets/js/stats-exercices.js" defer></script>
 </head>
-<body class="admin-dashboard">
+<body class="admin-dashboard sidebar-collapsed">
 <?php $activeAdminPage = 'stats-exercices'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>
 <main id="stats-exercices-page">
     <section class="stats-header">

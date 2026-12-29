@@ -23,12 +23,12 @@ $csrfToken = app_csrf_token();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestion des utilisateurs</title>
     <link rel="stylesheet" href="../assets/css/navigation.css?v=20261228-4">
-    <link rel="stylesheet" href="../assets/css/liste.css?v=20261228-1">
+    <link rel="stylesheet" href="../assets/css/liste.css?v=20261229-2">
     <link rel="stylesheet" href="../assets/css/profile.css?v=20261129-2">
-    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261201-1">
+    <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261229-3">
     <link rel="stylesheet" href="../assets/css/theme.css?v=20261223-3">
 </head>
-<body class="admin-dashboard">
+<body class="admin-dashboard sidebar-collapsed">
 
 <?php $activeAdminPage = 'users'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>
 
@@ -268,6 +268,6 @@ $csrfToken = app_csrf_token();
 </dialog>
 <script src="../assets/js/profile-menu.js?v=20261223-3" defer></script>
 <script src="../assets/js/action-confirm.js?v=20261206-1"></script>
-<script src="../assets/js/liste.js?v=20261228-1"></script>
+<script src="../assets/js/liste.js?v=20261229-4"></script>
 </body>
 </html>

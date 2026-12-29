@@ -398,19 +398,91 @@ function controlDeleteUser(): never
         jsonResponse(403, false, 'Tu ne peux pas supprimer ton propre compte.');
     }
 
+    $db = getPDO();
+    $photoProfil = null;
     try {
-        $statement = getPDO()->prepare('DELETE FROM user WHERE id_user = :id');
-        $statement->execute([':id' => $id]);
-        if ($statement->rowCount() === 0) {
+        $db->beginTransaction();
+        $userStatement = $db->prepare('SELECT role, photo_profil FROM user WHERE id_user = :id FOR UPDATE');
+        $userStatement->execute([':id' => $id]);
+        $user = $userStatement->fetch();
+        if ($user === false) {
+            $db->rollBack();
             jsonResponse(404, false, "Aucun utilisateur avec l'ID $id.");
         }
-        jsonResponse(200, true, "Utilisateur n°$id supprimé.");
+        $photoProfil = $user['photo_profil'];
+
+        $pharmacyStatement = $db->prepare('SELECT id_pharmacie FROM pharmacie WHERE proprietaire_id = :id');
+        $pharmacyStatement->execute([':id' => $id]);
+        $pharmacyIds = array_map('intval', $pharmacyStatement->fetchAll(PDO::FETCH_COLUMN));
+
+        if ($pharmacyIds !== []) {
+            $pharmacyPlaceholders = implode(',', array_fill(0, count($pharmacyIds), '?'));
+            $reservationStatement = $db->prepare(
+                'SELECT id_reservation FROM reservation_ligne
+                 WHERE id_pharmacie IN (' . $pharmacyPlaceholders . ')
+                 UNION
+                 SELECT id_reservation FROM reservation_pharmacie
+                 WHERE id_pharmacie IN (' . $pharmacyPlaceholders . ')'
+            );
+            $reservationStatement->execute(array_merge($pharmacyIds, $pharmacyIds));
+            $reservationIds = array_map('intval', $reservationStatement->fetchAll(PDO::FETCH_COLUMN));
+
+            $db->prepare(
+                'DELETE FROM reservation_pharmacie WHERE id_pharmacie IN (' . $pharmacyPlaceholders . ')'
+            )->execute($pharmacyIds);
+            $db->prepare(
+                'DELETE FROM reservation_ligne WHERE id_pharmacie IN (' . $pharmacyPlaceholders . ')'
+            )->execute($pharmacyIds);
+
+            if ($reservationIds !== []) {
+                $reservationPlaceholders = implode(',', array_fill(0, count($reservationIds), '?'));
+                $db->prepare(
+                    'DELETE r FROM reservation r
+                     WHERE r.id_reservation IN (' . $reservationPlaceholders . ')
+                       AND NOT EXISTS (
+                           SELECT 1 FROM reservation_ligne rl
+                           WHERE rl.id_reservation = r.id_reservation
+                       )'
+                )->execute($reservationIds);
+            }
+        }
+
+        if ($user['role'] === 'pro') {
+            $db->prepare('DELETE FROM exercice WHERE id_auteur = :id')->execute([':id' => $id]);
+        }
+
+        $db->prepare(
+            "DELETE FROM questionnaire WHERE generated_by = 'ai' AND owner_user_id = :id"
+        )->execute([':id' => $id]);
+
+        $statement = $db->prepare('DELETE FROM user WHERE id_user = :id');
+        $statement->execute([':id' => $id]);
+        if ($statement->rowCount() === 0) {
+            $db->rollBack();
+            jsonResponse(404, false, "Aucun utilisateur avec l'ID $id.");
+        }
+        $db->commit();
     } catch (PDOException $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
         if ($e->getCode() === '23000') {
             jsonResponse(409, false, "Suppression impossible : cet utilisateur est lié à d'autres données.");
         }
         serverError($e, 'Erreur serveur lors de la suppression.');
     }
+
+    $message = "Utilisateur n°$id supprimé.";
+    if (is_string($photoProfil)
+        && preg_match('~^assets/uploads/profiles/profile_\d+_[a-f0-9]{32}\.(?:jpg|png|webp)$~', $photoProfil)) {
+        $photoPath = __DIR__ . '/../view/' . $photoProfil;
+        if (is_file($photoPath) && !unlink($photoPath)) {
+            error_log('Unable to remove the deleted user profile image: ' . $photoPath);
+            $message .= ' La photo de profil n’a pas pu être supprimée.';
+        }
+    }
+
+    jsonResponse(200, true, $message);
 }
 
 function controlUpdateUser(): never

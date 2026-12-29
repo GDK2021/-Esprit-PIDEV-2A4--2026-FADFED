@@ -64,6 +64,9 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .admin-sidebar-links a {
@@ -76,6 +79,26 @@
     font-size: .9rem;
     font-weight: 600;
     text-decoration: none;
+}
+
+.admin-sidebar-tooltip {
+    position: fixed;
+    z-index: 20;
+    max-width: calc(100vw - 90px);
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--white);
+    font-size: .82rem;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .18);
+}
+
+.admin-sidebar-tooltip[hidden] {
+    display: none;
 }
 
 .admin-sidebar-links svg {
@@ -100,6 +123,7 @@
 }
 
 .admin-sidebar .profile-menu {
+    flex: 0 0 auto;
     width: 100%;
     margin-top: auto;
 }
@@ -166,7 +190,14 @@ body.admin-dashboard main {
     padding: 6px;
 }
 
+.sidebar-collapsed .admin-sidebar-links {
+    align-items: center;
+}
+
 .sidebar-collapsed .admin-sidebar-links a {
+    width: 100%;
+    max-width: 48px;
+    min-height: 48px;
     justify-content: center;
     padding: 12px 0;
 }
@@ -175,6 +206,11 @@ body.admin-dashboard main {
     width: 48px;
     justify-content: center;
     padding: 4px;
+}
+
+.sidebar-collapsed .admin-sidebar .profile-menu {
+    display: flex;
+    justify-content: center;
 }
 
 .sidebar-collapsed .admin-sidebar .profile-menu-dropdown {
@@ -277,4 +313,16 @@ body.admin-dashboard main {
     height: 18px;
     padding: 0 4px;
     font-size: .68rem;
+}
+
+@media (max-width: 560px) {
+    .pharmacy-admin-dashboard.sidebar-collapsed .admin-sidebar-links {
+        flex: 1;
+        width: auto;
+        justify-content: center;
+    }
+
+    .pharmacy-admin-dashboard.sidebar-collapsed .admin-sidebar-links a {
+        width: auto;
+    }
 }

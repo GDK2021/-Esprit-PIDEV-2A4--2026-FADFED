@@ -1,19 +1,6 @@
 // Outils communs du back-office jardin (arbres + maps)
 const ADMIN_API = '../../control/adminGardenControl.php';
 
-const sidebarToggle = document.getElementById('btn-sidebar-toggle');
-if (sidebarToggle) {
-    sidebarToggle.addEventListener('click', () => {
-        const collapsed = document.body.classList.toggle('sidebar-collapsed');
-        const label = collapsed ? 'Agrandir le menu' : 'Réduire le menu';
-        sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
-        sidebarToggle.setAttribute('aria-label', label);
-        sidebarToggle.title = label;
-        sidebarToggle.querySelector('.sidebar-toggle-label').textContent = label;
-        sidebarToggle.querySelector('.sidebar-toggle-icon').textContent = collapsed ? '›' : '‹';
-    });
-}
-
 function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;

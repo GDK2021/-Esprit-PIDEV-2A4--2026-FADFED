@@ -27,6 +27,7 @@
             'wellbeing' => '<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
             'shop' => '<path d="M5 8h14l-1 13H6L5 8zM9 8V6a3 3 0 0 1 6 0v2"/>',
             'exercise' => '<path d="M6 7v10M4 9v6M18 7v10M20 9v6M6 12h12"/>',
+            'recommendations' => '<path d="m12 3 2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3L12 3z"/>',
             'appointment' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5 2 2 4-4"/>',
             'patients' => '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
             'admin' => '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/>',
@@ -51,6 +52,7 @@
                 ['href' => '../frontOffice/bienetre.php', 'label' => 'Mon bien-être', 'icon' => 'wellbeing'],
                 ['href' => '../frontOffice/boutique.php', 'label' => 'Boutique', 'icon' => 'shop'],
                 ['href' => '../frontOffice/exercices.php', 'label' => 'Exercices', 'icon' => 'exercise'],
+                ['href' => '../frontOffice/recommandations.php', 'label' => 'Mes recommandations', 'icon' => 'recommendations'],
             ]);
             if ($authenticatedUser['role'] === 'patient') {
                 $navigationItems[] = ['href' => '../frontOffice/rendezVous.php', 'label' => 'Prendre rendez-vous', 'icon' => 'appointment'];

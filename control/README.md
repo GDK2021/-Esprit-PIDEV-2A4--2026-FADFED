@@ -36,6 +36,28 @@ C:\xampp\mysql\bin\mysql.exe -u root web_app < .\control\migrations\add_photo_pr
 
 Les photos acceptées sont JPEG, PNG et WebP, jusqu’à 2 Mo.
 
+## Donnees de demonstration
+
+Pre-requis : le schema principal et les migrations des modules doivent deja etre appliques.
+Pour remplir les principaux ecrans avec des profils et activites fictifs, executez depuis la racine du projet :
+
+```powershell
+C:\xampp\mysql\bin\mysql.exe -u root web_app < .\control\seed_demo_data.sql
+```
+
+Le seed est relancable sans modifier les donnees existantes. Il ajoute des comptes `demo_*`, des rendez-vous,
+publications, stocks de pharmacie et historiques de bien-etre/jardin/boutique. Les adresses e-mail utilisent le domaine
+reserve `.test`; les numeros sont non joignables. Ces comptes et donnees sont destines uniquement aux bases locales
+ou de demonstration, jamais a une base de production.
+
+Identifiants de connexion des comptes de demonstration :
+
+- Admin : `demo_admin`
+- Professionnel : `demo_pro`
+- Patients : `demo_patient_01`, `demo_patient_02`, `demo_patient_03`
+- Pharmaciens : `demo_pharmacien_01`, `demo_pharmacien_02`
+- Mot de passe commun : `Demo-FADFED-2026!`
+
 ## Conseiller IA pour les pharmaciens
 
 Le conseiller utilise l’API Gemini `generateContent`. Configurez `GEMINI_API_KEY` dans l’environnement du serveur Apache (par exemple dans la configuration Apache locale, jamais dans le dépôt ni dans le navigateur). `GEMINI_MODEL` est facultatif ; le modèle par défaut est `gemini-3.6-flash`. Après modification de la configuration Apache, redémarrez Apache. L’extension PHP cURL doit être activée.
@@ -45,8 +67,9 @@ Le conseiller utilise l’API Gemini `generateContent`. Configurez `GEMINI_API_K
 L’assistant fournit des indications de gestion de stock uniquement ; il ne doit pas être utilisé pour un avis médical. Les réservations ne sont pas des ventes.
 ## Jardin v2 (suivi → 1 arbre / jour, maps et arbres administrables)
 
-**Installation d'une base existante** : `mysql -u root web_app < control/migrations/add_garden_v2.sql` (une seule fois,
-après `add_garden_tables.sql`). Nouvelle base : `control/shema.sql` contient déjà tout.
+**Installation d'une base existante** : `mysql -u root web_app < control/migrations/add_garden_v2.sql` après
+`add_garden_tables.sql`. Cette migration peut aussi être relancée pour mettre à niveau l'ancien journal `plantation`.
+Nouvelle base : `control/shema.sql` contient déjà tout.
 
 | Table | Rôle |
 |---|---|

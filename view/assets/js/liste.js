@@ -12,33 +12,11 @@ const msgAjout  = document.getElementById('msg-ajout');
 const titreFormulaire = document.getElementById('titre-ajout');
 const champMotDePasse = document.getElementById('field-mdp');
 const boutonSoumission = document.getElementById('btn-ajout');
-const sidebarToggle = document.getElementById('btn-sidebar-toggle');
-const sidebarToggleIcon = sidebarToggle.querySelector('.sidebar-toggle-icon');
-const sidebarToggleLabel = sidebarToggle.querySelector('.sidebar-toggle-label');
 const advancedFilters = document.getElementById('filtres-avances');
 const filterToggle = document.getElementById('btn-toggle-filtres');
 
-if (window.matchMedia('(max-width: 560px)').matches) {
-    document.body.classList.add('sidebar-collapsed');
-    sidebarToggle.setAttribute('aria-expanded', 'false');
-    sidebarToggle.setAttribute('aria-label', 'Agrandir le menu');
-    sidebarToggle.title = 'Agrandir le menu';
-    sidebarToggleLabel.textContent = 'Agrandir le menu';
-    sidebarToggleIcon.textContent = '›';
-}
-
 let users = [];
 let editingUserId = null;
-
-sidebarToggle.addEventListener('click', () => {
-    const collapsed = document.body.classList.toggle('sidebar-collapsed');
-    const label = collapsed ? 'Agrandir le menu' : 'Réduire le menu';
-    sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
-    sidebarToggle.setAttribute('aria-label', label);
-    sidebarToggle.title = label;
-    sidebarToggleLabel.textContent = label;
-    sidebarToggleIcon.textContent = collapsed ? '›' : '‹';
-});
 
 // ---------- utilitaires ----------
 function showMessage(el, text, ok) {
@@ -84,6 +62,12 @@ async function parseJson(res) {
 
 // ---------- affichage ----------
 const COLS = ['id_user','nom','prenom','age','genre','bloodtype','role','email','pseudo','login','num_telephone','date_inscription'];
+const ROLE_BADGE_CLASSES = {
+    patient: 'role-patient',
+    pro: 'role-pro',
+    pharmacien: 'role-pharmacien',
+    admin: 'role-admin'
+};
 const COLUMN_LABELS = [...document.querySelectorAll('.wrap thead th')].map(th => th.textContent.trim());
 
 function normalizeFilterValue(value) {
@@ -124,9 +108,9 @@ function render() {
         for (const c of COLS) {
             const td = document.createElement('td');
             td.dataset.label = COLUMN_LABELS[tr.children.length] ?? c;
-            if (c === 'role' && u[c] === 'pharmacien') {
+            if (c === 'role') {
                 const badge = document.createElement('span');
-                badge.className = 'role-badge role-pharmacien';
+                badge.className = `role-badge ${ROLE_BADGE_CLASSES[u[c]] || 'role-unknown'}`;
                 badge.textContent = u[c];
                 td.appendChild(badge);
             } else {
@@ -217,7 +201,12 @@ document.getElementById('btn-reset').addEventListener('click', () => {
 
 // ---------- suppression ----------
 async function supprimer(u, btn) {
-    if (!await window.confirmAction(`Supprimer définitivement ${u.prenom} ${u.nom} (ID ${u.id_user}) ?`, {
+    const consequences = u.role === 'pharmacien'
+        ? ' Sa pharmacie, son stock, ses arrivages et les lignes de réservation associées seront aussi supprimés.'
+        : u.role === 'pro'
+            ? ' Ses rendez-vous, ses exercices créés et les séances liées à ces exercices seront aussi supprimés.'
+            : ' Toutes ses données associées seront aussi supprimées.';
+    if (!await window.confirmAction(`Supprimer définitivement ${u.prenom} ${u.nom} (ID ${u.id_user}) ?${consequences}`, {
         title: "Supprimer l’utilisateur",
         confirmLabel: "Supprimer",
         danger: true

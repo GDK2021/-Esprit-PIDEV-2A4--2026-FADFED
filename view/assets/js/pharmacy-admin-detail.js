@@ -1,20 +1,9 @@
 const detailMessage = document.getElementById("pharmacy-detail-message");
 const pharmacyDetail = document.getElementById("pharmacy-detail");
 const actionMessage = document.getElementById("pharmacy-action-message");
-const sidebarToggle = document.getElementById("btn-sidebar-toggle");
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 const pharmacyId = new URLSearchParams(window.location.search).get("id_pharmacie");
 let fieldErrorSequence = 0;
-
-sidebarToggle.addEventListener("click", () => {
-    const collapsed = document.body.classList.toggle("sidebar-collapsed");
-    const label = collapsed ? "Agrandir le menu" : "Réduire le menu";
-    sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
-    sidebarToggle.setAttribute("aria-label", label);
-    sidebarToggle.title = label;
-    sidebarToggle.querySelector(".sidebar-toggle-label").textContent = label;
-    sidebarToggle.querySelector(".sidebar-toggle-icon").textContent = collapsed ? "›" : "‹";
-});
 
 function displayDate(value) {
     const date = new Date(String(value ?? "").replace(" ", "T"));
