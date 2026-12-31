@@ -105,7 +105,7 @@ class ExerciceController
             $errors[] = 'Le titre doit contenir entre 3 et 100 caractères.';
         }
         if (!ctype_digit($categorie) || (int) $categorie < 1) {
-            $errors[] = 'Choisissez une catégorie.';
+            $errors[] = 'Choisis une catégorie.';
         } elseif ($this->categories->findCategorie((int) $categorie) === null) {
             $errors[] = "Cette catégorie n'existe pas.";
         }
@@ -182,7 +182,7 @@ class ExerciceController
             return $this->fail(404, 'Exercice introuvable.');
         }
         if (!$this->peutGerer($user, $existant->getIdAuteur())) {
-            return $this->fail(403, 'Vous ne pouvez modifier que vos propres exercices.');
+            return $this->fail(403, 'Tu ne peux modifier que tes propres exercices.');
         }
 
         $statement = $this->db->prepare(
@@ -215,13 +215,13 @@ class ExerciceController
             return $this->fail(404, 'Exercice introuvable.');
         }
         if (!$this->peutGerer($user, $existant->getIdAuteur())) {
-            return $this->fail(403, 'Vous ne pouvez supprimer que vos propres exercices.');
+            return $this->fail(403, 'Tu ne peux supprimer que tes propres exercices.');
         }
         $count = $this->db->prepare('SELECT COUNT(*) FROM seance_realisee WHERE id_exercice = :id');
         $count->execute([':id' => $existant->getIdExercice()]);
         $nb = (int) $count->fetchColumn();
         if ($nb > 0) {
-            return $this->fail(409, "Cet exercice a déjà été réalisé {$nb} fois : désactivez-le plutôt que de le supprimer.");
+            return $this->fail(409, "Cet exercice a déjà été réalisé {$nb} fois : désactive-le plutôt que de le supprimer.");
         }
 
         $statement = $this->db->prepare('DELETE FROM exercice WHERE id_exercice = :id');
@@ -238,7 +238,7 @@ class ExerciceController
             return $this->fail(422, 'Exercice invalide.');
         }
         if (!$this->stressValide($avantRaw)) {
-            return $this->fail(422, 'Indiquez votre niveau de stress avant la séance (1 à 10).');
+            return $this->fail(422, 'Indique ton niveau de stress avant la séance (1 à 10).');
         }
 
         $exercice = $this->findExercice((int) $idRaw);
@@ -276,7 +276,7 @@ class ExerciceController
     {
         $seance = $this->seanceEnCours($user);
         if ($seance === null) {
-            return $this->fail(409, "Aucune séance en cours. Lancez un exercice d'abord.");
+            return $this->fail(409, "Aucune séance en cours. Lance un exercice d'abord.");
         }
 
         $reste = $this->tempsRestant($seance);
@@ -291,10 +291,10 @@ class ExerciceController
 
         $errors = [];
         if (!$this->stressValide($apresRaw)) {
-            $errors[] = 'Indiquez votre niveau de stress après la séance (1 à 10).';
+            $errors[] = 'Indique ton niveau de stress après la séance (1 à 10).';
         }
         if (!in_array($ressenti, self::RESSENTIS, true)) {
-            $errors[] = 'Choisissez comment vous vous sentez.';
+            $errors[] = 'Choisis comment tu te sens.';
         }
         if (!preg_match('/^.{0,500}$/su', $commentaire)) {
             $errors[] = 'Le commentaire ne doit pas dépasser 500 caractères.';
@@ -496,7 +496,7 @@ function dispatchExerciceControl(): void
 {
     $user = current_authenticated_user();
     if ($user === null) {
-        exerciceFail(401, 'Connectez-vous pour accéder aux exercices.');
+        exerciceFail(401, 'Connecte-toi pour accéder aux exercices.');
     }
 
     $action = $_GET['action'] ?? '';
@@ -510,7 +510,7 @@ function dispatchExerciceControl(): void
             exerciceFail(405, 'Méthode non autorisée.');
         }
         if (!app_csrf_token_is_valid($_POST['csrf_token'] ?? null)) {
-            exerciceFail(403, 'Votre session a expiré. Rechargez la page.');
+            exerciceFail(403, 'Ta session a expiré. Recharge la page.');
         }
     }
 
@@ -545,7 +545,7 @@ function dispatchExerciceControl(): void
         }
     } catch (PDOException $e) {
         error_log($e->getMessage());
-        exerciceFail(500, DEBUG ? 'Erreur serveur [' . $e->getMessage() . ']' : 'Erreur serveur, réessayez plus tard.');
+        exerciceFail(500, DEBUG ? 'Erreur serveur [' . $e->getMessage() . ']' : 'Erreur serveur, réessaie plus tard.');
     }
 }
 

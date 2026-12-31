@@ -13,7 +13,7 @@ ob_start();
     <header class="profile-heading">
         <p class="profile-eyebrow">Mon espace</p>
         <h1>Mon profil</h1>
-        <p>Consultez et mettez à jour les informations de votre compte.</p>
+        <p>Consulte et mets à jour les informations de ton compte.</p>
     </header>
 
     <p id="profile-message" class="profile-message" role="status" aria-live="polite" hidden></p>

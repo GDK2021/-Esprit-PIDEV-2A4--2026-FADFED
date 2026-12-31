@@ -35,7 +35,7 @@ ob_start();
     <header class="rv-heading">
         <p class="rv-eyebrow"><?= $isPro ? 'Espace professionnel' : 'Mon dossier' ?></p>
         <h1>Fiche de consultation</h1>
-        <p><?= $isPro ? 'Complétez la fiche avec les informations de la consultation.' : 'Consultez les informations rédigées par votre professionnel.' ?></p>
+        <p><?= $isPro ? 'Complète la fiche avec les informations de la consultation.' : 'Consulte les informations rédigées par ton professionnel.' ?></p>
     </header>
     <p id="fiche-message" class="rv-message" role="status" aria-live="polite" hidden></p>
     <div id="fiche-rv-info" class="rv-card rv-info">Chargement du rendez-vous…</div>

@@ -240,7 +240,7 @@ function beginTimer(state) {
     fillSteps(stepsTimer, state.exercice.etapes);
     prepareAudio(state.exercice.url_audio);
     doneBtn.disabled = true;
-    hint.textContent = "Respirez, suivez les étapes. Le bouton s’activera à la fin du minuteur.";
+    hint.textContent = "Respire, suis les étapes. Le bouton s’activera à la fin du minuteur.";
     showStep("timer");
     tick();
     timer = setInterval(tick, 250);
@@ -256,7 +256,7 @@ function tick() {
         clearInterval(timer);
         timer = null;
         doneBtn.disabled = false;
-        hint.textContent = "Temps écoulé. Vous pouvez terminer la série.";
+        hint.textContent = "Temps écoulé. Tu peux terminer la série.";
     }
 }
 
@@ -268,7 +268,7 @@ doneBtn.addEventListener("click", () => {
 });
 
 cancelBtn.addEventListener("click", async () => {
-    const confirmed = await Ui.confirm("Votre progression ne sera pas enregistrée. Voulez-vous vraiment abandonner ?", {
+    const confirmed = await Ui.confirm("Ta progression ne sera pas enregistrée. Veux-tu vraiment abandonner ?", {
         anchor: cancelBtn,
         title: "Abandonner la séance ?",
         confirmLabel: "Abandonner",
@@ -297,7 +297,7 @@ finishForm.addEventListener("submit", async (event) => {
         seanceAudio.pause();
         panel.hidden = true;
         const diff = json.stress_avant - json.stress_apres;
-        const detail = diff > 0 ? ` Votre stress a baissé de ${diff} point${diff > 1 ? "s" : ""}.` : "";
+        const detail = diff > 0 ? ` Ton stress a baissé de ${diff} point${diff > 1 ? "s" : ""}.` : "";
         showMessage(json.message + detail, true);
         await Promise.all([loadExercices(), loadSeances()]);
     } catch (error) {

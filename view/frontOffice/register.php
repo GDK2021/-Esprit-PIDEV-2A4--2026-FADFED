@@ -19,7 +19,7 @@ start_app_session();
         <section class="registration-card" aria-labelledby="registration-title">
             <p class="registration-eyebrow">Bienvenue chez FADFED</p>
             <h1 id="registration-title">Créer mon compte</h1>
-            <p class="registration-intro">Renseignez vos informations pour rejoindre notre communauté.</p>
+            <p class="registration-intro">Renseigne tes informations pour rejoindre notre communauté.</p>
 
             <p id="registration-message" class="registration-message" role="status" aria-live="polite" hidden></p>
 
@@ -131,6 +131,7 @@ start_app_session();
             <p class="registration-login">Déjà inscrit ? <a href="login.php">Se connecter</a></p>
         </section>
     </main>
-    <script src="../assets/js/register.js?v=20261229-1"></script>
+    <script src="../assets/js/register.js?v=20261230-1"></script>
+    <script src="../assets/js/register-steps.js?v=1"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@ form.addEventListener("submit", function (event) {
     const mdp = document.getElementById("mdp").value;
 
     if (login === "" || mdp === "") {
-        showError("Veuillez saisir votre identifiant et votre mot de passe.");
+        showError("Saisis ton identifiant et ton mot de passe.");
         return;
     }
 
@@ -32,5 +32,5 @@ form.addEventListener("submit", function (event) {
                 showError(data.message || "Identifiant ou mot de passe incorrect.");
             }
         })
-        .catch(() => showError("Une erreur est survenue. Veuillez réessayer."));
+        .catch(() => showError("Une erreur est survenue. Réessaie."));
 });

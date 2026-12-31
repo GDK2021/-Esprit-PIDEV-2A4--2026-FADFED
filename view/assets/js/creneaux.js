@@ -11,7 +11,7 @@
 
     async function charger() {
         const numero = ++demande;
-        vider('-- Choisissez un professionnel et un jour --');
+        vider('-- Choisis un professionnel et un jour --');
         if (!pro.value || !jour.value) return;
         try {
             const params = new URLSearchParams({ action: 'creneaux', id_pro: pro.value, jour: jour.value });
@@ -19,7 +19,7 @@
             const data = await reponse.json();
             if (numero !== demande) return;
             if (!data.success) throw new Error(data.message);
-            vider(data.creneaux.length ? '-- Choisissez une heure --' : 'Aucun créneau ce jour');
+            vider(data.creneaux.length ? '-- Choisis une heure --' : 'Aucun créneau ce jour');
             data.creneaux.forEach(h => slot.add(new Option(h, `${jour.value}T${h}`)));
         } catch (error) {
             vider('Impossible de charger les créneaux');

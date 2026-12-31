@@ -26,7 +26,7 @@ if ($authenticatedUser['role'] !== 'admin') {
     <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261229-3">
     <link rel="stylesheet" href="../assets/css/ui-feedback.css?v=20261203-1">
 </head>
-<body class="admin-dashboard sidebar-collapsed">
+<body class="admin-dashboard">
 <?php $activeAdminPage = 'questionnaire'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>
 <main>
     <section class="card">

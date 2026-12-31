@@ -24,7 +24,7 @@ if ($authenticatedUser['role'] !== 'admin') {
     <link rel="stylesheet" href="../assets/css/pharmacy.css?v=20261208-1">
     <link rel="stylesheet" href="../assets/css/theme.css?v=20261223-3">
 </head>
-<body class="admin-dashboard sidebar-collapsed pharmacy-admin-dashboard">
+<body class="admin-dashboard pharmacy-admin-dashboard">
 <?php $activeAdminPage = 'pharmacies'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>
 <main class="pharmacy-admin-main">
     <section class="card pharmacy-admin-card pharmacy-detail-card">

@@ -16,7 +16,7 @@ ob_start();
     <input type="hidden" id="shop-csrf" value="<?= $csrfToken ?>">
     <div class="garden-card coin-banner">
         <span class="coin">🪙</span>
-        <p>Votre solde<br><strong id="shop-balance">…</strong> pièces</p>
+        <p>Ton solde<br><strong id="shop-balance">…</strong> pièces</p>
         <a class="garden-button" href="suivi.php">Gagner des pièces</a>
     </div>
     <h2>Arbres</h2>

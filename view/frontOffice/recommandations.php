@@ -13,12 +13,12 @@ ob_start();
     <header class="garden-heading">
         <p class="garden-eyebrow">Mon espace</p>
         <h1>Mes recommandations</h1>
-        <p>Indiquez votre niveau de stress pour obtenir des suggestions à partir de vos séances précédentes.</p>
+        <p>Indique ton niveau de stress pour obtenir des suggestions à partir de tes séances précédentes.</p>
     </header>
     <section class="garden-card recommandations-form-card">
         <form id="recommandations-form">
             <div class="garden-field">
-                <label for="reco-stress">Votre niveau de stress actuel : <strong id="reco-stress-value">5</strong> / 10</label>
+                <label for="reco-stress">Ton niveau de stress actuel : <strong id="reco-stress-value">5</strong> / 10</label>
                 <input id="reco-stress" type="range" min="1" max="10" step="1" value="5">
             </div>
             <button type="submit" class="garden-button" id="reco-submit">Voir mes recommandations</button>

@@ -13,7 +13,7 @@ ob_start();
     <header class="garden-heading">
         <p class="garden-eyebrow">Mon espace</p>
         <h1>Mon jardin</h1>
-        <p>Chaque jour, prenez soin de vous : un suivi complété vous offre un arbre à planter.</p>
+        <p>Chaque jour, prends soin de toi : un suivi complété t’offre un arbre à planter.</p>
     </header>
 
     <input type="hidden" id="garden-csrf" value="<?= $csrfToken ?>">
@@ -35,7 +35,7 @@ ob_start();
         <aside class="garden-panel">
             <div class="garden-panel-section">
                 <h2>Arbre du jour</h2>
-                <p class="garden-panel-hint" id="garden-picker-hint">Choisissez une essence, puis cliquez sur un emplacement libre.</p>
+                <p class="garden-panel-hint" id="garden-picker-hint">Choisis une essence, puis clique sur un emplacement libre.</p>
                 <div id="garden-tree-picker" class="garden-tree-picker" role="radiogroup" aria-label="Type d'arbre"></div>
             </div>
 

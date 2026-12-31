@@ -72,12 +72,12 @@ function selectedItems() {
         if (!checkbox.checked) continue;
         const quantity = Number(option.querySelector(".medicine-quantity").value);
         if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
-            throw new Error("Choisissez une quantité entre 1 et 99 pour chaque médicament sélectionné.");
+            throw new Error("Choisis une quantité entre 1 et 99 pour chaque médicament sélectionné.");
         }
         items.push({ id: Number(checkbox.value), quantity });
     }
     if (items.length === 0) {
-        throw new Error("Sélectionnez au moins un médicament.");
+        throw new Error("Sélectionne au moins un médicament.");
     }
     return items;
 }
@@ -147,7 +147,7 @@ reserveButton.addEventListener("click", async () => {
         return;
     }
     if (JSON.stringify(latestItems) !== JSON.stringify(currentItems)) {
-        reservationMessage.textContent = "Votre sélection a changé. Relancez la recherche avant de réserver.";
+        reservationMessage.textContent = "Ta sélection a changé. Relance la recherche avant de réserver.";
         return;
     }
     reserveButton.disabled = true;
@@ -174,7 +174,7 @@ document.getElementById("locate-me").addEventListener("click", () => {
         locationStatus.textContent = "La géolocalisation n’est pas prise en charge par ce navigateur.";
         return;
     }
-    locationStatus.textContent = "Recherche de votre position…";
+    locationStatus.textContent = "Recherche de ta position…";
     navigator.geolocation.getCurrentPosition(
         position => {
             origin = {
@@ -185,8 +185,8 @@ document.getElementById("locate-me").addEventListener("click", () => {
         },
         error => {
             locationStatus.textContent = error.code === error.PERMISSION_DENIED
-                ? "Autorisez la géolocalisation dans le navigateur ou continuez sans position."
-                : "Position indisponible. Vous pouvez continuer sans position.";
+                ? "Autorise la géolocalisation dans le navigateur ou continue sans position."
+                : "Position indisponible. Tu peux continuer sans position.";
         },
         { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
     );

@@ -28,7 +28,7 @@ $csrfToken = app_csrf_token();
     <link rel="stylesheet" href="../assets/css/backoffice.css?v=20261229-3">
     <link rel="stylesheet" href="../assets/css/theme.css?v=20261223-3">
 </head>
-<body class="admin-dashboard sidebar-collapsed">
+<body class="admin-dashboard">
 
 <?php $activeAdminPage = 'users'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>
 

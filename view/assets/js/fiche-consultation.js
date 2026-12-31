@@ -39,7 +39,7 @@
             result = JSON.parse(responseText);
         } catch (error) {
             console.error('Réponse PHP non JSON :', responseText);
-            throw new Error('Réponse PHP incorrecte. Vérifiez le journal des erreurs PHP.');
+            throw new Error('Réponse PHP incorrecte. Vérifie le journal des erreurs PHP.');
         }
 
         if (!response.ok || !result.success) {
@@ -65,7 +65,7 @@
             form.elements.compte_rendu.value = result.fiche.compte_rendu || '';
         } else if (page.dataset.role === 'patient') {
             const notice = document.createElement('p');
-            notice.textContent = 'Votre professionnel n’a pas encore rempli la fiche.';
+            notice.textContent = 'Ton professionnel n’a pas encore rempli la fiche.';
             info.append(notice);
         }
         form.hidden = false;

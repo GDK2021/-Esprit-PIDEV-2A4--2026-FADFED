@@ -74,8 +74,8 @@
         }
 
         const lead = el("p", "daily-lead",
-            planted ? "Belle journée de soin ! Votre prochain arbre sera disponible demain."
-                : daily.can_plant ? "Votre suivi est validé : choisissez un emplacement pour planter l’arbre du jour."
+            planted ? "Belle journée de soin ! Ton prochain arbre sera disponible demain."
+                : daily.can_plant ? "Ton suivi est validé : choisis un emplacement pour planter l’arbre du jour."
                     : daily.message || "");
         container.append(steps, status, lead);
         if (actions.childElementCount) container.append(actions);

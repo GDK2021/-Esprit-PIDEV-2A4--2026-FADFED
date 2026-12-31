@@ -1,5 +1,5 @@
 <?php $authenticatedUser = current_authenticated_user(); ?>
-<link rel="stylesheet" href="../assets/css/design.css?v=8">
+<link rel="stylesheet" href="../assets/css/design.css?v=9">
 <script src="../assets/js/ui.js?v=1" defer></script>
 <header class="site-header">
     <nav class="navigation" aria-label="Navigation principale">

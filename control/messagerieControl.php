@@ -56,7 +56,7 @@ $requestedScript = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');
 if ($requestedScript !== false && $requestedScript === __FILE__) {
     $user = current_authenticated_user();
     if ($user === null) {
-        jsonResponse(401, false, 'Connectez-vous pour accéder à la messagerie.');
+        jsonResponse(401, false, 'Connecte-toi pour accéder à la messagerie.');
     }
     $moi = $user['id'];
     $action = (string) ($_GET['action'] ?? '');
@@ -67,7 +67,7 @@ if ($requestedScript !== false && $requestedScript === __FILE__) {
             jsonResponse(405, false, 'Méthode non autorisée.');
         }
         if (!app_csrf_token_is_valid($_POST['csrf_token'] ?? null)) {
-            jsonResponse(403, false, 'Votre session a expiré. Rechargez la page.');
+            jsonResponse(403, false, 'Ta session a expiré. Recharge la page.');
         }
     }
 
@@ -79,7 +79,7 @@ if ($requestedScript !== false && $requestedScript === __FILE__) {
                 jsonResponse(404, false, 'Médecin introuvable.');
             }
             if ((int) $medecin['id_user'] === $moi) {
-                jsonResponse(422, false, 'Vous ne pouvez pas vous écrire à vous-même.');
+                jsonResponse(422, false, 'Tu ne peux pas t’écrire à toi-même.');
             }
             $patient = getUtilisateur($moi);
             $conv = 'conv_' . $moi . '_' . $medecin['id_user'];

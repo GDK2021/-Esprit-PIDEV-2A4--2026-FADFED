@@ -176,18 +176,18 @@ async function removeEntry(entry, anchor) {
 form.addEventListener("submit", async event => {
     event.preventDefault();
     if (!form.elements.humeur.value) {
-        showMessage("Choisissez votre humeur du jour.", false, { anchor: form.querySelector(".suivi-mood-options") });
+        showMessage("Choisis ton humeur du jour.", false, { anchor: form.querySelector(".suivi-mood-options") });
         return;
     }
     if (!form.elements.date_suivi.value) {
-        showMessage("Choisissez une date.", false, { anchor: form.elements.date_suivi });
+        showMessage("Choisis une date.", false, { anchor: form.elements.date_suivi });
         return;
     }
     saveButton.disabled = true;
     try {
         const result = await request("suivi_save", new FormData(form));
         const unlocked = form.elements.date_suivi.value === today && result.daily.can_plant;
-        if (result.coins) Ui.toast(`+${result.coins} pièces pour votre suivi du jour`, { type: "success", action: { label: "Boutique", href: "boutique.php" } });
+        if (result.coins) Ui.toast(`+${result.coins} pièces pour ton suivi du jour`, { type: "success", action: { label: "Boutique", href: "boutique.php" } });
         showMessage(result.message, true, unlocked ? { action: { label: "Planter →", href: "garden.php" }, duration: 6000 } : {});
         await refresh();
         resetForm();

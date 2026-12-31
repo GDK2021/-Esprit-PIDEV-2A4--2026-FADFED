@@ -16,7 +16,7 @@ ob_start();
     <header class="garden-heading">
         <p class="garden-eyebrow">Mon espace</p>
         <h1>Exercices guidés</h1>
-        <p>Choisissez un exercice, lancez la séance et laissez le minuteur vous guider. La série se termine quand le temps est écoulé.</p>
+        <p>Choisis un exercice, lance la séance et laisse le minuteur te guider. La série se termine quand le temps est écoulé.</p>
     </header>
 
     <p id="ex-message" class="garden-message" role="status" aria-live="polite" hidden></p>
@@ -32,7 +32,7 @@ ob_start();
             <ol id="seance-steps-before" class="seance-steps"></ol>
             <form id="seance-start-form" novalidate>
                 <div class="garden-field">
-                    <label for="stress_avant">Votre niveau de stress avant la séance : <strong id="stress_avant_out">5</strong> / 10</label>
+                    <label for="stress_avant">Ton niveau de stress avant la séance : <strong id="stress_avant_out">5</strong> / 10</label>
                     <input id="stress_avant" name="stress_avant" type="range" min="1" max="10" step="1" value="5">
                 </div>
                 <div class="seance-actions">
@@ -45,7 +45,7 @@ ob_start();
             <div class="seance-clock" role="timer" aria-label="Temps restant">
                 <span id="seance-time" class="seance-time">00:00</span>
                 <div class="seance-progress" aria-hidden="true"><div id="seance-bar"></div></div>
-                <p id="seance-hint" class="seance-hint">Respirez, suivez les étapes. Le bouton s’activera à la fin du minuteur.</p>
+                <p id="seance-hint" class="seance-hint">Respire, suis les étapes. Le bouton s’activera à la fin du minuteur.</p>
             </div>
             <ol id="seance-steps-timer" class="seance-steps"></ol>
             <div class="seance-actions">
@@ -55,9 +55,9 @@ ob_start();
         </div>
 
         <form id="seance-finish-form" novalidate hidden>
-            <p class="seance-desc">Bravo, le temps est écoulé. Comment vous sentez-vous ?</p>
+            <p class="seance-desc">Bravo, le temps est écoulé. Comment te sens-tu ?</p>
             <div class="garden-field">
-                <label for="stress_apres">Votre niveau de stress après la séance : <strong id="stress_apres_out">5</strong> / 10</label>
+                <label for="stress_apres">Ton niveau de stress après la séance : <strong id="stress_apres_out">5</strong> / 10</label>
                 <input id="stress_apres" name="stress_apres" type="range" min="1" max="10" step="1" value="5">
             </div>
             <fieldset class="garden-field suivi-mood">
@@ -71,7 +71,7 @@ ob_start();
             </fieldset>
             <div class="garden-field">
                 <label for="seance_commentaire">Commentaire (facultatif)</label>
-                <textarea id="seance_commentaire" name="commentaire" rows="3" maxlength="500" placeholder="Qu’avez-vous remarqué pendant cet exercice ?"></textarea>
+                <textarea id="seance_commentaire" name="commentaire" rows="3" maxlength="500" placeholder="Qu’as-tu remarqué pendant cet exercice ?"></textarea>
             </div>
             <div class="seance-actions">
                 <button type="submit" class="garden-button" id="seance-finish-btn">Enregistrer la séance</button>
@@ -101,7 +101,7 @@ ob_start();
     </div>
 
     <div id="exercice-grid" class="exercice-grid" aria-live="polite"></div>
-    <p id="exercice-empty" class="suivi-empty" hidden>Aucun exercice ne correspond à votre recherche.</p>
+    <p id="exercice-empty" class="suivi-empty" hidden>Aucun exercice ne correspond à ta recherche.</p>
 
     <?php if ($canCreate): ?>
     <dialog id="exercice-manage" class="exercice-manage" aria-labelledby="exercice-form-title">
@@ -168,7 +168,7 @@ ob_start();
         <h2 class="suivi-list-title">Mes séances</h2>
         <div id="seance-stats" class="suivi-summary" hidden></div>
         <ul id="seance-list" class="suivi-list"></ul>
-        <p id="seance-empty" class="suivi-empty" hidden>Vous n’avez pas encore réalisé de séance.</p>
+        <p id="seance-empty" class="suivi-empty" hidden>Tu n’as pas encore réalisé de séance.</p>
     </section>
 </section>
 <script src="../assets/js/controle-exercices.js?v=20261204-1" defer></script>

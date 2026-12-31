@@ -13,7 +13,7 @@ ob_start();
     <header class="garden-heading">
         <p class="garden-eyebrow">Mon espace</p>
         <h1>Mon suivi personnel</h1>
-        <p>Notez votre humeur, votre sommeil et votre hydratation. Une entrée par jour, modifiable à tout moment.</p>
+        <p>Note ton humeur, ton sommeil et ton hydratation. Une entrée par jour, modifiable à tout moment.</p>
     </header>
 
     <section id="daily-card" class="daily-card" aria-label="Progression du jour" aria-live="polite"></section>
@@ -60,7 +60,7 @@ ob_start();
 
             <div class="garden-field">
                 <label for="note">Note (facultatif)</label>
-                <textarea id="note" name="note" rows="3" maxlength="500" placeholder="Comment s’est passée votre journée ?"></textarea>
+                <textarea id="note" name="note" rows="3" maxlength="500" placeholder="Comment s’est passée ta journée ?"></textarea>
             </div>
 
             <button type="submit" id="suivi-save" class="garden-button">Enregistrer</button>

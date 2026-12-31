@@ -27,7 +27,7 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
     <link rel="stylesheet" href="../assets/css/admin-publications.css?v=20261222-1">
     <link rel="stylesheet" href="../assets/css/theme.css?v=20261223-3">
 </head>
-<body class="admin-dashboard sidebar-collapsed">
+<body class="admin-dashboard">
 <?php $activeAdminPage = 'publications'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>
 <main>
     <section class="card" id="admin-pub" data-csrf="<?= $csrfToken ?>">

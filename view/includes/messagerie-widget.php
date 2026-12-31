@@ -39,7 +39,7 @@ $msgCsrf = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
         <form class="msgw-form" id="msgw-form" hidden>
             <input type="hidden" name="csrf_token" value="<?= $msgCsrf ?>">
             <input type="hidden" name="conv" value="">
-            <input name="texte" type="text" maxlength="1000" placeholder="Votre message…" aria-label="Votre message" autocomplete="off">
+            <input name="texte" type="text" maxlength="1000" placeholder="Ton message…" aria-label="Ton message" autocomplete="off">
             <button type="submit" class="msgw-envoyer" aria-label="Envoyer">
                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
             </button>

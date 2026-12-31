@@ -12,14 +12,14 @@ ob_start();
     <header class="profile-heading">
         <p class="profile-eyebrow">Orientation</p>
         <h1>Trouvez le bon spécialiste</h1>
-        <p>Répondez à quelques questions pour savoir quel type de spécialiste peut vous aider.
+        <p>Réponds à quelques questions pour savoir quel type de spécialiste peut t’aider.
            Ce questionnaire n'est pas un diagnostic.</p>
     </header>
 
     <p id="msg" class="profile-message" role="status" aria-live="polite" hidden></p>
 
             <div id="intro" style="text-align:center;">
-        <label for="problem">Décrivez en quelques mots ce qui vous préoccupe en ce moment :</label><br>
+        <label for="problem">Décris en quelques mots ce qui te préoccupe en ce moment :</label><br>
         <textarea id="problem" rows="3" maxlength="500" style="width:100%; max-width:600px; margin:10px 0;"></textarea><br>
         <button type="button" class="profile-save-button" id="startBtn">Commencer</button>
     </div>
@@ -45,7 +45,7 @@ ob_start();
         <ol id="ranking"></ol>
         <h2>Médecins correspondants</h2>
         <ul id="doctors"></ul>
-                <p><em>Ces recommandations sont une suggestion basée sur vos réponses. Elles ne constituent pas un diagnostic médical. En cas de doute ou d'urgence, contactez un professionnel de santé.</em></p>
+                <p><em>Ces recommandations sont une suggestion basée sur tes réponses. Elles ne constituent pas un diagnostic médical. En cas de doute ou d'urgence, contacte un professionnel de santé.</em></p>
         <div class="profile-actions">
             <button type="button" class="profile-save-button" id="restartBtn">Recommencer</button>
         </div>

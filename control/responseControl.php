@@ -188,7 +188,7 @@ function dispatchResponseControl(): void
 
     $user = current_authenticated_user();
     if ($user === null) {
-        rcFail(401, 'Connectez-vous pour répondre au questionnaire.');
+        rcFail(401, 'Connecte-toi pour répondre au questionnaire.');
     }
 
     $action = $_GET['action'] ?? '';
@@ -263,7 +263,7 @@ function dispatchResponseControl(): void
 
                 $problem = trim((string) ($_POST['problem'] ?? ''));
                 if (mb_strlen($problem) < 5 || mb_strlen($problem) > 500) {
-                    rcFail(422, 'Décrivez votre problème en quelques mots (5 à 500 caractères).');
+                    rcFail(422, 'Décris ton problème en quelques mots (5 à 500 caractères).');
                 }
 
                 // Safety first: dangerous words stop everything, the AI is never called
@@ -334,7 +334,7 @@ function dispatchResponseControl(): void
 
                 if (session_status() !== PHP_SESSION_ACTIVE) session_start();
                 $problem = (string) ($_SESSION['ai_problem'] ?? '');
-                if ($problem === '') rcFail(409, 'Session expirée, veuillez recommencer.');
+                if ($problem === '') rcFail(409, 'Session expirée, recommence.');
 
                 try {
                     $reply = askAI($problem, $history, $controller->allowedSpecialties(), AI_MAX_QUESTIONS);

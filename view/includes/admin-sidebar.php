@@ -22,11 +22,14 @@ try {
 ?>
 <link rel="stylesheet" href="../assets/css/theme.css">
 <link rel="stylesheet" href="../assets/css/fadfed-ui.css?v=1">
-<link rel="stylesheet" href="../assets/css/design.css?v=7">
-<link rel="stylesheet" href="../assets/css/admin.css?v=1">
+<link rel="stylesheet" href="../assets/css/design.css?v=9">
+<link rel="stylesheet" href="../assets/css/admin.css?v=5">
 <aside class="admin-sidebar" id="admin-sidebar" aria-label="Navigation du back-office">
     <div class="admin-sidebar-header">
         <a class="wordmark" href="liste.php" aria-label="FADFED, administration"><svg class="wordmark-mark" viewBox="0 0 200 200" aria-hidden="true"><path fill="#7ab2d6" d="M100 26c53 0 90 32 90 74s-37 74-90 74c-13 0-25-2-36-6l-42 20 12-40C19 134 10 118 10 100c0-42 37-74 90-74z"/><path fill="#9dbf9f" d="M140 48c-4-30 18-46 54-44 2 34-20 52-54 44z"/><path fill="none" stroke="#33445b" stroke-width="11" stroke-linecap="round" d="M58 88q13-15 26 0M116 88q13-15 26 0M70 116q30 28 60 0"/></svg>FADFED<span>.</span></a>
+        <button type="button" class="sidebar-toggle" aria-controls="admin-sidebar" aria-expanded="true" aria-label="Réduire le menu">
+            <span class="sidebar-toggle-icon" aria-hidden="true">‹</span>
+        </button>
     </div>
     <p class="admin-sidebar-title">Administration</p>
     <nav class="admin-sidebar-links" aria-label="Fonctionnalités admin">
@@ -129,4 +132,4 @@ try {
     </details>
 </aside>
 <div id="admin-sidebar-tooltip" class="admin-sidebar-tooltip" role="tooltip" hidden></div>
-<script src="../assets/js/admin-sidebar-tooltip.js?v=20261229-1" defer></script>
+<script src="../assets/js/admin-sidebar-tooltip.js?v=20261230-1" defer></script>

@@ -29,7 +29,7 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
     <link rel="stylesheet" href="../assets/css/ui-feedback.css?v=20261203-1">
     <link rel="stylesheet" href="../assets/css/admin-garden.css?v=20261203-1">
 </head>
-<body class="admin-dashboard sidebar-collapsed" data-csrf="<?= $csrfToken ?>">
+<body class="admin-dashboard" data-csrf="<?= $csrfToken ?>">
 <?php $activeAdminPage = 'maps'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>
 <main>
     <section class="card">

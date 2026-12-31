@@ -80,7 +80,7 @@ async function chargerConversations() {
     listeConv.replaceChildren();
     if (data.conversations.length === 0) {
         listeConv.appendChild(creer('li', 'msgw-vide',
-            'Aucune conversation. Ouvrez la publication d’un médecin et cliquez sur « Contacter le médecin en privé ».'));
+            'Aucune conversation. Ouvre la publication d’un médecin et clique sur « Contacter le médecin en privé ».'));
         return;
     }
     for (const c of data.conversations) {
@@ -134,7 +134,7 @@ async function chargerMessages() {
             { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })));
         return bulle;
     }));
-    if (data.messages.length === 0) fil.appendChild(creer('p', 'msgw-vide', 'Écrivez le premier message.'));
+    if (data.messages.length === 0) fil.appendChild(creer('p', 'msgw-vide', 'Écris le premier message.'));
     if (enBas) fil.scrollTop = fil.scrollHeight;
 }
 

@@ -16,7 +16,7 @@ function pharmacyRequireRole(array $roles): array
 {
     $user = current_authenticated_user();
     if ($user === null) {
-        pharmacyJsonResponse(401, ['success' => false, 'message' => 'Connectez-vous pour continuer.']);
+        pharmacyJsonResponse(401, ['success' => false, 'message' => 'Connecte-toi pour continuer.']);
     }
     if (!in_array($user['role'], $roles, true)) {
         pharmacyJsonResponse(403, ['success' => false, 'message' => 'Vous n’avez pas accès à cette fonctionnalité.']);
@@ -27,7 +27,7 @@ function pharmacyRequireRole(array $roles): array
 function pharmacyRequireCsrf(): void
 {
     if (!app_csrf_token_is_valid($_POST['csrf_token'] ?? null)) {
-        pharmacyJsonResponse(403, ['success' => false, 'message' => 'Votre session a expiré. Rechargez la page.']);
+        pharmacyJsonResponse(403, ['success' => false, 'message' => 'Ta session a expiré. Recharge la page.']);
     }
 }
 
@@ -353,7 +353,7 @@ function pharmacyParseItems(): array
     }
     $decoded = json_decode($rawItems, true);
     if (!is_array($decoded) || $decoded === [] || count($decoded) > 10) {
-        pharmacyJsonResponse(422, ['success' => false, 'message' => 'Sélectionnez entre 1 et 10 médicaments.']);
+        pharmacyJsonResponse(422, ['success' => false, 'message' => 'Sélectionne entre 1 et 10 médicaments.']);
     }
 
     $items = [];

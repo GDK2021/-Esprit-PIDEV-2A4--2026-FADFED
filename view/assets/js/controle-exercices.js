@@ -11,10 +11,10 @@ const reglesExercice = {
         return longueurOk(v, 3, 100) ? "" : "Le titre doit contenir entre 3 et 100 caractères.";
     },
     id_categorie(v) {
-        return v !== "" ? "" : "Choisissez une catégorie.";
+        return v !== "" ? "" : "Choisis une catégorie.";
     },
     niveau(v) {
-        return ["debutant", "intermediaire", "avance"].includes(v) ? "" : "Choisissez un niveau.";
+        return ["debutant", "intermediaire", "avance"].includes(v) ? "" : "Choisis un niveau.";
     },
     duree_minutes(v) {
         if (!/^\d+$/.test(v)) return "La durée doit être un nombre entier de minutes.";

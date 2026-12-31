@@ -42,7 +42,7 @@
         } catch (error) {
             console.error('Réponse PHP non JSON :', responseText);
             throw new Error(
-                'Réponse PHP incorrecte. Consultez la console du navigateur et le journal PHP.'
+                'Réponse PHP incorrecte. Consulte la console du navigateur et le journal PHP.'
             );
         }
 
@@ -84,7 +84,7 @@
 
             if (appointment.message_patient) {
                 const note = document.createElement('p');
-                note.textContent = `Votre message : ${appointment.message_patient}`;
+                note.textContent = `Ton message : ${appointment.message_patient}`;
                 card.append(note);
             }
 
@@ -133,7 +133,7 @@
             console.error('Option professionnel sélectionnée :', selectedOption?.outerHTML);
             message(
                 'La sélection ne contient pas d’identifiant professionnel valide. ' +
-                'Le patient ne doit rien saisir : vérifiez la liste des professionnels en base.'
+                'Le patient ne doit rien saisir : vérifie la liste des professionnels en base.'
             );
             select.focus();
             return;

@@ -73,7 +73,7 @@ async function load(days) {
             return card;
         }));
         $("wb-charts").replaceChildren(...METRICS.map(m => chart(data, m)));
-        const lines = data.insights.length ? data.insights : ["Pas encore de tendance nette. Continuez votre suivi."];
+        const lines = data.insights.length ? data.insights : ["Pas encore de tendance nette. Continue ton suivi."];
         $("wb-insights").replaceChildren(...lines.map(t => el("li", t)));
     } catch (error) {
         Ui.toast(error.message, { type: "error" });

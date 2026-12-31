@@ -31,8 +31,8 @@ function isEmergency(string $text): bool
 // The message shown to the user in an emergency
 function emergencyMessage(): string
 {
-    return "Ce que vous décrivez est important et vous méritez de l'aide tout de suite. "
-         . "Si vous pensez à vous faire du mal ou si vous êtes en danger, appelez les urgences (SAMU : 190) "
-         . "ou rendez-vous aux urgences les plus proches, ou parlez immédiatement à une personne de confiance. "
-         . "Vous n'êtes pas seul(e).";
+    return "Ce que tu décris est important et tu mérites de l'aide tout de suite. "
+         . "Si tu penses à te faire du mal ou si tu es en danger, appelle les urgences (SAMU : 190) "
+         . "ou rends-toi aux urgences les plus proches, ou parle immédiatement à une personne de confiance. "
+         . "Tu n'es pas seul(e).";
 }

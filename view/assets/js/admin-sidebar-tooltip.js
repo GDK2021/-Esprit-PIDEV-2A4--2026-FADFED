@@ -50,3 +50,26 @@ if (adminSidebar && adminSidebarTooltip) {
         if (link && !link.contains(event.relatedTarget)) hideSidebarTooltip(link);
     });
 }
+
+
+// Menu ouvert avec les noms par défaut ; le choix de le réduire est mémorisé.
+const sidebarToggle = document.querySelector(".sidebar-toggle");
+
+function setSidebarCollapsed(collapsed) {
+    document.body.classList.toggle("sidebar-collapsed", collapsed);
+    sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+    sidebarToggle.setAttribute("aria-label", collapsed ? "Ouvrir le menu" : "Réduire le menu");
+    sidebarToggle.querySelector(".sidebar-toggle-icon").textContent = collapsed ? "›" : "‹";
+    if (!collapsed && adminSidebarTooltip) adminSidebarTooltip.hidden = true;
+}
+
+if (sidebarToggle) {
+    let stored = null;
+    try { stored = localStorage.getItem("fadfed-admin-sidebar"); } catch { /* stockage indisponible */ }
+    setSidebarCollapsed(window.innerWidth < 1100 || stored === "collapsed");
+    sidebarToggle.addEventListener("click", () => {
+        const collapsed = !document.body.classList.contains("sidebar-collapsed");
+        setSidebarCollapsed(collapsed);
+        try { localStorage.setItem("fadfed-admin-sidebar", collapsed ? "collapsed" : "open"); } catch { /* rien */ }
+    });
+}

@@ -37,24 +37,24 @@ function validateProfileField(field) {
     switch (field.name) {
         case "nom":
         case "prenom":
-            if (!/^[\p{L}' -]{2,50}$/u.test(value)) message = "Saisissez entre 2 et 50 lettres.";
+            if (!/^[\p{L}' -]{2,50}$/u.test(value)) message = "Saisis entre 2 et 50 lettres.";
             break;
         case "age":
             if (!/^\d+$/.test(value) || Number(value) > 120) {
-                message = "Saisissez un âge entier entre 0 et 120.";
+                message = "Saisis un âge entier entre 0 et 120.";
             }
             break;
         case "genre":
-            if (!["Homme", "Femme"].includes(value)) message = "Choisissez un genre.";
+            if (!["Homme", "Femme"].includes(value)) message = "Choisis un genre.";
             break;
         case "bloodtype":
             if (!["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].includes(value)) {
-                message = "Choisissez un groupe sanguin.";
+                message = "Choisis un groupe sanguin.";
             }
             break;
         case "email":
             if (value.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-                message = "Saisissez une adresse e-mail valide.";
+                message = "Saisis une adresse e-mail valide.";
             }
             break;
         case "num_telephone":
@@ -63,7 +63,7 @@ function validateProfileField(field) {
         case "pseudo":
         case "login":
             if (!/^[\w.-]{3,30}$/.test(value)) {
-                message = "Utilisez 3 à 30 caractères : lettres, chiffres, point ou tiret.";
+                message = "Utilise 3 à 30 caractères : lettres, chiffres, point ou tiret.";
             }
             break;
     }
@@ -126,7 +126,7 @@ async function loadProfile() {
         const response = await fetch("../../control/userControl.php?action=profile", { credentials: "same-origin" });
         const data = await response.json();
         if (!response.ok || !data.success) {
-            showProfileMessage(data.message || "Impossible de charger votre profil.", false);
+            showProfileMessage(data.message || "Impossible de charger ton profil.", false);
             return;
         }
         fillProfile(data.user);

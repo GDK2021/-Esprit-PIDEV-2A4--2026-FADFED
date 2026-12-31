@@ -30,7 +30,7 @@ ob_start();
     <header class="rv-heading">
         <p class="rv-eyebrow">Espace patient</p>
         <h1>Prendre un rendez-vous</h1>
-        <p>Choisissez un professionnel et proposez une date pour votre consultation.</p>
+        <p>Choisis un professionnel et propose une date pour ta consultation.</p>
     </header>
 
     <p id="rv-message" class="rv-message" role="status" aria-live="polite" hidden></p>
@@ -39,7 +39,7 @@ ob_start();
         <div class="rv-field">
             <label for="rv-pro">Professionnel</label>
             <select id="rv-pro" name="id_pro" required>
-                <option value="">-- Sélectionnez un professionnel --</option>
+                <option value="">-- Sélectionne un professionnel --</option>
                 <?php foreach ($professionnels as $professionnel): ?>
                     <?php
                     $proId = filter_var($professionnel['pro_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -65,7 +65,7 @@ ob_start();
             <input id="rv-jour" type="date" min="<?= date('Y-m-d') ?>" required>
             <label for="rv-date">Créneau disponible</label>
             <select id="rv-date" name="date_rendez_vous" required>
-                <option value="">-- Choisissez un professionnel et un jour --</option>
+                <option value="">-- Choisis un professionnel et un jour --</option>
             </select>
         </div>
 
@@ -82,7 +82,7 @@ ob_start();
     <section class="rv-list-section">
         <h2>Mes demandes de rendez-vous</h2>
         <div id="rv-list" class="rv-list" aria-live="polite"></div>
-        <p id="rv-empty" class="rv-empty" hidden>Vous n'avez pas encore de rendez-vous.</p>
+        <p id="rv-empty" class="rv-empty" hidden>Tu n'as pas encore de rendez-vous.</p>
     </section>
 </section>
 

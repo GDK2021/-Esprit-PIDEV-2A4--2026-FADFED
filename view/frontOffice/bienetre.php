@@ -18,8 +18,8 @@ ob_start();
 
     <div id="wb-alert" class="garden-card wb-alert" role="status" hidden>
         <h2>Ces derniers jours semblent difficiles</h2>
-        <p>Vous n’avez pas à traverser cela en restant seul(e). Parler à une personne de confiance ou à un professionnel peut aider.</p>
-        <p>En cas de danger immédiat, appelez le SAMU au <a href="tel:190"><strong>190</strong></a>.</p>
+        <p>Tu n’as pas à traverser ça en restant seul(e). Parler à une personne de confiance ou à un professionnel peut aider.</p>
+        <p>En cas de danger immédiat, appelle le SAMU au <a href="tel:190"><strong>190</strong></a>.</p>
         <?php if ($appointment): ?><p><a class="garden-button" href="rendezVous.php">Prendre rendez-vous</a></p><?php endif; ?>
     </div>
 
@@ -53,7 +53,7 @@ ob_start();
     <div class="garden-card">
         <h2>Constats</h2>
         <ul id="wb-insights"></ul>
-        <p class="garden-hint">Basés sur vos 90 derniers jours. Ce sont des tendances observées, pas des causes ni un diagnostic.</p>
+        <p class="garden-hint">Basés sur tes 90 derniers jours. Ce sont des tendances observées, pas des causes ni un diagnostic.</p>
     </div>
 
     <form class="garden-card" action="../../control/reportControl.php" method="get">

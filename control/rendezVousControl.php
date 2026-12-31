@@ -22,7 +22,7 @@ function rvReply(int $status, array $data): never
 function rvAuth(string $role): array
 {
     $user = current_authenticated_user();
-    if ($user === null) rvReply(401, ['success' => false, 'message' => 'Connectez-vous.']);
+    if ($user === null) rvReply(401, ['success' => false, 'message' => 'Connecte-toi.']);
     if ($user['role'] !== $role) rvReply(403, ['success' => false, 'message' => 'Accès réservé.']);
     return $user;
 }
@@ -33,7 +33,7 @@ function rvNeedPost(): void
         rvReply(405, ['success' => false, 'message' => 'Méthode non autorisée.']);
     }
     if (!app_csrf_token_is_valid($_POST['csrf_token'] ?? null)) {
-        rvReply(403, ['success' => false, 'message' => 'Session expirée. Rechargez la page.']);
+        rvReply(403, ['success' => false, 'message' => 'Session expirée. Recharge la page.']);
     }
 }
 
@@ -47,7 +47,7 @@ function rvInt(string $key): int
 {
     if (!array_key_exists($key, $_POST) || is_array($_POST[$key])) {
         $message = $key === 'id_pro'
-            ? 'Veuillez sélectionner un professionnel dans la liste.'
+            ? 'Sélectionne un professionnel dans la liste.'
             : 'Identifiant manquant ou invalide.';
         rvReply(422, ['success' => false, 'message' => $message]);
     }
@@ -56,7 +56,7 @@ function rvInt(string $key): int
     $validated = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     if ($validated === false) {
         $message = $key === 'id_pro'
-            ? 'Le professionnel sélectionné est invalide. Choisissez à nouveau un professionnel.'
+            ? 'Le professionnel sélectionné est invalide. Choisis à nouveau un professionnel.'
             : 'Identifiant invalide.';
         rvReply(422, ['success' => false, 'message' => $message]);
     }
@@ -111,14 +111,14 @@ try {
         }
 
         if ($reason === '' || mb_strlen($reason) > 180 || !$dateIsValid || $date < new DateTimeImmutable('now') || mb_strlen($patientMessage) > 3000) {
-            rvReply(422, ['success' => false, 'message' => 'Vérifiez le motif, la date et le message.']);
+            rvReply(422, ['success' => false, 'message' => 'Vérifie le motif, la date et le message.']);
         }
 
         // Verrou par professionnel : deux patients ne peuvent pas prendre le même créneau.
         $lock = getPDO()->prepare('SELECT GET_LOCK(:nom, 5)');
         $lock->execute([':nom' => "rv_pro_$professionalId"]);
         if ((int)$lock->fetchColumn() !== 1) {
-            rvReply(409, ['success' => false, 'message' => 'Agenda occupé, réessayez.']);
+            rvReply(409, ['success' => false, 'message' => 'Agenda occupé, réessaie.']);
         }
         // Le verrou est libéré automatiquement à la fin de la requête.
         if (!in_array($date->format('H:i'), Planning::creneauxLibres($professionalId, $date->format('Y-m-d')), true)) {
@@ -132,7 +132,7 @@ try {
             $date->format('Y-m-d H:i:s'),
             $patientMessage
         );
-        rvReply(201, ['success' => true, 'message' => 'Votre demande de rendez-vous a été envoyée.']);
+        rvReply(201, ['success' => true, 'message' => 'Ta demande de rendez-vous a été envoyée.']);
     }
 
     if ($action === 'cancel') {
@@ -162,5 +162,5 @@ try {
     rvReply(404, ['success' => false, 'message' => 'Action inconnue.']);
 } catch (Throwable $error) {
     error_log('[FADFED rendez-vous] ' . $error->getMessage());
-    rvReply(500, ['success' => false, 'message' => 'Erreur serveur pendant le traitement du rendez-vous. Vérifiez le journal des erreurs PHP.']);
+    rvReply(500, ['success' => false, 'message' => 'Erreur serveur pendant le traitement du rendez-vous. Vérifie le journal des erreurs PHP.']);
 }

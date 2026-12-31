@@ -23,7 +23,7 @@ if ($authenticatedUser['role'] !== 'admin') {
     <link rel="stylesheet" href="../assets/css/stats-exercices.css">
     <script src="../assets/js/stats-exercices.js" defer></script>
 </head>
-<body class="admin-dashboard sidebar-collapsed">
+<body class="admin-dashboard">
 <?php $activeAdminPage = 'stats-exercices'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>
 <main id="stats-exercices-page">
     <section class="stats-header">

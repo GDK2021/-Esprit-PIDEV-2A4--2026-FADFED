@@ -262,7 +262,7 @@ function controlLogin(): never
 
     $login = trim($login);
     if ($login === '' || $password === '') {
-        jsonResponse(422, false, 'Veuillez saisir votre identifiant et votre mot de passe.');
+        jsonResponse(422, false, 'Saisis ton identifiant et ton mot de passe.');
     }
 
     try {
@@ -314,7 +314,7 @@ function controlAddUser(): never
         jsonResponse(405, false, 'Méthode non autorisée.');
     }
     if (!app_csrf_token_is_valid($_POST['csrf_token'] ?? null)) {
-        jsonResponse(403, false, 'Votre session a expiré. Rechargez la page.');
+        jsonResponse(403, false, 'Ta session a expiré. Recharge la page.');
     }
 
     $nom = trim((string) ($_POST['nom'] ?? ''));
@@ -384,7 +384,7 @@ function controlDeleteUser(): never
         jsonResponse(405, false, 'Méthode non autorisée.');
     }
     if (!app_csrf_token_is_valid($_POST['csrf_token'] ?? null)) {
-        jsonResponse(403, false, 'Votre session a expiré. Rechargez la page.');
+        jsonResponse(403, false, 'Ta session a expiré. Recharge la page.');
     }
 
     $id = trim((string) ($_POST['id_user'] ?? ''));
@@ -492,7 +492,7 @@ function controlUpdateUser(): never
         jsonResponse(405, false, 'Méthode non autorisée.');
     }
     if (!app_csrf_token_is_valid($_POST['csrf_token'] ?? null)) {
-        jsonResponse(403, false, 'Votre session a expiré. Rechargez la page.');
+        jsonResponse(403, false, 'Ta session a expiré. Recharge la page.');
     }
 
     $id = $_POST['id_user'] ?? '';
@@ -636,7 +636,7 @@ function controlRegister(): never
     };
 
     if (!app_csrf_token_is_valid($_POST['csrf_token'] ?? null)) {
-        jsonResponse(403, false, 'Votre session a expiré. Rechargez la page.');
+        jsonResponse(403, false, 'Ta session a expiré. Recharge la page.');
     }
 
     $nom = $stringField('nom');
@@ -693,7 +693,7 @@ function controlRegister(): never
         $check = getPDO()->prepare("SELECT COUNT(*) FROM questionnaire WHERE specialty = :s AND generated_by = 'manual'");
         $check->execute([':s' => $specialty]);
         if ($specialty === '' || (int) $check->fetchColumn() === 0) {
-            $errors[] = 'Veuillez choisir votre spécialité.';
+            $errors[] = 'Choisis ta spécialité.';
         }
     } else {
         $specialty = '';
@@ -754,8 +754,8 @@ function controlRegister(): never
             201,
             true,
             $role === 'pharmacien'
-                ? 'Votre compte et votre pharmacie ont été créés. La pharmacie sera visible après validation par un administrateur.'
-                : 'Votre compte a été créé avec succès.'
+                ? 'Ton compte et ta pharmacie ont été créés. La pharmacie sera visible après validation par un administrateur.'
+                : 'Ton compte a été créé avec succès.'
         );
     } catch (PDOException $e) {
         if (isset($pdo) && $pdo->inTransaction()) {
@@ -787,7 +787,7 @@ function controlProfile(): never
     header('Cache-Control: no-store');
     $authenticatedUser = current_authenticated_user();
     if ($authenticatedUser === null) {
-        profileJsonResponse(401, ['success' => false, 'message' => 'Connectez-vous pour accéder à votre profil.']);
+        profileJsonResponse(401, ['success' => false, 'message' => 'Connecte-toi pour accéder à ton profil.']);
     }
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -813,7 +813,7 @@ function controlProfile(): never
         profileJsonResponse(405, ['success' => false, 'message' => 'Méthode non autorisée.']);
     }
     if (!app_csrf_token_is_valid($_POST['csrf_token'] ?? null)) {
-        profileJsonResponse(403, ['success' => false, 'message' => 'Votre session a expiré. Rechargez la page.']);
+        profileJsonResponse(403, ['success' => false, 'message' => 'Ta session a expiré. Recharge la page.']);
     }
 
     $nom = profilePostString('nom');
@@ -869,7 +869,7 @@ function controlProfile(): never
             || $imageInfo === false
             || $imageInfo[0] > 5000
             || $imageInfo[1] > 5000) {
-            profileJsonResponse(422, ['success' => false, 'message' => 'Choisissez une image JPEG, PNG ou WebP valide (dimensions maximales : 5000 × 5000).']);
+            profileJsonResponse(422, ['success' => false, 'message' => 'Choisis une image JPEG, PNG ou WebP valide (dimensions maximales : 5000 × 5000).']);
         }
         $photoExtension = $allowedImages[$mimeType];
     }
@@ -967,7 +967,7 @@ function controlProfile(): never
 
         profileJsonResponse(200, [
             'success' => true,
-            'message' => 'Votre profil a été mis à jour.',
+            'message' => 'Ton profil a été mis à jour.',
             'user' => $profile,
         ]);
     } catch (PDOException $e) {

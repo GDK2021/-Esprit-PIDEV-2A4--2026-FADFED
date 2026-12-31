@@ -138,7 +138,7 @@ function validatePublication(titre, contenu, categorie) {
     setFieldError(pubForm, 'contenu', '');
     setFieldError(pubForm, 'categorie', '');
     if (!categorie) {
-        setFieldError(pubForm, 'categorie', 'Choisissez une catégorie.');
+        setFieldError(pubForm, 'categorie', 'Choisis une catégorie.');
         ok = false;
     }
     if (titre.length < 3 || titre.length > 150) {
@@ -197,7 +197,7 @@ function renderPublications() {
     if (publications.length === 0) {
         let vide = 'Aucune publication dans cette catégorie.';
         if (currentFilter === 'tous') vide = 'Aucune publication pour le moment.';
-        if (currentFilter === 'aimees') vide = 'Vous n’avez encore aimé aucune publication. Cliquez sur le cœur d’une publication pour la retrouver ici.';
+        if (currentFilter === 'aimees') vide = 'Tu n’as encore aimé aucune publication. Clique sur le cœur d’une publication pour la retrouver ici.';
         list.appendChild(el('p', 'pub-empty', vide));
         return;
     }
@@ -414,7 +414,7 @@ function renderPublication(p) {
     // mots interdits masqués en attendant la décision de l'admin
     if (p.signale) {
         card.appendChild(el('p', 'pub-moderation-note', p.can_edit
-            ? 'Certains mots de votre publication sont masqués (*) en attendant la vérification d’un administrateur.'
+            ? 'Certains mots de ta publication sont masqués (*) en attendant la vérification d’un administrateur.'
             : 'Certains mots sont masqués (*) en attendant la vérification d’un administrateur.'));
     }
 
@@ -489,7 +489,7 @@ function renderCommentaire(c, p) {
 function renderCommentForm(p) {
     if (!isConnected) {
         const info = el('p', 'pub-login-hint');
-        const link = el('a', '', 'Connectez-vous');
+        const link = el('a', '', 'Connecte-toi');
         link.href = 'login.php';
         info.append(link, ' pour commenter.');
         return info;
@@ -499,7 +499,7 @@ function renderCommentForm(p) {
     const textarea = el('textarea');
     textarea.rows = 2;
     textarea.placeholder = 'Écrire un commentaire…';
-    textarea.setAttribute('aria-label', 'Votre commentaire');
+    textarea.setAttribute('aria-label', 'Ton commentaire');
     const error = el('span', 'pub-error');
     const button = sendButton('Commenter');
     form.append(textarea, button, error);

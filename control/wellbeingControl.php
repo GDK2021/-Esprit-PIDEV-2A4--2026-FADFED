@@ -67,7 +67,7 @@ class WellbeingController extends GardenController
             $a = self::avg($yes, 'humeur');
             $b = self::avg($no, 'humeur');
             if (abs($a - $b) >= self::MIN_GAP) {
-                $out[] = sprintf('Votre humeur est en moyenne de %.1f/5 %s, contre %.1f/5 %s.', $a, $yesLabel, $b, $noLabel);
+                $out[] = sprintf('Ton humeur est en moyenne de %.1f/5 %s, contre %.1f/5 %s.', $a, $yesLabel, $b, $noLabel);
             }
         }
         return $out;

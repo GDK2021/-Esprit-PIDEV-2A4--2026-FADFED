@@ -36,20 +36,20 @@ class ShopController extends GardenController
         }
         if ($item['kind'] === 'map' && ((int) $item['quantite'] > 0
                 || (int) $item['id_map'] === $this->findActiveMap()?->getIdMap())) {
-            $this->abort(409, 'Vous avez déjà accès à ce terrain.');
+            $this->abort(409, 'Tu as déjà accès à ce terrain.');
         }
         if ($this->post('prix') !== (string) $item['prix']) {
-            $this->abort(409, 'Le prix a changé. Rechargez la page.');
+            $this->abort(409, 'Le prix a changé. Recharge la page.');
         }
         $missing = (int) $item['prix'] - $wallet->balance($user);
         if ($missing > 0) {
-            $this->abort(409, "Il vous manque {$missing} pièces.");
+            $this->abort(409, "Il te manque {$missing} pièces.");
         }
         $wallet->move($user, -(int) $item['prix'], 'achat', 'achat:' . $request, self::today(), $idItem);
         $this->db->prepare('INSERT INTO user_inventory (id_user, id_item, quantite) VALUES (?, ?, 1)
             ON DUPLICATE KEY UPDATE quantite = quantite + 1')->execute([$user, $idItem]);
         $this->db->commit();
-        self::json(201, $this->payload($user, $item['nom'] . ' ajouté à votre collection.'));
+        self::json(201, $this->payload($user, $item['nom'] . ' ajouté à ta collection.'));
     }
 
     private function selectMap(int $user): never

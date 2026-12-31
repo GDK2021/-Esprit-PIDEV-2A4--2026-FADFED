@@ -12,7 +12,7 @@
         box.hidden = legend.hidden = !s;
         if (!s) return;
         let text = `Plus que ${s.remaining} jour${s.remaining > 1 ? "s" : ""} pour gagner un arbre gratuit !`;
-        if (s.remaining === 0) text = s.won_today ? "Bravo, votre arbre gratuit est gagné !" : "Série complète, bonus du jour reçu.";
+        if (s.remaining === 0) text = s.won_today ? "Bravo, ton arbre gratuit est gagné !" : "Série complète, bonus du jour reçu.";
         const bar = node("progress");
         bar.max = s.goal;
         bar.value = s.day;
@@ -33,7 +33,7 @@
         const box = $("cal-detail");
         box.replaceChildren(node("h3", longDate(date)));
         if (visit) box.append(node("p", `Jour ${visit.j} de la série${visit.tree ? ", arbre gratuit gagné" : ""}`));
-        if (date === data.streak?.target) box.append(node("p", "Arbre gratuit à gagner ce jour-là si vous revenez chaque jour."));
+        if (date === data.streak?.target) box.append(node("p", "Arbre gratuit à gagner ce jour-là si tu reviens chaque jour."));
         if (date > data.today) return;
         if (!day) return box.append(node("p", "Aucun suivi ce jour-là."));
         box.append(node("p", `🙂 ${day.average}/5 en moyenne   🪙 ${day.coins} pièces`));

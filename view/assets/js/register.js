@@ -45,30 +45,30 @@ function fieldError(field) {
         case "prenom":
             return /^[\p{L}' -]{2,50}$/u.test(value)
                 ? ""
-                : "Saisissez entre 2 et 50 lettres.";
+                : "Saisis entre 2 et 50 lettres.";
         case "age":
             return /^\d+$/.test(value) && Number(value) <= 120
                 ? ""
-                : "Saisissez un âge entier entre 0 et 120.";
+                : "Saisis un âge entier entre 0 et 120.";
         case "genre":
-            return ["Homme", "Femme"].includes(value) ? "" : "Choisissez un genre.";
+            return ["Homme", "Femme"].includes(value) ? "" : "Choisis un genre.";
         case "bloodtype":
             return ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].includes(value)
                 ? ""
-                : "Choisissez un groupe sanguin.";
+                : "Choisis un groupe sanguin.";
         case "role":
-            return ["patient", "pro", "pharmacien"].includes(value) ? "" : "Choisissez un type de compte.";
+            return ["patient", "pro", "pharmacien"].includes(value) ? "" : "Choisis un type de compte.";
         case "email":
             return value.length <= 100 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
                 ? ""
-                : "Saisissez une adresse e-mail valide.";
+                : "Saisis une adresse e-mail valide.";
         case "num_telephone":
             return /^\d{8}$/.test(value) ? "" : "Le téléphone doit contenir exactement 8 chiffres.";
         case "pseudo":
         case "login":
             return /^[\w.-]{3,30}$/.test(value)
                 ? ""
-                : "Utilisez 3 à 30 caractères : lettres, chiffres, point ou tiret.";
+                : "Utilise 3 à 30 caractères : lettres, chiffres, point ou tiret.";
         case "mdp":
             return field.value.length >= 8 ? "" : "Le mot de passe doit contenir au moins 8 caractères.";
         case "mdp_confirmation":
@@ -76,13 +76,13 @@ function fieldError(field) {
                 ? ""
                 : "Les mots de passe ne correspondent pas.";
         case "pharmacie_nom":
-            return value !== "" && value.length <= 120 ? "" : "Saisissez le nom de la pharmacie.";
+            return value !== "" && value.length <= 120 ? "" : "Saisis le nom de la pharmacie.";
         case "pharmacie_adresse":
-            return value !== "" && value.length <= 255 ? "" : "Saisissez l’adresse de la pharmacie.";
+            return value !== "" && value.length <= 255 ? "" : "Saisis l’adresse de la pharmacie.";
         case "pharmacie_telephone":
             return /^[0-9+(). -]{6,20}$/.test(value)
                 ? ""
-                : "Saisissez un téléphone valide (6 à 20 caractères).";
+                : "Saisis un téléphone valide (6 à 20 caractères).";
         case "pharmacie_latitude":
         case "pharmacie_longitude": {
             const latitude = form.elements.pharmacie_latitude.value.trim();
@@ -91,11 +91,11 @@ function fieldError(field) {
             if (field.name === "pharmacie_latitude") {
                 return latitude !== "" && Number.isFinite(Number(latitude)) && Number(latitude) >= -90 && Number(latitude) <= 90
                     ? ""
-                    : "Saisissez une latitude entre -90 et 90.";
+                    : "Saisis une latitude entre -90 et 90.";
             }
             return longitude !== "" && Number.isFinite(Number(longitude)) && Number(longitude) >= -180 && Number(longitude) <= 180
                 ? ""
-                : "Saisissez une longitude entre -180 et 180.";
+                : "Saisis une longitude entre -180 et 180.";
         }
         default:
             return "";
@@ -178,7 +178,7 @@ form.addEventListener("submit", async event => {
         messageBox.hidden = false;
     } catch (error) {
         console.error("Erreur lors de l’inscription :", error);
-        showMessage("Impossible de contacter le serveur. Vérifiez qu’Apache et MySQL sont démarrés.", false);
+        showMessage("Impossible de contacter le serveur. Vérifie qu’Apache et MySQL sont démarrés.", false);
     } finally {
         submitButton.disabled = false;
     }

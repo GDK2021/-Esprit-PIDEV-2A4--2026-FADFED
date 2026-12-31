@@ -75,8 +75,8 @@ function applyState(next) {
 function renderPicker() {
     picker.replaceChildren();
     document.getElementById("garden-picker-hint").textContent = canPlant()
-        ? "Choisissez une essence, puis cliquez sur un emplacement libre."
-        : "Plantation verrouillée pour le moment — vous pouvez déjà choisir votre prochaine essence.";
+        ? "Choisis une essence, puis clique sur un emplacement libre."
+        : "Plantation verrouillée pour le moment — tu peux déjà choisir ta prochaine essence.";
     const all = [...state.types.map(t => [t, "daily"]), ...state.stock.map(t => [t, "stock"])];
     for (const [type, from] of all) {
         const option = el("button", "garden-tree-option");
@@ -168,11 +168,11 @@ async function onCellClick(cell, element, event) {
     }
     const type = typeOf(chosenType);
     if (!type) {
-        Ui.toast("Choisissez d’abord un arbre dans la liste.", { type: "info", anchor: element });
+        Ui.toast("Choisis d’abord un arbre dans la liste.", { type: "info", anchor: element });
         return;
     }
     const name = Terrain.cellName(cell.ligne, cell.colonne);
-    const ok = await Ui.confirm(`Planter « ${type.nom} » en ${name} ?${source === "daily" ? " C’est votre arbre gratuit du jour." : ""}`, {
+    const ok = await Ui.confirm(`Planter « ${type.nom} » en ${name} ?${source === "daily" ? " C’est ton arbre gratuit du jour." : ""}`, {
         anchor: element, title: "Planter un arbre", confirmLabel: "Planter", cancelLabel: "Annuler"
     });
     if (!ok) return;
@@ -192,7 +192,7 @@ async function onCellClick(cell, element, event) {
 removeButton.addEventListener("click", async event => {
     if (!selectedTree) return;
     const tree = selectedTree;
-    const ok = await Ui.confirm(`Retirer « ${tree.nom} » de votre jardin ?`, {
+    const ok = await Ui.confirm(`Retirer « ${tree.nom} » de ton jardin ?`, {
         anchor: event.currentTarget, confirmLabel: "Retirer", danger: true
     });
     if (!ok) return;

@@ -76,8 +76,8 @@ class RecommandationController
             'message' => $exercices === []
                 ? 'Aucun exercice actif n’est disponible pour le moment.'
                 : ($aHistorique
-                    ? 'Suggestions classées à partir de vos séances précédentes.'
-                    : 'Vous n’avez pas encore d’historique : voici des exercices actifs pour commencer.'),
+                    ? 'Suggestions classées à partir de tes séances précédentes.'
+                    : 'Tu n’as pas encore d’historique : voici des exercices actifs pour commencer.'),
         ];
     }
 }
@@ -95,7 +95,7 @@ function dispatchRecommandationControl(): void
 {
     $user = current_authenticated_user();
     if ($user === null) {
-        recommandationRespond(401, ['success' => false, 'message' => 'Connectez-vous pour obtenir des recommandations.']);
+        recommandationRespond(401, ['success' => false, 'message' => 'Connecte-toi pour obtenir des recommandations.']);
     }
 
     $rawStress = $_GET['stress'] ?? '5';

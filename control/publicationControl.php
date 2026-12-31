@@ -211,10 +211,10 @@ function checkPost(): array
     }
     $user = current_authenticated_user();
     if ($user === null) {
-        jsonResponse(401, false, 'Connectez-vous pour effectuer cette action.');
+        jsonResponse(401, false, 'Connecte-toi pour effectuer cette action.');
     }
     if (!app_csrf_token_is_valid($_POST['csrf_token'] ?? null)) {
-        jsonResponse(403, false, 'Votre session a expiré. Rechargez la page.');
+        jsonResponse(403, false, 'Ta session a expiré. Recharge la page.');
     }
     return $user;
 }
@@ -248,7 +248,7 @@ function checkPublication(string $titre, string $contenu): void
 function checkCategorie(string $categorie): void
 {
     if (!array_key_exists($categorie, publication::CATEGORIES)) {
-        jsonResponse(422, false, 'Choisissez une catégorie.');
+        jsonResponse(422, false, 'Choisis une catégorie.');
     }
 }
 
@@ -349,7 +349,7 @@ if ($requestedScript !== false && $requestedScript === __FILE__) {
                 jsonResponse(404, false, 'Publication introuvable.');
             }
             if ((int) $old['id_user'] !== $user['id']) {
-                jsonResponse(403, false, 'Vous ne pouvez modifier que vos propres publications.');
+                jsonResponse(403, false, 'Tu ne peux modifier que tes propres publications.');
             }
             $titre = postString('titre');
             $contenu = postString('contenu');
@@ -372,7 +372,7 @@ if ($requestedScript !== false && $requestedScript === __FILE__) {
                 jsonResponse(404, false, 'Publication introuvable.');
             }
             if ((int) $old['id_user'] !== $user['id'] && $user['role'] !== 'admin') {
-                jsonResponse(403, false, 'Vous ne pouvez supprimer que vos propres publications.');
+                jsonResponse(403, false, 'Tu ne peux supprimer que tes propres publications.');
             }
             $publicationC->deletePublication($id)
                 ? jsonResponse(200, true, 'Publication supprimée.')
@@ -404,7 +404,7 @@ if ($requestedScript !== false && $requestedScript === __FILE__) {
                 jsonResponse(404, false, 'Publication introuvable.');
             }
             if ((int) $publication['id_user'] === $user['id']) {
-                jsonResponse(403, false, 'Vous ne pouvez pas aimer votre propre publication.');
+                jsonResponse(403, false, 'Tu ne peux pas aimer ta propre publication.');
             }
             $aimeC = new AimeC();
             $aime = !$aimeC->aimeExiste($user['id'], $id);
@@ -416,7 +416,7 @@ if ($requestedScript !== false && $requestedScript === __FILE__) {
         case 'likes_list':
             $user = current_authenticated_user();
             if ($user === null) {
-                jsonResponse(401, false, 'Connectez-vous pour effectuer cette action.');
+                jsonResponse(401, false, 'Connecte-toi pour effectuer cette action.');
             }
             $id = (int) ($_GET['id_publication'] ?? 0);
             $publication = $publicationC->getPublication($id);
@@ -451,7 +451,7 @@ if ($requestedScript !== false && $requestedScript === __FILE__) {
                 jsonResponse(404, false, 'Commentaire introuvable.');
             }
             if ((int) $old['id_user'] !== $user['id']) {
-                jsonResponse(403, false, 'Vous ne pouvez modifier que vos propres commentaires.');
+                jsonResponse(403, false, 'Tu ne peux modifier que tes propres commentaires.');
             }
             $contenu = postString('contenu');
             checkCommentaire($contenu);
@@ -470,7 +470,7 @@ if ($requestedScript !== false && $requestedScript === __FILE__) {
                 jsonResponse(404, false, 'Commentaire introuvable.');
             }
             if ((int) $old['id_user'] !== $user['id'] && $user['role'] !== 'admin') {
-                jsonResponse(403, false, 'Vous ne pouvez supprimer que vos propres commentaires.');
+                jsonResponse(403, false, 'Tu ne peux supprimer que tes propres commentaires.');
             }
             $commentaireC->deleteCommentaire($id)
                 ? jsonResponse(200, true, 'Commentaire supprimé.')

@@ -43,9 +43,9 @@ class GardenController
     public const IMAGE_PATTERN = '~^assets/uploads/trees/tree_\d+_[a-f0-9]{32}\.(?:jpg|png|webp)$~';
 
     public const REASONS = [
-        'suivi_missing' => 'Complétez d’abord votre suivi personnel du jour pour débloquer la plantation.',
-        'suivi_incomplete' => 'Votre suivi du jour est incomplet : renseignez aussi vos heures de sommeil et vos verres d’eau.',
-        'already_planted' => 'Vous avez déjà planté votre arbre aujourd’hui. Revenez demain !',
+        'suivi_missing' => 'Complète d’abord ton suivi personnel du jour pour débloquer la plantation.',
+        'suivi_incomplete' => 'Ton suivi du jour est incomplet : renseigne aussi tes heures de sommeil et tes verres d’eau.',
+        'already_planted' => 'Tu as déjà planté ton arbre aujourd’hui. Reviens demain !',
     ];
 
     protected PDO $db;
@@ -93,7 +93,7 @@ class GardenController
     {
         $user = verified_authenticated_user();
         if ($user === null) {
-            self::fail(401, 'Connectez-vous pour accéder à votre jardin.');
+            self::fail(401, 'Connecte-toi pour accéder à ton jardin.');
         }
         return $user['id'];
     }
@@ -104,7 +104,7 @@ class GardenController
             self::fail(405, 'Méthode non autorisée.');
         }
         if (!app_csrf_token_is_valid($_POST['csrf_token'] ?? null)) {
-            self::fail(403, 'Votre session a expiré. Rechargez la page.');
+            self::fail(403, 'Ta session a expiré. Recharge la page.');
         }
     }
 
@@ -464,13 +464,13 @@ class GardenController
                     SET v.quantite = v.quantite - 1 WHERE v.id_user = ? AND i.id_type = ? AND v.quantite > 0');
                 $use->execute([$userId, $type->getIdType()]);
                 if ($use->rowCount() === 0) {
-                    $this->abort(409, 'Vous ne possédez plus cet arbre.');
+                    $this->abort(409, 'Tu ne possèdes plus cet arbre.');
                 }
                 $this->db->prepare('INSERT INTO `map` (id_user, id_map, id_type, ligne, colonne, arbre, date_plantation, origine)
                     VALUES (?, ?, ?, ?, ?, ?, ?, \'boutique\')')->execute([$userId, $map->getIdMap(),
                     $type->getIdType(), (int) $ligne, (int) $colonne, $type->getCode(), self::today()]);
                 $this->db->commit();
-                self::json(201, ['message' => 'Arbre de votre collection planté.',
+                self::json(201, ['message' => 'Arbre de ta collection planté.',
                     'planted' => ['ligne' => (int) $ligne, 'colonne' => (int) $colonne]] + $this->buildState($userId));
             }
 
@@ -634,7 +634,7 @@ class GardenController
                 $check = $this->db->prepare('SELECT 1 FROM `map` WHERE id_case = :case AND id_user = :id');
                 $check->execute([':case' => (int) $idCase, ':id' => $userId]);
                 if ($check->fetchColumn() === false) {
-                    self::fail(422, 'Cet arbre ne fait pas partie de votre jardin.');
+                    self::fail(422, 'Cet arbre ne fait pas partie de ton jardin.');
                 }
             }
 
@@ -662,12 +662,12 @@ class GardenController
                 ? (new wallet($this->db))->rewardCheckin($userId, $today) : 0;
 
             $daily = $this->dailyStatus($userId, $today);
-            $message = 'Votre suivi du ' . $date . ' est enregistré.';
+            $message = 'Ton suivi du ' . $date . ' est enregistré.';
             if ($date === $today) {
                 $message = match ($daily['reason']) {
-                    'ok' => 'Suivi complété : votre arbre du jour est débloqué !',
+                    'ok' => 'Suivi complété : ton arbre du jour est débloqué !',
                     'already_planted' => 'Suivi du jour enregistré.',
-                    default => 'Suivi enregistré. Ajoutez sommeil et eau pour débloquer l’arbre du jour.',
+                    default => 'Suivi enregistré. Ajoute sommeil et eau pour débloquer l’arbre du jour.',
                 };
             }
             self::json(200, ['success' => true, 'message' => $message, 'daily' => $daily, 'coins' => $coins]);

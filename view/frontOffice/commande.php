@@ -21,8 +21,8 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
         <section class="pharmacy-hero">
             <div class="pharmacy-hero-copy">
                 <p class="eyebrow pharmacy-eyebrow"><span class="pharmacy-eyebrow-dot" aria-hidden="true"></span> Disponibilités en pharmacie</p>
-                <h1>Trouvez vos médicaments <span>sans faire le tour des pharmacies.</span></h1>
-                <p class="pharmacy-intro">Composez votre liste, comparez les stocks autour de vous et réservez avant de vous déplacer.</p>
+                <h1>Trouve tes médicaments <span>sans faire le tour des pharmacies.</span></h1>
+                <p class="pharmacy-intro">Compose ta liste, compare les stocks autour de toi et réserve avant de te déplacer.</p>
                 <div class="pharmacy-benefits" aria-label="Avantages du service">
                     <span><b>01</b> Une recherche centralisée</span>
                     <span><b>02</b> Moins d’arrêts si possible</span>
@@ -33,7 +33,7 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
                 <div class="pharmacy-hero-glow"></div>
                 <div class="pharmacy-cross-card">
                     <span class="pharmacy-cross">+</span>
-                    <span>Votre recherche<br>commence ici</span>
+                    <span>Ta recherche<br>commence ici</span>
                 </div>
                 <div class="pharmacy-float-card pharmacy-float-top"><span>✓</span> Disponibilités vérifiées</div>
                 <div class="pharmacy-float-card pharmacy-float-bottom"><span>↗</span> Itinéraire prêt à partir</div>
@@ -46,8 +46,8 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
             <span class="pharmacy-auth-icon" aria-hidden="true">↗</span>
             <div>
                 <p class="pharmacy-step-label">PRÊT À COMMENCER ?</p>
-                <h2>Connectez-vous pour rechercher.</h2>
-                <p>Votre compte vous permet de sélectionner les médicaments, réserver les quantités disponibles et retrouver votre itinéraire.</p>
+                <h2>Connecte-toi pour rechercher.</h2>
+                <p>Ton compte te permet de sélectionner les médicaments, réserver les quantités disponibles et retrouver ton itinéraire.</p>
                 <div class="pharmacy-auth-actions">
                     <a class="pharmacy-button" href="login.php">Se connecter</a>
                     <a class="pharmacy-button secondary" href="register.php">Créer un compte</a>
@@ -59,8 +59,8 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
             <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
             <div class="pharmacy-panel-heading">
                 <span class="pharmacy-step-label">ÉTAPE 1 — VOTRE LISTE</span>
-                <h2>Quels médicaments recherchez-vous ?</h2>
-                <p>Cochez les médicaments et indiquez la quantité souhaitée.</p>
+                <h2>Quels médicaments cherches-tu ?</h2>
+                <p>Coche les médicaments et indique la quantité souhaitée.</p>
             </div>
             <div class="pharmacy-location">
                 <button type="button" class="pharmacy-button secondary" id="locate-me"><span aria-hidden="true">⌖</span> Utiliser ma position</button>
@@ -69,14 +69,14 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
             <div id="medicine-list" class="medicine-list" aria-live="polite"></div>
             <p id="catalog-message" class="pharmacy-message" role="status"></p>
             <div class="pharmacy-search-actions">
-                <span>Vous pourrez confirmer la réservation après avoir consulté le résultat.</span>
+                <span>Tu pourras confirmer la réservation après avoir consulté le résultat.</span>
                 <button type="submit" class="pharmacy-button">Rechercher les disponibilités <span aria-hidden="true">→</span></button>
             </div>
         </form>
         <section id="search-results" class="pharmacy-panel" hidden aria-live="polite">
             <div class="pharmacy-panel-heading">
                 <span class="pharmacy-step-label">ÉTAPE 2 — DISPONIBILITÉS</span>
-                <h2>Votre résultat</h2>
+                <h2>Ton résultat</h2>
             </div>
             <p id="search-message" class="pharmacy-message"></p>
             <div id="pharmacy-results"></div>

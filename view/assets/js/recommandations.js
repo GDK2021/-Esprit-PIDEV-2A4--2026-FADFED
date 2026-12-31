@@ -21,7 +21,7 @@ function afficherRecommandations(data) {
     recoList.replaceChildren();
     recoSummary.hidden = false;
     recoSummary.textContent = data.a_historique
-        ? `Votre historique : ${data.nb_seances_personnelles} séance(s). Baisse moyenne déclarée : ${data.baisse_moyenne_personnelle ?? 'non disponible'} / 10.`
+        ? `Ton historique : ${data.nb_seances_personnelles} séance(s). Baisse moyenne déclarée : ${data.baisse_moyenne_personnelle ?? 'non disponible'} / 10.`
         : 'Aucun historique personnel pour le moment. Les suggestions sont basées sur les exercices actifs disponibles.';
 
     data.exercices.forEach(exercice => {

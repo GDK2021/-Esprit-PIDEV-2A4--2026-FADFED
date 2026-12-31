@@ -24,7 +24,7 @@ function ficheAuthenticatedUser(): array
 {
     $user = current_authenticated_user();
     if ($user === null) {
-        ficheReply(401, ['success' => false, 'message' => 'Connectez-vous pour accéder à la fiche.']);
+        ficheReply(401, ['success' => false, 'message' => 'Connecte-toi pour accéder à la fiche.']);
     }
     if (!in_array($user['role'], ['patient', 'pro'], true)) {
         ficheReply(403, ['success' => false, 'message' => 'Accès réservé aux patients et professionnels.']);
@@ -38,7 +38,7 @@ function ficheRequirePost(): void
         ficheReply(405, ['success' => false, 'message' => 'Méthode non autorisée.']);
     }
     if (!app_csrf_token_is_valid($_POST['csrf_token'] ?? null)) {
-        ficheReply(403, ['success' => false, 'message' => 'Session expirée. Rechargez la page.']);
+        ficheReply(403, ['success' => false, 'message' => 'Session expirée. Recharge la page.']);
     }
 }
 
@@ -82,7 +82,7 @@ try {
         }
         ficheRequirePost();
         if (!in_array($appointment['statut'], ['confirme', 'termine'], true)) {
-            ficheReply(409, ['success' => false, 'message' => 'Confirmez le rendez-vous avant de remplir la fiche.']);
+            ficheReply(409, ['success' => false, 'message' => 'Confirme le rendez-vous avant de remplir la fiche.']);
         }
 
         $medicaments = $_POST['medicaments'] ?? '';
@@ -112,5 +112,5 @@ try {
     ficheReply(404, ['success' => false, 'message' => 'Action inconnue.']);
 } catch (Throwable $error) {
     error_log('[FADFED fiche consultation] ' . $error->getMessage());
-    ficheReply(500, ['success' => false, 'message' => 'Erreur pendant le traitement de la fiche. Vérifiez le journal PHP.']);
+    ficheReply(500, ['success' => false, 'message' => 'Erreur pendant le traitement de la fiche. Vérifie le journal PHP.']);
 }

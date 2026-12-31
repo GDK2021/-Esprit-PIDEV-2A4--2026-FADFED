@@ -124,7 +124,7 @@ form.onsubmit = async (e) => {
     e.preventDefault();
     // JavaScript validation: an option must be chosen (PHP checks again)
     if (!form.querySelector('input[name="questionnaire_id"]:checked')) {
-        show('Veuillez choisir une réponse.', false);
+        show('Choisis une réponse.', false);
         return;
     }
     show('', true);

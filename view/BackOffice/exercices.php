@@ -27,7 +27,7 @@ $csrfToken = htmlspecialchars(app_csrf_token(), ENT_QUOTES, 'UTF-8');
     <link rel="stylesheet" href="../assets/css/admin-exercices.css?v=20261204-1">
     <link rel="stylesheet" href="../assets/css/ui-feedback.css?v=20261203-1">
 </head>
-<body class="admin-dashboard sidebar-collapsed">
+<body class="admin-dashboard">
 <?php $activeAdminPage = 'exercices'; require __DIR__ . '/../includes/admin-sidebar.php'; ?>
 <main id="admin-ex" data-csrf="<?= $csrfToken ?>">
 

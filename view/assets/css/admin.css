@@ -40,3 +40,12 @@ body.admin-dashboard .stat-value { font-family: var(--font-display); }
 body.admin-dashboard th { font-size: 0.85em; font-weight: 700; letter-spacing: 0; text-transform: none; }
 body.admin-dashboard tbody tr:hover td { background: color-mix(in srgb, var(--bubble) 12%, transparent); }
 body.admin-dashboard dialog { border-radius: var(--radius-card); }
+
+/* Menu ouvert : noms lisibles et tableaux qui tiennent à côté */
+body.admin-dashboard:not(.sidebar-collapsed) main table { font-size: 0.85rem; }
+body.admin-dashboard:not(.sidebar-collapsed) main :is(th, td) { padding: 8px 4px; overflow-wrap: normal; word-break: normal; }
+body.admin-dashboard:not(.sidebar-collapsed) main table { table-layout: auto; width: 100%; font-size: 0.78rem; }
+body.admin-dashboard:not(.sidebar-collapsed) main table :is(th, td) { width: auto; }
+body.admin-dashboard:not(.sidebar-collapsed) main section.card { overflow-x: auto; }
+body.admin-dashboard main .wrap { overflow-x: auto; }
+body .sidebar-toggle { min-width: 38px; border-radius: 999px; }

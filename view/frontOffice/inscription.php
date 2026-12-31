@@ -21,13 +21,13 @@ ob_start();
         </select>
 
         <label>Nom</label>
-        <input type="text" name="nom" placeholder="Votre nom">
+        <input type="text" name="nom" placeholder="Ton nom">
 
         <label>Prénom</label>
-        <input type="text" name="prenom" placeholder="Votre prénom">
+        <input type="text" name="prenom" placeholder="Ton prénom">
 
         <label>Age</label>
-        <input type="number" name="age" placeholder="Votre âge">
+        <input type="number" name="age" placeholder="Ton âge">
 
         <label>Genre</label>
         <select name="genre">
@@ -40,13 +40,13 @@ ob_start();
         <input type="email" name="email" placeholder="exemple@email.com">
 
         <label>Pseudo</label>
-        <input type="text" name="pseudo" placeholder="Votre pseudo">
+        <input type="text" name="pseudo" placeholder="Ton pseudo">
 
         <label>Mot de passe</label>
         <input type="password" name="mdp" placeholder="8 caractères minimum">
 
         <label>Confirmer le mot de passe</label>
-        <input type="password" name="confirmation" placeholder="Retapez le mot de passe">
+        <input type="password" name="confirmation" placeholder="Retape le mot de passe">
 
         <label>Numéro de téléphone</label>
         <input type="tel" name="num_telephone" maxlength="8" inputmode="numeric" placeholder="8 chiffres">
